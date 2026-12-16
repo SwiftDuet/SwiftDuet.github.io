@@ -1,0 +1,52 @@
+---
+number: 14
+---
+
+import MatchDrawing from "../../figures/MatchDrawing.astro"
+
+A match has a big scoreboard, which everybody sees, and a small remote, for whoever keeps the score. They're two windows of the same application, and they have to agree.
+
+## Share a model
+
+Neither window owns the score. It belongs to a third object:
+
+<Code file="Scoreboard/Sources/Scoreboard/Match.swift" highlight={["func watch", "func addGoal"]} />
+
+`Match` is ordinary Swift. It doesn't know that there are windows: it calls whoever is watching, as `be.listen` does in the page.
+
+The scoreboard receives the match, watches it, and passes the goals on to its page:
+
+<Code file="Scoreboard/Sources/Scoreboard/ScoreboardWindow.swift" section="The window" highlight={[{ from: "match.watch", to: "}" }]} />
+
+The remote receives the same match. When its button is pressed, it adds a goal:
+
+<Code file="Scoreboard/Sources/Scoreboard/RemoteWindow.swift" section="The window" highlight={["position:", "configuration:", "match.addGoal()"]} />
+
+<Animation title="From one window to the other" steps={[
+  "Someone presses Goal!, and the page calls its window.",
+  "The remote's window tells the match.",
+  "The match calls whoever is watching: the scoreboard's window.",
+  "The new score goes to the scoreboard's page.",
+]}>
+  <MatchDrawing />
+</Animation>
+
+## Place one beside the other
+
+With `.beside(scoreboard, .rightTop)`, the remote opens to the right of the scoreboard, with their tops aligned. So the scoreboard has to be there first:
+
+<Code file="Scoreboard/Sources/Scoreboard/App.swift" section="The delegate" highlight={["attach("]} />
+
+## Tool windows
+
+The remote is a `.tool` window, like the palettes of a drawing application:
+
+- It stays above the application's other windows.
+- It has a small title bar, and can't be minimised.
+- It doesn't keep the application running. Close the scoreboard, and the remote goes with it.
+
+When a tool belongs to a single window, such as the inspector of a document, use `.tool(owner: document)`. It closes when that window does.
+
+<Callout title="Remember">
+Put what the windows share in an object of its own, and give it to each of them.
+</Callout>

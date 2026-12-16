@@ -1,0 +1,52 @@
+---
+number: 16
+---
+
+import TriggersDrawing from "../../figures/TriggersDrawing.astro"
+
+In <Lesson number={6} />, you ran `sd-cli generate` by hand. It's easy to forget, and then the page has the names of yesterday. There are three ways to have it done for you.
+
+<Figure caption="Choose what starts it.">
+  <TriggersDrawing />
+</Figure>
+
+## When you save
+
+With `--watch`, `sd-cli` keeps running, and writes the modules again whenever you save a Swift file:
+
+<Code language="shell" title="Terminal" code="swift run sd-cli generate Sources -e js --watch" />
+
+Leave it in a terminal, beside Vite's server from <Lesson number={15} />. If the Swift code has a mistake, it tells you, and waits for you to fix it. Press Ctrl+C to stop it.
+
+## When you build
+
+If your pages are plain JavaScript, a plugin can write the modules on every build. These dice use it:
+
+<Code file="Dice/Package.swift" section="The target" highlight={[".process", ".plugin("]} />
+
+Now `swift run` is enough. You won't find a `DiceWindow.js` in your directories: SwiftPM puts it straight in the application, beside the pages. That changes three things:
+
+- **It's always JavaScript**, never TypeScript.
+- **`@Exposed` needs only a name**, as in `@Exposed("DiceWindow.js")`.
+- **The pages go beside it, at the root of the resources.** That's why the target has `.process`, instead of `.copy`, and why there's no `subdirectory` here:
+
+<Code file="Dice/Sources/Dice/DiceWindow.swift" section="The page" />
+
+## When you ask
+
+The same tool is also a command of the package:
+
+<Code language="shell" title="Terminal" code="swift package --allow-writing-to-package-directory sd-cli generate -e js" />
+
+It reads all the targets, so you don't have to say where the windows are. The long option lets it write in your directories. It suits a script, or a server that builds your application.
+
+## Which one?
+
+| Your frontend | Use |
+|---|---|
+| Has a project of its own, such as Vite's | `--watch` |
+| Is plain JavaScript, in the target's resources | The build-tool plugin |
+
+<Callout title="Remember">
+Don't rely on your memory: let `--watch` or the plugin keep the names up to date.
+</Callout>

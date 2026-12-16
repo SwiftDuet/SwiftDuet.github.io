@@ -1,0 +1,21 @@
+---
+// Lesson 23: a configuration has the settings of the three platforms, and each uses its own.
+const settings = [
+  { name: ".appKit", system: "macOS" },
+  { name: ".win32", system: "Windows" },
+  { name: ".gtk", system: "Linux" },
+]
+---
+<svg class="drawing one-window" viewBox="0 0 520 186" role="img" aria-label="A window configuration has three sets of settings, appKit, win32 and gtk, which macOS, Windows and Linux use">
+  <text class="code" x="8" y="20">WindowConfiguration</text>
+  <rect class="secondo" x="8.500" y="32.500" width="190" height="144" rx="8" />
+  {settings.map((setting, index) => (
+    <Fragment>
+      <rect class="rule" x="24.500" y={44.5 + index * 42} width="158" height="34" rx="5" />
+      <text class="code middle" x="103.500" y={66 + index * 42}>{setting.name}</text>
+      <path d={`M208 ${61.5 + index * 42}h110M312 ${56.5 + index * 42}l6 5-6 5`} />
+      <rect class="rule" x="328.500" y={44.5 + index * 42} width="158" height="34" rx="5" />
+      <text class="strong middle" x="407.500" y={66.5 + index * 42}>{setting.system}</text>
+    </Fragment>
+  ))}
+</svg>

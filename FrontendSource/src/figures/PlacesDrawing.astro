@@ -1,0 +1,24 @@
+---
+// Lessons 21 and 27: one name in the code, and the place where each system keeps what it names.
+interface Props {
+  /** The code that names it, such as userSettings["brightness"]. */
+  code: string
+  /** The place on macOS, on Windows and on Linux. */
+  places: [string, string, string]
+}
+const { code, places } = Astro.props
+const systems = ["macOS", "Windows", "Linux"]
+const width = Math.ceil(code.length * 7.85) + 17
+---
+<svg class="drawing" viewBox="0 0 520 166" role="img" aria-label={`${code} is kept in ${systems.map((system, index) => `${places[index]} on ${system}`).join(", ")}`}>
+  <rect class="secondo" x={260 - width / 2} y="8.500" width={width} height="34" rx="6" />
+  <text class="code middle" x="260" y="30">{code}</text>
+  <path d="M260 48v18M86.500 88V66.500h347V88M260 66v22M81.500 82l5 6 5-6M255 82l5 6 5-6M428.500 82l5 6 5-6" />
+  {systems.map((system, index) => (
+    <Fragment>
+      <rect class="rule" x={8.5 + index * 173.5} y="94.500" width="156" height="62" rx="6" />
+      <text class="strong middle" x={86.5 + index * 173.5} y="118">{system}</text>
+      <text class="middle" x={86.5 + index * 173.5} y="140">{places[index]}</text>
+    </Fragment>
+  ))}
+</svg>

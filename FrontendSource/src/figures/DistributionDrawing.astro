@@ -1,0 +1,31 @@
+---
+// Lesson 25: from a package to a distributable for each system.
+const outputs = [
+  { name: "Snow Globe.app", note: "macOS" },
+  { name: "SnowGlobe.exe", note: "Windows, with its libraries" },
+  { name: "SnowGlobe", note: "Linux, with an installer" },
+]
+---
+<svg class="drawing distribution" viewBox="0 0 520 192" role="img" aria-label="sd-cli bundle takes the package and Distribute.yaml, and makes an application on macOS, and a directory on Windows and Linux">
+  <rect class="secondo" x="8.500" y="44.500" width="140" height="40" rx="6" />
+  <text class="code middle" x="78.500" y="69">Package.swift</text>
+  <rect class="secondo" x="8.500" y="104.500" width="140" height="40" rx="6" />
+  <text class="code middle" x="78.500" y="129">Distribute.yaml</text>
+  <path d="M156 64.500h20v60h-20M176 94.500h28M198 89.500l6 5-6 5" />
+  <g style="stroke: var(--vignette-bundle)">
+    <path d="M212.500 82.500l24 10 24-10-24-10zM212.500 82.500v26l24 10 24-10v-26M236.500 92.500v26M236.500 54v22M231.500 71l5 5 5-5" />
+  </g>
+  <text class="code middle" x="236.500" y="142">bundle</text>
+  <path d="M269 94.500h20M289 30.500v128M289 30.500h22M305 25.500l6 5-6 5M289 94.500h22M305 89.500l6 5-6 5M289 158.500h22M305 153.500l6 5-6 5" />
+  {outputs.map((output, index) => (
+    <Fragment>
+      <rect class="rule" x="320.500" y={6.5 + index * 64} width="191" height="50" rx="6" />
+      <text class="code" x="334" y={27 + index * 64}>{output.name}</text>
+      <text class="muted" x="334" y={46 + index * 64}>{output.note}</text>
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.distribution .muted { font-size: 12px; }
+</style>

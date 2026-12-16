@@ -1,0 +1,46 @@
+---
+number: 24
+---
+
+import LevelsDrawing from "../../figures/LevelsDrawing.astro"
+
+When something goes wrong on a user's machine, you weren't there to see it. A log tells you what happened. `print` is fine for a moment, but a log also says how important each message is, and which part of the application it came from.
+
+## Make a logger
+
+<Code file="RainGauge/Sources/RainGauge/RainGaugeWindow.swift" section="The logger" />
+
+The subsystem is the application, and the category is one of its parts. Make a logger for each part that you want to tell apart.
+
+## Write messages
+
+This rain gauge holds 50 millimetres. It has something to say at each moment:
+
+<Code file="RainGauge/Sources/RainGauge/RainGaugeWindow.swift" section="The gauge" highlight={["logger."]} />
+
+The name of each method is a level. Choose it by who needs to know:
+
+<Figure caption="The seven levels. Each build writes the ones beside its line.">
+  <LevelsDrawing />
+</Figure>
+
+A message that isn't written costs nothing: Swift doesn't even build its text. So you can leave the `debug` ones in the code.
+
+## Read them
+
+On macOS, they go to the system's log. Open Console and search for the subsystem, or follow them in a terminal:
+
+<Code language="shell" title="Terminal" code={`log stream --level debug --predicate 'subsystem == "org.example.RainGauge"'`} />
+
+On Windows and Linux, they appear in the terminal where you ran the application.
+
+SwiftDuet writes there too, with the subsystem `SwiftDuet`. When a window doesn't do what you expect, look there first.
+
+## Good to know
+
+- **Anyone can read the log.** Leave out names, passwords and anything else that's private.
+- **To see more, or less**, give the logger a `minimumLevel`, such as `.trace` or `.warning`.
+
+<Callout title="Remember">
+Write what you'd want to know if something went wrong, at the level that it deserves.
+</Callout>

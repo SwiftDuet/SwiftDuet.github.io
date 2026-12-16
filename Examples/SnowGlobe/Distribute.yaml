@@ -1,0 +1,18 @@
+Base:
+  AppID: org.example.snowglobe
+  Name: Snow Globe
+  Version: 1.0.0
+  Icon: Artwork/Icon/Icon.png
+
+"Mac: Base":
+  MacOSAppBundle:
+    Category: public.app-category.entertainment
+
+"Windows: Base":
+  WindowsExeFolder:
+    Packaging: copy
+
+"Linux: Base":
+  LinuxElfFolder:
+    Packaging: copy
+    Categories: [Game]

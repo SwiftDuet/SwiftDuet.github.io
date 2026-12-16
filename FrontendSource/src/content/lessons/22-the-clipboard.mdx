@@ -1,0 +1,40 @@
+---
+number: 22
+---
+
+import ClipboardDrawing from "../../figures/ClipboardDrawing.astro"
+
+In a text field, copy and paste already work. For everything else, such as a button that copies a picture, use the system's clipboard from Swift. This scrapbook keeps whatever you paste in it.
+
+<Figure caption="What the clipboard can have, and how to write and read it.">
+  <ClipboardDrawing />
+</Figure>
+
+## Paste
+
+<Code file="Scrapbook/Sources/Scrapbook/ScrapbookWindow.swift" section="Pasting" highlight={["fileURLs()", "pngImage()", "Clipboard.shared.text()"]} />
+
+Each method returns `nil` when the clipboard doesn't have that kind of thing, so you can try one after the other. They're `async`, because another application may be using the clipboard, and so there's a `Task`.
+
+Any picture comes as a PNG, even if it was copied in another format.
+
+## Copy
+
+<Code file="Scrapbook/Sources/Scrapbook/ScrapbookWindow.swift" section="Copying" highlight={["setPNGImage", "setText"]} />
+
+Writing is immediate, and replaces what was there.
+
+## Show a picture in the page
+
+The scrap is a structure, as in <Lesson number={7} />. The picture is `Data`, and it arrives in the page as text in Base64, which an `<img>` can show:
+
+<Code file="Scrapbook/Sources/Scrapbook/Frontend/main.js" section="Showing the scrap" highlight={["data:image/png"]} />
+
+## Good to know
+
+- **Read the clipboard only when the user asks**, with a button or a menu. It may have something private, and macOS can ask the user before letting you read it.
+- **On Linux, what you copied may leave with you.** When the application ends, the clipboard can lose it. On macOS and Windows, it stays.
+
+<Callout title="Remember">
+Try `fileURLs()`, `pngImage()` and `text()`, and use the one that isn't `nil`.
+</Callout>

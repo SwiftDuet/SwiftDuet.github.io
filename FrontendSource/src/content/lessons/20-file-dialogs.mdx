@@ -1,0 +1,54 @@
+---
+number: 20
+---
+
+import OpeningDrawing from "../../figures/OpeningDrawing.astro"
+
+A page can't go through the user's files, and it doesn't need to. Swift shows the system's dialog, reads or writes the file, and gives the page only what it has to show. This typewriter opens and saves texts.
+
+## Open a file
+
+<Code file="Typewriter/Sources/Typewriter/TypewriterWindow.swift" section="Opening" highlight={["present(.openFile", "String(contentsOf"]} />
+
+`present` waits for the user, as it does in <Lesson number={19} />. The answer is the file's `URL`, or `nil` if the user changed their mind. The dialog only chooses: reading the file is up to you.
+
+<Animation title="Opening a poem" steps={[
+  "You press Open, and the page calls open.",
+  "Swift shows the system's dialog, and waits.",
+  "You choose Poem.txt. Swift gets its URL, and reads the file.",
+  "The text goes to the page, which never saw the file.",
+]}>
+  <OpeningDrawing />
+</Animation>
+
+## Save a file
+
+<Code file="Typewriter/Sources/Typewriter/TypewriterWindow.swift" section="Saving" highlight={[".saveFile(name:", "write(to: file)"]} />
+
+The text is in the page, where the user wrote it, so the page sends it with the request. If the file already exists, the system asks whether to replace it. You don't have to.
+
+## The kinds of file
+
+`.types` limits what the user can choose. Each `FileType` has a name, and extensions without the dot:
+
+export const types = `FileType("Text", extensions: ["txt", "md"])`
+
+<Code language="swift" title="TypewriterWindow.swift" code={types} />
+
+It guides the user, but it doesn't check the file. A `.txt` can have anything inside, so be ready for reading it to fail.
+
+## The other dialogs
+
+| To choose | Use | The answer |
+|---|---|---|
+| A file | `.openFile` | `URL?` |
+| Several files | `.openFiles` | `[URL]` |
+| A directory | `.openDirectory` | `URL?` |
+| Several directories | `.openDirectories` | `[URL]` |
+| Where to save | `.saveFile(name:)` | `URL?` |
+
+All of them take `.title(_:)` and `.buttonLabel(_:)`, to tell the user what they're choosing.
+
+<Callout title="Remember">
+Swift asks for the file, and reads it. The page gets what's inside, and never the file.
+</Callout>

@@ -1,0 +1,42 @@
+---
+number: 18
+---
+
+import MenuBarsDrawing from "../../figures/MenuBarsDrawing.astro"
+
+A window says what its menus are as it says what its page is: you override a property. This jukebox has a menu with a shortcut, and a list of songs.
+
+<Code file="Jukebox/Sources/Jukebox/JukeboxWindow.swift" section="The menus" highlight={["MenuItem(isPlaying", "MenuItem(name)", ".checked"]} />
+
+A `MenuBar` has menus, and a `Menu` has items. An item of yours has a title, and what it does. You can write `if` and `for` among them, as you do in Swift.
+
+- **`shortcut: "p"`** is ⌘P on macOS, and Ctrl+P on Windows and Linux. For more keys, write `KeyboardShortcut("s", modifiers: [.command, .shift])`.
+- **`&`** goes before the letter that Windows underlines. macOS leaves it out.
+- **`.checked(_:)`** puts a check mark beside the item, and `.enabled(false)` turns it off.
+
+<Figure caption="The same menus, where each system has them.">
+  <MenuBarsDrawing />
+</Figure>
+
+## The ones you get for free
+
+`Menu.edit` and `MenuItem.close` are standard: they already have a title, a shortcut and something to do. Always include `Menu.edit`, because on macOS it's what makes ⌘C and ⌘V work in the page.
+
+`Menu.application` and `Menu.window` exist only on macOS. You can leave them in the code: the other systems skip them.
+
+## Keep them up to date
+
+The menus depend on the state, but SwiftDuet reads them only once. When the state changes, ask it to read them again:
+
+<Code file="Jukebox/Sources/Jukebox/JukeboxWindow.swift" section="The changes" highlight={["updateMenuBar()"]} />
+
+Now Play becomes Stop, and the check mark moves to the new song. Notice that the menu and the page call the same method, `togglePlaying()`: there's only one way to do things, and one state.
+
+## Good to know
+
+- **The application can have menus too.** Write a `menuBar` in the delegate, for the windows without one. If nobody has one, macOS shows a standard one.
+- **Your shortcuts come before the page.** The page doesn't see a key that chooses an item of yours.
+
+<Callout title="Remember">
+Build the menus from the state, and call `updateMenuBar()` when it changes.
+</Callout>

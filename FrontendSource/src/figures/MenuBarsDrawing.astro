@@ -1,0 +1,28 @@
+---
+// Lesson 18: where the menu bar is: at the top of the screen on macOS, and in each window on Windows and Linux.
+const screens = [
+  { x: 8.5, name: "macOS", bar: 8.5, window: 64.5 },
+  { x: 272.5, name: "Windows and Linux", bar: 76.5, window: 58.5 },
+]
+---
+<svg class="drawing bars" viewBox="0 0 520 206" role="img" aria-label="On macOS, one menu bar at the top of the screen. On Windows and Linux, a menu bar in each window, under its title.">
+  {screens.map((screen, index) => (
+    <Fragment>
+      <rect class="rule" x={screen.x} y="8.500" width="239" height="160" rx="6" />
+      <rect class="rule" x={screen.x + 24} y={screen.window} width="190" height="92" rx="6" />
+      <path class="rule" d={`M${screen.x + 24} ${screen.window + 18}h190`} />
+      {index === 0
+        ? <path class="secondo" d="M8.500 26.500h239M8.500 29.500h239" />
+        : <path class="secondo" d="M296.500 94.500h190M296.500 97.500h190" />}
+      {["File", "Edit", "Music"].map((title, place) => (
+        <text x={screen.x + (index === 0 ? 14 : 34) + place * 44} y={screen.bar + (index === 0 ? 13 : 13.5)}>{title}</text>
+      ))}
+      <text class="strong middle" x={screen.x + 119.5} y="194">{screen.name}</text>
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.bars text { font-size: 12px; }
+  .drawing.bars .strong { font-size: 14px; }
+</style>

@@ -1,0 +1,29 @@
+:root {
+  --night: midnightblue;
+  --star: lemonchiffon;
+}
+
+body {
+  display: grid;
+  place-content: end center;
+  height: 100vh;
+  margin: 0;
+  background: var(--night);
+}
+
+#sky {
+  position: fixed;
+  inset: 24px 24px 72px;
+}
+
+#sky span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--star);
+}
+
+button {
+  margin-bottom: 24px;
+}

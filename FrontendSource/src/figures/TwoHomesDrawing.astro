@@ -1,0 +1,26 @@
+---
+// Lesson 15: the same page, from Vite's development server while you work, and from the application's files at the end.
+const ways = [
+  { y: 8, command: "npm run dev", home: "Vite’s server", note: "while you work", page: "ExternalPage" },
+  { y: 108, command: "npm run build", home: "Frontend/", note: "in the final build", page: "LocalPage" },
+]
+---
+<svg class="drawing homes" viewBox="0 0 520 178" role="img" aria-label="npm run dev serves FrontendSource from Vite's server, which ExternalPage shows while you work. npm run build writes it to the Frontend directory, which LocalPage shows in the final build.">
+  <rect class="primo" x="0.500" y="68.500" width="138" height="54" rx="6" />
+  <text class="code middle" x="69.500" y="100">FrontendSource/</text>
+  {ways.map((way, index) => (
+    <Fragment>
+      <path d={index === 0 ? "M69.500 64V38.500H242M236 33.500l6 5-6 5" : "M69.500 126v12.500H242M236 133.500l6 5-6 5"} />
+      <text class="code middle" x="156" y={index === 0 ? 28 : 160}>{way.command}</text>
+      <rect class="rule" x="250.500" y={way.y + 0.5} width="122" height="60" rx="6" />
+      <text class={index === 0 ? "middle" : "code middle"} x="311.500" y={way.y + 27}>{way.home}</text>
+      <text class="muted middle" x="311.500" y={way.y + 47}>{way.note}</text>
+      <path d={`M380 ${way.y + 30.5}h30M404 ${way.y + 25.5}l6 5-6 5`} />
+      <text class="code secondo" x="418" y={way.y + 35}>{way.page}</text>
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.homes .muted { font-size: 12px; }
+</style>

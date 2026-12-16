@@ -1,0 +1,51 @@
+---
+number: 21
+---
+
+import PlacesDrawing from "../../figures/PlacesDrawing.astro"
+
+A night light has a slider for its brightness. Tomorrow, it should open as you left it today. That's a user setting: a small value, with a name, that the application finds again the next time.
+
+## Say where they're kept
+
+Each system has its own place for settings. Name yours once, as the application starts, before making any window:
+
+<Code file="NightLight/Sources/NightLight/App.swift" section="The entry point" highlight={[{ from: "Desktop.shared.userSettings", to: "linux:" }, { from: "linux:", to: ")" }]} />
+
+<Figure caption="One name in your code, and a place in each system.">
+  <PlacesDrawing code={'userSettings["brightness"]'} places={["User defaults", "The registry", "A JSON file"]} />
+</Figure>
+
+## Write and read
+
+From then on, it works like a dictionary:
+
+<Code file="NightLight/Sources/NightLight/NightLightWindow.swift" section="The light" highlight={["userSettings["]} />
+
+When the user moves the slider, the new value is saved. When the window is made, it looks for the value that was saved. The first time, there's none, and the light keeps its 50.
+
+## The values
+
+A setting can be a Boolean, a number, a text, a list of texts, or `Data`. You can write it as it is, and read it by its type:
+
+export const values = `let settings = Desktop.shared.userSettings
+
+settings["isWarm"] = true
+settings["name"] = "Bedroom"
+settings["name"] = nil                       // remove it
+
+let isWarm = settings["isWarm"]?.bool ?? false`
+
+<Code language="swift" title="Other settings" code={values} />
+
+A value in a variable needs its type, as in `.int(value)` above.
+
+## Good to know
+
+- **Settings aren't for documents.** Keep them small, and put what the user makes in files, as in <Lesson number={20} />.
+- **Settings aren't secret.** Anyone who uses the computer with the same account can read them. Passwords go somewhere else, in <Lesson number={27} />.
+- **Names differ by more than case.** `zoom` and `Zoom` would be the same on Windows, so SwiftDuet doesn't accept both.
+
+<Callout title="Remember">
+Say where the settings go before you make a window. Then read them when it starts, and write them when they change.
+</Callout>

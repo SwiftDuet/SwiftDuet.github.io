@@ -1,0 +1,61 @@
+---
+number: 15
+---
+
+import TwoHomesDrawing from "../../figures/TwoHomesDrawing.astro"
+
+When you change a colour in the page, you don't want to build the application again to see it. Tools such as [Vite](https://vite.dev) have a development server, which updates the page as soon as you save. Your window can show the page from there.
+
+<Figure caption="The same page, from two places.">
+  <TwoHomesDrawing />
+</Figure>
+
+## Choose where the page comes from
+
+A trait is a switch of the package, which you turn on when you build. Declare one in `Package.swift`:
+
+export const traits = `traits: [
+    .trait(
+        name: "HotReloadable",
+        description: "Shows the page from Vite's development server."
+    ),
+],`
+
+<Code language="swift" title="Package.swift" code={traits} />
+
+Then the window chooses its page:
+
+<Code file="NightSky/Sources/NightSky/SkyWindow.swift" section="The page" highlight={["HotReloadable", "ExternalPage"]} />
+
+`ExternalPage` shows a page from a server, and the page talks to Swift as always. For the final build, you could use a `CassettePage` instead of a `LocalPage`.
+
+## Set up Vite
+
+The frontend is a project of its own, in `FrontendSource`. Vite has to agree with the window about three things:
+
+<Code file="NightSky/FrontendSource/vite.config.js" />
+
+## While you work
+
+Start the server:
+
+<Code language="shell" title="In FrontendSource" code={`npm install
+npm run dev`} />
+
+And, in another terminal, the application:
+
+<Code language="shell" title="In the package's directory" code="swift run --traits HotReloadable" />
+
+This application is a night sky. Add some stars, change `--night` in `style.css`, and save. The window changes at once, and your stars are still there: they're in Swift, not in the page.
+
+## When you finish
+
+<Code language="shell" title="In FrontendSource" code="npm run build" />
+
+Vite writes the page into `Sources/NightSky/Frontend`. Now `swift run`, without the trait, shows it from there.
+
+Always try this version before you distribute the application. `ExternalPage` is only for development: it doesn't have the security policy of <Lesson number={9} />, so an `onclick` in the HTML may work there, and not here.
+
+<Callout title="Remember">
+`ExternalPage` while you work, and `LocalPage` or `CassettePage` in the final build.
+</Callout>

@@ -1,0 +1,25 @@
+---
+// Lesson 19: the parts of a modal dialog, and the keys that choose its buttons.
+---
+<svg class="drawing dialog" viewBox="0 0 520 232" role="img" aria-label="A dialog with a title, a message, a field and two buttons. The Escape key chooses Cancel, and the Return key chooses Rename, the last button.">
+  <rect x="140.500" y="8.500" width="240" height="160" rx="10" />
+  <rect x="143.500" y="11.500" width="234" height="154" rx="8" />
+  <text class="strong" x="160" y="40">A new name</text>
+  <text x="160" y="62">What will you call it now?</text>
+  <text class="muted" x="160" y="86">Name</text>
+  <rect class="rule" x="160.500" y="92.500" width="200" height="24" rx="4" /><text x="168" y="109">Bubbles</text>
+  <rect class="rule" x="206.500" y="130.500" width="70" height="24" rx="5" /><text class="middle" x="241.500" y="147">Cancel</text>
+  <rect class="primo" x="286.500" y="130.500" width="74" height="24" rx="5" /><rect class="primo" x="289.500" y="133.500" width="68" height="18" rx="3" /><text class="middle primo" x="323.500" y="147">Rename</text>
+
+  <path class="rule" d="M110 45.500h22M110 104.500h44M241.500 160v38M323.500 160v38" />
+  <text class="code end" x="102" y="50">message</text>
+  <text class="code end" x="102" y="109">inputs</text>
+  <text class="middle" x="236" y="214">Escape</text><text class="code middle" x="236" y="229">.cancel()</text>
+  <text class="middle" x="330" y="214">Return</text><text class="code middle" x="330" y="229">the last</text>
+</svg>
+
+<style is:global>
+  .drawing.dialog text { font-size: 13px; }
+  .drawing.dialog .code { font-size: 12px; }
+  .drawing .end { text-anchor: end; }
+</style>

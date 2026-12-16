@@ -1,0 +1,47 @@
+---
+number: 23
+---
+
+import OneWindowDrawing from "../../figures/OneWindowDrawing.astro"
+
+The same code runs on macOS, Windows and Linux. The three don't work in the same way, though, and some things exist in one and not in another. Most of the time, SwiftDuet takes care of it. This lesson is for the rest.
+
+## Three sets of settings
+
+<Figure caption="Each system reads its own settings, and ignores the others.">
+  <OneWindowDrawing />
+</Figure>
+
+A modifier such as `.resizable(false)` changes the three sets at once, so it's the first thing to try. When you need something that only one system has, change its set alone.
+
+## Adjust one of them
+
+This small clock should always be in sight, even when you work in another application. A `.tool` window is almost right:
+
+<Code file="DeskClock/Sources/DeskClock/ClockWindow.swift" section="The window" highlight={[".appKit", ".win32"]} />
+
+- **On macOS**, a tool window hides when you go to another application. This one stays.
+- **On Windows**, it stays above the windows of its own application only. This one stays above all.
+- **On Linux**, no window can stay above the others, so there's nothing to write.
+
+Everything compiles everywhere, so you don't need an `#if` here. For the rest of your code, use Swift's own, as in `#if os(Windows)`.
+
+## What each system can't do
+
+A modifier that a system can't follow does nothing there. It isn't an error. These are the ones to know:
+
+| What | The exception |
+|---|---|
+| The `position` of a window | On Linux, the desktop decides |
+| `.floating(true)` | Not on Linux |
+| `.minimizable(false)` | Not on Linux |
+| `.maximumSize(_:)` | On Linux, the user can go beyond it |
+| `.transparent(true)` | On macOS, it needs a trait, `ApplePrivateAPIs` |
+| An icon for each window | Not on macOS |
+| The menu bar | On macOS, it's at the top of the screen, and not in the window |
+
+So don't make something important depend on them. If the clock isn't above the other windows, it still tells the time.
+
+<Callout title="Remember">
+Start with the modifiers for all the systems, and use `.appKit`, `.win32` and `.gtk` for what's left.
+</Callout>

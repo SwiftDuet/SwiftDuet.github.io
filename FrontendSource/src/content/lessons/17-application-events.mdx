@@ -1,0 +1,42 @@
+---
+number: 17
+---
+
+import ApplicationMoments from "../../figures/ApplicationMoments.astro"
+
+A window has its moments, as you saw in <Lesson number={11} />, and so does the application. SwiftDuet tells them to the delegate, the object that has opened the first window since <Lesson number={2} />.
+
+## The four moments
+
+<ApplicationMoments />
+
+You write only the ones that you need. This alarm clock needs them all, because it goes on working when its window is closed.
+
+## Stay without a window
+
+By default, the application ends with its last window. An alarm clock shouldn't, so it says so before `run()`:
+
+<Code file="AlarmClock/Sources/AlarmClock/App.swift" section="The entry point" highlight={["terminatesAfterLastWindowClosed"]} />
+
+When the user clicks its icon in the Dock, the window comes back:
+
+<Code file="AlarmClock/Sources/AlarmClock/App.swift" section="Reopening" highlight={["attach(window)"]} />
+
+It's the same object, attached again, so it remembers whether the alarm is set. Returning `true` lets the system do the rest, such as bringing back a minimised window.
+
+## Before it ends
+
+<Code file="AlarmClock/Sources/AlarmClock/App.swift" section="Quitting" highlight={["!window.isSet", "print"]} />
+
+With the alarm set, the application doesn't quit. A real one would ask the user first, with a dialog, as you'll see in <Lesson number={19} />.
+
+The windows come before the delegate: SwiftDuet asks each of them `shouldClose()`, and only if they all agree, `shouldTerminate()`.
+
+## Good to know
+
+- **Only macOS has a Dock.** On Windows and Linux, an application without windows would be out of reach, and that's why the example has `#if os(macOS)`.
+- **Files and addresses to open** also come to the delegate, in `open(urls:)`. They have a lesson of their own, <Lesson number={29} />.
+
+<Callout title="Remember">
+What happens to a window goes to the window. What happens to the application goes to the delegate.
+</Callout>

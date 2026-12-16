@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100vh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+}
+
+textarea {
+  flex: 1;
+  padding: 12px;
+  font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  resize: none;
+}

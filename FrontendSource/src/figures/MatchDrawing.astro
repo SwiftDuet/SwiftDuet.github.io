@@ -1,0 +1,41 @@
+---
+// Lesson 14: a goal goes from the remote to the scoreboard. The steps, from data-step: 1, the remote's page calls its
+// window; 2, the window calls the match; 3, the match calls the scoreboard's window; 4, the new score reaches its page.
+---
+<svg class="drawing match" viewBox="0 0 520 250" role="img" aria-label="The match, in the middle, between the scoreboard and the remote, each with its window in Swift and its page">
+  <text class="secondo strong" x="8" y="18">Swift</text>
+  <path class="secondo" d="M8 28.500h316M8 31.500h316" />
+  <text class="primo strong" x="372" y="18">Web</text>
+  <path class="primo" d="M372 28.500h140M372 31.500h140" />
+
+  <rect class="rule" x="8.500" y="112.500" width="92" height="52" rx="6" />
+  <text class="code middle" x="54.500" y="143">Match</text>
+  <rect class="rule" x="168.500" y="64.500" width="156" height="40" rx="6" />
+  <text class="code middle" x="246.500" y="89">ScoreboardWindow</text>
+  <rect class="rule" x="168.500" y="176.500" width="156" height="40" rx="6" />
+  <text class="code middle" x="246.500" y="201">RemoteWindow</text>
+
+  <g class="rule">
+    <rect x="372.500" y="50.500" width="139" height="84" rx="8" /><path d="M372.500 66.500h139" />
+    <circle cx="382" cy="58.500" r="2.500" /><circle cx="391" cy="58.500" r="2.500" /><circle cx="400" cy="58.500" r="2.500" />
+    <rect x="400.500" y="162.500" width="83" height="68" rx="8" /><path d="M400.500 176.500h83" />
+    <circle cx="410" cy="169.500" r="2" /><rect x="414.500" y="190.500" width="55" height="26" rx="5" />
+  </g>
+  <text class="value middle match-before" x="442" y="110">1</text>
+  <text class="value middle match-after" x="442" y="110">2</text>
+  <text class="middle" x="442" y="208">Goal!</text>
+
+  <path class="match-way match-1" d="M396 196.500h-62M340 191.500l-6 5 6 5" />
+  <path class="match-way match-2" d="M164 196.500H54.500v-24M49.500 178.500l5-6 5 6" />
+  <path class="match-way match-3" d="M54.500 108V84.500H160M154 79.500l6 5-6 5" />
+  <path class="match-way match-4" d="M328 84.500h36M358 79.500l6 5-6 5" />
+</svg>
+
+<style is:global>
+  .match-way { stroke: var(--rule-strong); }
+  .match-after { visibility: hidden; }
+  [data-step="1"] .match-1 { stroke: var(--primo); stroke-width: 2; animation: drawing-appear 0.4s both; }
+  [data-step="2"] .match-2, [data-step="3"] .match-3, [data-step="4"] .match-4 { stroke: var(--secondo); stroke-width: 2; animation: drawing-appear 0.4s both; }
+  [data-step="4"] .match-before { visibility: hidden; }
+  [data-step="4"] .match-after { visibility: visible; animation: drawing-appear 0.4s both; }
+</style>

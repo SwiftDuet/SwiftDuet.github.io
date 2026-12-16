@@ -1,0 +1,46 @@
+---
+// Lesson 20: a file goes from the disk to the page, through Swift. The steps, from data-step: 1, the page asks; 2, Swift
+// shows the system's dialog; 3, the user chooses, and Swift reads the file; 4, the text goes to the page.
+import Halves from "./Halves.astro"
+import Message from "./Message.astro"
+---
+<Halves class="opening" label="A typewriter's window, in Swift, its page, and the system's dialog between them" object="TypewriterWindow" property="text">
+  <g slot="swift">
+    <text class="value opening-before" x="20" y="154">""</text>
+    <text class="value secondo opening-after" x="20" y="154">"Roses…"</text>
+  </g>
+  <g slot="between">
+    <g class="opening-dialog">
+      <rect class="ground" x="176.500" y="62.500" width="167" height="140" rx="8" />
+      <rect x="179.500" y="65.500" width="161" height="134" rx="6" />
+      <text class="strong" x="192" y="86">Open</text>
+      <path class="rule" d="M192 94.500h136" />
+      <text x="192" y="116">Letter.txt</text>
+      <text class="opening-file" x="192" y="138">Poem.txt</text>
+      <text x="192" y="160">Recipe.txt</text>
+      <path class="opening-chosen secondo" d="M192 143.500h58M192 146.500h58" />
+    </g>
+    <Message class="opening-1" from="web" text="open()" />
+    <Message class="opening-4" from="swift" text={'text: "Roses…"'} />
+  </g>
+  <g slot="page">
+    <rect class="rule" x="384.500" y="84.500" width="115" height="84" rx="4" />
+    <text class="opening-page" x="393" y="104">Roses…</text>
+    <rect class="rule" x="384.500" y="178.500" width="60" height="26" rx="5" />
+    <text class="middle" x="414.500" y="196">Open…</text>
+  </g>
+</Halves>
+
+<style is:global>
+  .opening > .code { font-size: 12px; }
+  .opening .value { font-size: 22px; }
+  .opening-after, .opening-page, .opening-dialog, .opening-chosen { visibility: hidden; }
+  [data-step="1"] .opening-1, [data-step="4"] .opening-4 { animation: drawing-cross 1.5s ease-in-out both; }
+  :is([data-step="2"], [data-step="3"]) .opening-dialog { visibility: visible; }
+  [data-step="2"] .opening-dialog { animation: drawing-appear 0.4s both; }
+  [data-step="3"] .opening-chosen { visibility: visible; animation: drawing-appear 0.3s both; }
+  :is([data-step="3"], [data-step="4"]) .opening-before { visibility: hidden; }
+  :is([data-step="3"], [data-step="4"]) .opening-after { visibility: visible; }
+  [data-step="3"] .opening-after { animation: drawing-appear 0.4s 0.8s both; }
+  [data-step="4"] .opening-page { visibility: visible; animation: drawing-appear 0.1s 1.5s both; }
+</style>

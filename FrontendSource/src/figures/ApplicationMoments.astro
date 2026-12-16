@@ -1,0 +1,27 @@
+---
+// Lesson 17: the moments of an application's life, with its icon in the Dock, in the middle, and its window.
+import Moment from "../components/Moment.astro"
+import Moments from "../components/Moments.astro"
+
+const frame = "M30.500 8.500h35a3 3 0 0 1 3 3v25a3 3 0 0 1-3 3h-35a3 3 0 0 1-3-3v-25a3 3 0 0 1 3-3zM27.500 15.500h41"
+const dock = "M26.500 67.500v-14a3 3 0 0 1 3-3h37a3 3 0 0 1 3 3v14M31.500 54.500h7v7h-7zM57.500 54.500h7v7h-7z"
+const icon = "M44.500 54.500h7v7h-7z"
+const isRunning = "M47 64.500h2"
+---
+<Moments>
+  <Moment method="didFinishLaunching()" event="The application is ready." use="Open the first windows here.">
+    <path class="moments__desktop" d={dock} /><path d={icon} /><path d={isRunning} />
+    <path d={frame} />
+  </Moment>
+  <Moment method="shouldReopen(hasVisibleWindows:)" event="It's already running, and the user clicks its icon." use="Open a window here if there's none.">
+    <path class="moments__desktop" d={dock} /><path d={icon} /><path d={isRunning} />
+    <path class="moments__pointer" d="M48 57l4.500 12 1.800-5 5-1.800z" />
+  </Moment>
+  <Moment method="shouldTerminate()" event="The user wants to quit, and SwiftDuet asks if it can." use="Answer `false` to keep it running.">
+    <path class="moments__desktop" d={dock} /><path d={icon} /><path d={isRunning} />
+    <text class="moments__question" x="48" y="36">?</text>
+  </Moment>
+  <Moment method="willTerminate()" event="The application is about to end. There's no way back." use="Save here what isn't saved yet.">
+    <path class="moments__desktop" d={dock} /><path class="moments__hidden" d={icon} />
+  </Moment>
+</Moments>
