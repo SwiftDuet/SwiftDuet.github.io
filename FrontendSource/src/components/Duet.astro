@@ -1,21 +1,25 @@
 ---
-import { readExample } from "../repository"
+import { readExample, type Highlight } from "../repository"
 import CodeLines from "./CodeLines.astro"
 
 interface Props {
   /** The Swift file of `Examples`, and the `// MARK:` section of it to show. */
   swift: string
   swiftSection?: string
+  /** The lines of the Swift side that matter most. */
+  swiftHighlight?: Highlight[]
   /** The page's file, in `Examples`, and the section of it to show. */
   web: string
   webSection?: string
+  /** The lines of the page's side that matter most. */
+  webHighlight?: Highlight[]
   /** What joins them, in a few words. */
   bridge?: string
 }
-const { swift, swiftSection, web, webSection, bridge } = Astro.props
+const { swift, swiftSection, swiftHighlight, web, webSection, webHighlight, bridge } = Astro.props
 const panes = [
-  { voice: "secondo", name: "Swift", file: swift.split("/").at(-1), code: readExample(swift, swiftSection) },
-  { voice: "primo", name: "Web", file: web.split("/").at(-1), code: readExample(web, webSection) },
+  { voice: "secondo", name: "Swift", file: swift.split("/").at(-1), code: readExample(swift, swiftSection), highlight: swiftHighlight },
+  { voice: "primo", name: "Web", file: web.split("/").at(-1), code: readExample(web, webSection), highlight: webHighlight },
 ]
 ---
 <figure class="sd-duet">
@@ -25,7 +29,7 @@ const panes = [
         <span class="sd-duet__voice">{pane.name}</span>
         <span class="sd-duet__file">{pane.file}</span>
       </div>
-      <pre class="sd-duet__code" tabindex="0"><CodeLines code={pane.code} /></pre>
+      <pre class="sd-duet__code" tabindex="0"><CodeLines code={pane.code} highlight={pane.highlight} /></pre>
     </section>
   ))}
   {bridge && (

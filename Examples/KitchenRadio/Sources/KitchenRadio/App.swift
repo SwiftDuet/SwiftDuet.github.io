@@ -3,7 +3,7 @@ import SwiftDuet
 /// The application: it opens the window when it starts, and ends when the window closes.
 @MainActor
 final class AppDelegate: DesktopDelegate {
-    let window = RecorderWindow()
+    let window = RadioWindow()
 
     func didFinishLaunching() {
         Desktop.shared.attach(window)
@@ -11,7 +11,7 @@ final class AppDelegate: DesktopDelegate {
 }
 
 @main
-struct Recorder {
+struct KitchenRadio {
     @MainActor
     static func main() {
         Desktop.shared.delegate = AppDelegate()

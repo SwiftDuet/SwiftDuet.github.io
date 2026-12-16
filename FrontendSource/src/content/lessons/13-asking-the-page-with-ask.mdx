@@ -8,13 +8,13 @@ Sometimes Swift needs something that only the page knows. The user closes a wind
 
 ## Declare the question
 
-<Code file="Letter/Sources/Letter/LetterWindow.swift" section="The letter" />
+<Code file="Letter/Sources/Letter/LetterWindow.swift" section="The letter" highlight={["canDiscard()"]} />
 
 `@Ask` goes on a method without a body, which SwiftDuet writes for you. You call it as any other `async` method, and it waits for the answer.
 
 ## Answer it
 
-<Code file="Letter/Sources/Letter/Frontend/main.js" section="Answering" />
+<Code file="Letter/Sources/Letter/Frontend/main.js" section="Answering" highlight={["LetterWindow.answer"]} />
 
 The page registers one function for each question. It can answer at once, or return a `Promise`: here, it waits for the user to choose.
 

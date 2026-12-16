@@ -8,7 +8,7 @@ Swift and JavaScript don't have the same types, so what crosses between them tra
 
 ## A structure
 
-<Code file="ConcertTicket/Sources/ConcertTicket/Ticket.swift" />
+<Code file="ConcertTicket/Sources/ConcertTicket/Ticket.swift" highlight={["Codable, Equatable"]} />
 
 It's `Codable`, so it can cross, and `Equatable`, so `@Tell` knows when it changes. This is what travels:
 
@@ -16,11 +16,11 @@ export const json = `{
   "artist": "The Paper Boats",
   "date": "2027-05-08T20:00:00.000Z",
   "extras": ["Programme"],
-  "price": 3500,
+  "gate": 4,
   "zone": "floor"
 }`
 
-<Code language="json" title="On the way" code={json} />
+<Code language="json" title="On the way" code={json} highlight={['"date"']} />
 
 <Figure caption="The same ticket, seen from each side.">
   <TicketDrawing />
@@ -41,17 +41,16 @@ export const json = `{
 
 ## In the page
 
-<Code file="ConcertTicket/Sources/ConcertTicket/Frontend/main.js" section="Showing the ticket" />
+<Code file="ConcertTicket/Sources/ConcertTicket/Frontend/main.js" section="Showing the ticket" highlight={["ticket.date", "ticket.seat"]} />
 
-Three things to notice:
+Two things to notice:
 
 - **A date arrives as text.** Make a `Date` of it.
 - **A `nil` in a structure is left out.** That's why the page compares `seat` with `undefined`.
-- **Money is in cents.** JavaScript's numbers can't hold every decimal exactly, but whole numbers are safe.
 
 ## In the other direction
 
-<Code file="ConcertTicket/Sources/ConcertTicket/TicketWindow.swift" section="The window" />
+<Code file="ConcertTicket/Sources/ConcertTicket/TicketWindow.swift" section="The window" highlight={["var changed", "ticket = changed"]} />
 
 The page sends `"balcony"`, and Swift receives `.balcony`. The method changes a copy of the ticket, and assigns it once, so the page never sees a ticket for the balcony without a seat.
 
@@ -64,5 +63,5 @@ The page sends `"balcony"`, and Swift receives `.balcony`. The method changes a 
 `sd-cli generate` tells you when it finds a type that it can't write.
 
 <Callout title="Remember">
-Use simple `Codable` structures. Dates arrive as text, and money goes in cents.
+Use simple `Codable` structures. In the page, dates arrive as text, and what's `nil` isn't there.
 </Callout>

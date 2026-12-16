@@ -8,7 +8,7 @@ A tea timer counts down in Swift. Nobody touches the page, and yet it has to cha
 
 ## Publish a property
 
-<Code file="TeaTimer/Sources/TeaTimer/TimerWindow.swift" section="The timer" />
+<Code file="TeaTimer/Sources/TeaTimer/TimerWindow.swift" section="The timer" highlight={["@Exposed", "@Tell", "secondsLeft -= 1"]} />
 
 Two words do the work. `@Exposed` says that this window talks to its page, and `@Tell` publishes the property. From then on, every time you assign a new value, SwiftDuet sends it to the page. There's nothing else to call.
 
@@ -16,7 +16,7 @@ Two words do the work. `@Exposed` says that this window talks to its page, and `
 
 SwiftDuet gives every page an object called `be`, which is its side of the conversation.
 
-<Code file="TeaTimer/Sources/TeaTimer/Frontend/main.js" />
+<Code file="TeaTimer/Sources/TeaTimer/Frontend/main.js" highlight={["be.listen"]} />
 
 `be.listen` calls your function with the value that the property has now, and again on every change. So the code that draws the first value is the code that draws all the others.
 

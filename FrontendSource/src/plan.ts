@@ -59,10 +59,11 @@ function slugOf(title: string): string {
 
 /** The Markdown of a title or a summary as HTML: text, and code between backticks. */
 export function inlineHTML(markdown: string): string {
-  return markdown
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replace(/`([^`]+)`/g, '<code class="sd-code-inline">$1</code>')
+  const html = markdown.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  // The pieces between backticks, at the odd places, are code, which keeps its quotes
+  return html.split("`")
+    .map((piece, index) => index % 2 === 1 ? `<code class="sd-code-inline">${piece}</code>` : typographic(piece))
+    .join("")
 }
 
 /** A text with the apostrophes that Markdown gives the rest of the page. */

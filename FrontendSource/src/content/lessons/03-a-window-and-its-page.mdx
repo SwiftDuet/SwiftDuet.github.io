@@ -18,11 +18,11 @@ export const tree = `Sources/Postcard/
         lighthouse.svg
         style.css`
 
-<Code language="text" title="The target" code={tree} />
+<Code language="text" title="The target" code={tree} highlight={[{ from: "Frontend/", to: "style.css" }]} />
 
 `index.html` is ordinary HTML, and names the other files by their relative paths:
 
-<Code file="Postcard/Sources/Postcard/Frontend/index.html" />
+<Code file="Postcard/Sources/Postcard/Frontend/index.html" highlight={['"style.css"', '"lighthouse.svg"']} />
 
 Then ask Swift to take the directory with the application, in `Package.swift`:
 
@@ -34,11 +34,11 @@ export const manifest = `.executableTarget(
     resources: [.copy("Frontend")]
 ),`
 
-<Code language="swift" title="Package.swift" code={manifest} />
+<Code language="swift" title="Package.swift" code={manifest} highlight={["resources:"]} />
 
 ## The window
 
-<Code file="Postcard/Sources/Postcard/PostcardWindow.swift" section="The window" />
+<Code file="Postcard/Sources/Postcard/PostcardWindow.swift" section="The window" highlight={["LocalPage"]} />
 
 `LocalPage` is a page whose files are in a directory: the one that has the index file. The window starts there. `Bundle.module` knows where Swift put the directory:
 
@@ -57,6 +57,18 @@ export const manifest = `.executableTarget(
 
 It works as it does on the web, but there's no server: SwiftDuet answers the requests inside your application, and nothing goes through the network.
 
+## Other ways to keep a page
+
+Files in a directory are the simplest way, and the one that most of these lessons use. It isn't the only one:
+
+| Page | Where it's kept |
+|---|---|
+| `LocalPage` | In files, in a directory that goes with the application |
+| `CassettePage` | In a cassette: all the files packed into one, which can go inside the executable. You'll make one in <Lesson number={12} /> |
+| `LiteralPage` | In the Swift code, as in <Lesson number={2} /> |
+
+You can start with files and pack them later. The HTML stays the same, and only `page` changes.
+
 ## Good to know
 
 - **Use relative paths**, such as `style.css` or `images/logo.svg`. The page's address isn't the same on every platform.
@@ -64,5 +76,5 @@ It works as it does on the web, but there's no server: SwiftDuet answers the req
 - **The size is the page's**, without the title bar. If you don't give one, the window takes the size of its page when it first loads.
 
 <Callout title="Remember">
-A window says what it shows in `page`. `LocalPage` shows an index file, and the files beside it.
+A window says what it shows in `page`. `LocalPage` shows files from a directory, and `CassettePage`, the same files packed into one.
 </Callout>

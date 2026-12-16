@@ -16,8 +16,10 @@ export function readExample(file: string, section?: string): string {
   if (section === undefined) return text.trimEnd()
 
   const lines = text.split("\n")
-  const isMark = (line: string) => line.trimStart().startsWith("// MARK:")
-  const start = lines.findIndex(line => line.trim() === `// MARK: ${section}`)
+  // In YAML, a comment starts with #
+  const markOf = (line: string) => /^\s*(?:\/\/|#) MARK: (.+)$/.exec(line)?.[1].trim()
+  const isMark = (line: string) => markOf(line) !== undefined
+  const start = lines.findIndex(line => markOf(line) === section)
   if (start < 0) throw new Error(`Examples/${file} has no section "${section}"`)
   const length = lines.slice(start + 1).findIndex(isMark)
   const body = lines.slice(start + 1, length < 0 ? undefined : start + 1 + length)
@@ -25,6 +27,30 @@ export function readExample(file: string, section?: string): string {
   const indentations = body.filter(line => line.trim() !== "").map(line => line.length - line.trimStart().length)
   const indentation = Math.min(...indentations)
   const code = body.map(line => line.slice(indentation)).join("\n").trim()
-  const isOpen = code.split("{").length > code.split("}").length
-  return isOpen ? `${code}\n\n    // …\n}` : code
+  const depth = code.split("{").length - code.split("}").length
+  if (depth <= 0) return code
+  const closings = Array.from({ length: depth }, (_, index) => " ".repeat(4 * (depth - 1 - index)) + "}")
+  return [code, "", " ".repeat(4 * depth) + "// …", ...closings].join("\n")
+}
+
+/** The lines of a piece of code to highlight: those that have a text, or those from one that starts with `from` to the next that starts with `to`. */
+export type Highlight = string | { from: string; to: string }
+
+/** The indexes of the lines of `code` that `highlights` chooses. Each of them has to find something, so that none is lost when an example changes. */
+export function highlightedLines(code: string, highlights: Highlight[] = []): Set<number> {
+  const lines = code.split("\n")
+  return new Set(highlights.flatMap(highlight => {
+    const indexes = typeof highlight === "string"
+      ? lines.keys().filter(index => lines[index].includes(highlight)).toArray()
+      : range(lines, highlight.from, highlight.to)
+    if (indexes.length === 0) throw new Error(`No lines to highlight: ${JSON.stringify(highlight)}`)
+    return indexes
+  }))
+}
+
+/** The indexes of the lines from the first that starts with `from` to the next that starts with `to`, without the indentation. */
+function range(lines: string[], from: string, to: string): number[] {
+  const start = lines.findIndex(line => line.trimStart().startsWith(from))
+  const end = lines.findIndex((line, index) => index > start && line.trimStart().startsWith(to))
+  return start < 0 || end < 0 ? [] : Array.from({ length: end - start + 1 }, (_, offset) => start + offset)
 }

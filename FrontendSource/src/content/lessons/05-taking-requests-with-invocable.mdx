@@ -8,13 +8,13 @@ The page can't change the state, but it's where the user clicks and types. So it
 
 ## Let the page call a method
 
-<Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="The list" />
+<Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="The list" highlight={["@Invocable"]} />
 
 With `@Invocable`, the page can call the method. It can't reach anything else in the class.
 
 ## Call it
 
-<Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Asking for changes" />
+<Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Asking for changes" highlight={["be.invoke"]} />
 
 `be.invoke` takes the name of the method, and an object with its arguments. Each one has the name of the parameter's label or, if the label is `_`, of the parameter itself: here, `item`.
 
@@ -22,7 +22,7 @@ It returns a `Promise`, which gives you what the method returned.
 
 The page doesn't write the new line on the screen by itself. It follows the state, as always:
 
-<Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Showing the list" />
+<Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Showing the list" highlight={["be.listen"]} />
 
 ## First the state, then the answer
 
@@ -41,7 +41,7 @@ SwiftDuet always keeps this order. So, after an `await`, the page already has th
 
 An `@Invocable` method can't be `async`: it has to answer at once. When the work is slow, start a `Task`, and tell the page how it's going:
 
-<Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="Sending it" />
+<Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="Sending it" highlight={["isSending = "]} />
 
 The page listens to `isSending`, and turns off its button in the meantime.
 

@@ -29,7 +29,7 @@ const first = lessons.find(lesson => lesson.href !== null)
     </section>
 
     <div class="home__plan">
-      <p class="home__note">You need to know Swift, and to be able to read simple HTML and JavaScript. The lessons go from the most essential to the most specific, so you can stop when you have what you need. Those without a link are still being written.</p>
+      <p class="home__note">You need to know Swift, and to be able to read simple HTML and JavaScript. The lessons go from the most essential to the most specific, so you can stop when you have what you need.{plan.some(group => group.lessons.some(lesson => !lesson.href)) && " Those without a link are still being written."}</p>
       {plan.map((group, index) => (
         <Fragment>
           {index > 0 && <div class="sd-staff" role="separator"></div>}

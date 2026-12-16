@@ -103,6 +103,21 @@ html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
 .drawing text.primo { fill: var(--primo); stroke: none; }
 .drawing .ground { fill: var(--paper); }
 
+/* ---- Moments: a list in the order in which things happen, each with the screen beside it --------------------------------- */
+.lesson .moments { list-style: none; margin: var(--space-5) 0; padding: 0; border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); }
+.moments__item { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--space-5); align-items: center; margin: 0; padding: var(--space-4); }
+.lesson .moments__item + .moments__item { margin: 0; border-top: var(--line-width) solid var(--rule); }
+.moments__screen { display: block; width: 96px; fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.moments__desktop { stroke: var(--rule-strong); }
+.moments__hidden { stroke: var(--ink-muted); stroke-dasharray: 3 4; }
+.moments__pointer { stroke: var(--primo); fill: var(--paper); }
+.moments__question { fill: var(--ink); stroke: none; font: 500 28px/1 var(--font-display); text-anchor: middle; }
+.lesson .moments__method { margin: 0; font: 600 15px/22px var(--font-mono); overflow-wrap: anywhere; }
+.lesson .moments__method code { font: inherit; }
+.lesson .moments p { margin: 0; font-size: 15px; line-height: 22px; }
+.lesson .moments .moments__use { color: var(--ink-muted); }
+.moments__use code { color: inherit; }
+
 /* ---- Animations: they move only when the reader asks ----------------------------------------------------------------- */
 .animation__head {
   display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-1) 0 var(--space-4);
@@ -144,6 +159,8 @@ html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
   .lesson .sd-prose table { display: block; overflow-x: auto; }
   .figure, .animation { margin-left: calc(-1 * var(--space-5)); margin-right: calc(-1 * var(--space-5)); border-left: 0; border-right: 0; border-radius: 0; }
   .figure__stage, .animation__stage { padding: var(--space-4) var(--space-1); }
+  .moments__item { grid-template-columns: 72px minmax(0, 1fr); column-gap: var(--space-4); }
+  .moments__screen { width: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .drawing * { animation-duration: 0s !important; animation-delay: 0s !important; }

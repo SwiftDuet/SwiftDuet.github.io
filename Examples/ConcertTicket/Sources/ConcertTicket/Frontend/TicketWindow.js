@@ -6,7 +6,7 @@
  * @property {string} date
  * @property {Zone} zone
  * @property {number} [seat]
- * @property {number} price
+ * @property {number} gate
  * @property {readonly string[]} extras
  */
 

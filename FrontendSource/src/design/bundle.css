@@ -268,7 +268,9 @@
 .sd-prose > .sd-codeblock, .sd-prose > .sd-duet, .sd-prose > .sd-callout { margin: var(--space-5) 0; }
 
 /* ---- Code block: one hairline around, one under the header ---------------------------- */
-.sd-codeblock { margin: 0; border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); overflow: hidden; }
+.sd-codeblock { --sd-line: var(--ink); margin: 0; border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); overflow: hidden; }
+.sd-codeblock--secondo { --sd-line: var(--secondo); }
+.sd-codeblock--primo { --sd-line: var(--primo); }
 .sd-codeblock__head {
   display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-1) 0 var(--space-4);
   border-bottom: var(--line-width) solid var(--rule); font-size: 12px; line-height: 16px; color: var(--ink-muted);
@@ -288,6 +290,15 @@
 .sd-codeblock__code:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .sd-code-prompt { color: var(--ink-muted); -webkit-user-select: none; user-select: none; }
 .sd-code-comment { color: var(--ink-muted); }
+
+/* ---- Highlighted lines: semibold, beside two lines of the code's voice ----------------- */
+.sd-code-highlight { position: relative; display: block; background: none; color: inherit; font-weight: 600; }
+.sd-code-highlight::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-3)); box-sizing: border-box;
+  width: calc(var(--line-gap) + 2 * var(--line-width));
+  border-left: var(--line-width) solid var(--sd-line); border-right: var(--line-width) solid var(--sd-line);
+}
+.sd-code-highlight .sd-code-comment { font-weight: 400; }
 
 /* ---- Duet: each voice's name stands over two lines of its colour ---------------------- */
 .sd-duet {

@@ -18,19 +18,19 @@ swift package init --type executable`} />
 
 Replace what's in `Package.swift` with this, which adds SwiftDuet:
 
-<Code file="Hello/Package.swift" />
+<Code file="Hello/Package.swift" highlight={[".package(url:", ".product("]} />
 
 Then delete the `Tests` directory, and rename `Sources/Hello/Hello.swift` to `App.swift`. The whole application goes in that file, in three pieces, after one line: `import SwiftDuet`.
 
 ## The window
 
-<Code file="Hello/Sources/Hello/App.swift" section="The window" />
+<Code file="Hello/Sources/Hello/App.swift" section="The window" highlight={[{ from: "LiteralPage", to: '"""' }]} />
 
 A window is a class of yours, a subclass of `Window`. Its `page` says what it shows: here, two lines of HTML written in the code. In <Lesson number={3} />, the page gets files of its own.
 
 ## The delegate
 
-<Code file="Hello/Sources/Hello/App.swift" section="The delegate" />
+<Code file="Hello/Sources/Hello/App.swift" section="The delegate" highlight={["attach(window)"]} />
 
 SwiftDuet tells the delegate what happens to the application. It calls `didFinishLaunching()` once, when everything is ready, so that's the place to open the first window.
 
@@ -38,7 +38,7 @@ Until then, `HelloWindow()` is only a Swift object. `attach` makes the real wind
 
 ## The entry point
 
-<Code file="Hello/Sources/Hello/App.swift" section="The entry point" />
+<Code file="Hello/Sources/Hello/App.swift" section="The entry point" highlight={["run()"]} />
 
 `Desktop.shared` is the application. `run()` starts it, and never returns: the process ends when the application does.
 

@@ -1,0 +1,22 @@
+---
+// Lesson 11: the moments of a window's life, with what's on the screen at each.
+import Moment from "../components/Moment.astro"
+import Moments from "../components/Moments.astro"
+
+const frame = "M23.500 14.500h49a3 3 0 0 1 3 3v33a3 3 0 0 1-3 3h-49a3 3 0 0 1-3-3v-33a3 3 0 0 1 3-3z"
+const page = "M20.500 22.500h55M28 31.500h40M28 37.500h40M28 43.500h24"
+---
+<Moments>
+  <Moment method="init" event="You create the object. There's nothing on the screen." use="Set the title and the size here." />
+  <Moment method="didAttach()" event="The window exists, but it's hidden: its page is still loading." use="Start here what the window needs.">
+    <path class="moments__hidden" d={frame} />
+  </Moment>
+  <Moment method="didLoad()" event="The page has loaded, and the window appears. Now the user can work with it." use="Most windows leave this one alone.">
+    <path d={frame} /><path d={page} />
+  </Moment>
+  <Moment method="shouldClose()" event="The user wants to close the window, and SwiftDuet asks if it can." use="Answer `false` to keep it open.">
+    <path d={frame} /><path d={page} />
+    <path class="moments__pointer" d="M25 18.500l4.500 12 1.800-5 5-1.800z" />
+  </Moment>
+  <Moment method="didClose()" event="The window is gone." use="Stop here what you started." />
+</Moments>

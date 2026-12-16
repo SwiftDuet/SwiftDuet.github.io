@@ -22,7 +22,7 @@ Only those in the files of your application:
 <button onclick="start()">Start</button>
 
 <!-- Blocked: a script from another server -->
-<script src="https://example.com/library.js"></script>`} />
+<script src="https://example.com/library.js"></script>`} highlight={['"main.js"']} />
 
 Code in the middle of the HTML is how most attacks get in, so the browser's own rule against it, the `Content-Security-Policy`, is on from the start. Put that code in a file instead:
 
@@ -44,7 +44,7 @@ Your window never turns into a browser by accident. The same goes for `target="_
 
 Images, styles and `fetch` can still reach other servers. If your page doesn't need that, say so, in the window's `init`:
 
-<Code file="NoticeBoard/Sources/NoticeBoard/NoticeWindow.swift" section="The window" />
+<Code file="NoticeBoard/Sources/NoticeBoard/NoticeWindow.swift" section="The window" highlight={[{ from: "contentSecurityPolicy", to: '"""' }]} />
 
 With `default-src 'self'`, everything that the page loads has to come from your application. You can loosen the policy too, but remember that each script you let in can call your methods.
 

@@ -13,7 +13,7 @@ SwiftDuet comes with a tool, `sd-cli`, that reads your Swift code and writes a J
 
 ## Say where the module goes
 
-<Code file="Thermostat/Sources/Thermostat/ThermostatWindow.swift" section="The thermostat" />
+<Code file="Thermostat/Sources/Thermostat/ThermostatWindow.swift" section="The thermostat" highlight={["@Exposed"]} />
 
 Give `@Exposed` the path of the file to write. It's relative to the Swift file.
 
@@ -31,7 +31,7 @@ There's nothing to install: `sd-cli` comes with SwiftDuet, and Swift builds it t
 
 ## Use it
 
-<Code file="Thermostat/Sources/Thermostat/Frontend/main.js" />
+<Code file="Thermostat/Sources/Thermostat/Frontend/main.js" highlight={["ThermostatWindow"]} />
 
 The module has an object with the name of your class. In it, `listen`, `state` and `ready` work as they do in `be`, and each `@Invocable` method is a function that takes its arguments in order.
 

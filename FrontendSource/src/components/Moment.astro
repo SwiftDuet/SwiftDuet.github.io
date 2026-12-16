@@ -1,0 +1,23 @@
+---
+// One of the Moments: the method that is called, what has happened and what to do then. The drawing, of 96 by 68, is the
+// content.
+import { inlineHTML } from "../plan"
+
+interface Props {
+  method: string
+  event: string
+  use: string
+}
+const { method, event, use } = Astro.props
+---
+<li class="moments__item">
+  <svg class="moments__screen" viewBox="0 0 96 68" aria-hidden="true">
+    <rect class="moments__desktop" x="0.500" y="0.500" width="95" height="67" rx="5" />
+    <slot />
+  </svg>
+  <div>
+    <h3 class="moments__method"><code set:html={method.replace("(", "(<wbr>")} /></h3>
+    <p set:html={inlineHTML(event)} />
+    <p class="moments__use" set:html={inlineHTML(use)} />
+  </div>
+</li>

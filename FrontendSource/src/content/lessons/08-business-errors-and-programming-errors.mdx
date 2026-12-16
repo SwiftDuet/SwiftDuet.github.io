@@ -10,11 +10,11 @@ These are part of the application's life, so Swift throws them:
 
 <Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The errors" />
 
-<Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The machine" />
+<Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The machine" highlight={["throw ."]} />
 
 Notice that `buy` checks everything first, and only then changes the state. In the page, the `Promise` is rejected:
 
-<Code file="VendingMachine/Sources/VendingMachine/Frontend/main.js" section="Buying" />
+<Code file="VendingMachine/Sources/VendingMachine/Frontend/main.js" section="Buying" highlight={["catch", "error.message"]} />
 
 The error is a `be.BeError`, with two properties:
 

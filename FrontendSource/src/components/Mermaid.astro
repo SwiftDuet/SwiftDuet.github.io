@@ -1,6 +1,8 @@
 ---
 // A Mermaid diagram, drawn in the browser so that its text is measured in the reader's own font. Mermaid is only loaded
 // by the pages that have a diagram. Without JavaScript, the page shows the diagram's source.
+import { typographic } from "../plan"
+
 interface Props {
   code: string
   caption: string
@@ -9,7 +11,7 @@ const { code, caption } = Astro.props
 ---
 <figure class="figure">
   <div class="figure__stage diagram" data-diagram><pre class="diagram__source">{code.trim()}</pre></div>
-  <figcaption class="figure__caption">{caption}</figcaption>
+  <figcaption class="figure__caption">{typographic(caption)}</figcaption>
 </figure>
 
 <script>

@@ -13,6 +13,5 @@ body {
 }
 
 output {
-  font-size: 48px;
-  font-variant-numeric: tabular-nums;
+  font-size: 32px;
 }

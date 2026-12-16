@@ -31,7 +31,11 @@ The page never decides that the lamp is on. If Swift had refused, because the bu
 
 ## The same lamp, in code
 
-<Duet swift="Lamp/Sources/Lamp/LampWindow.swift" swiftSection="The lamp" web="Lamp/Sources/Lamp/Frontend/main.js" webSection="The page's half" bridge="The state goes one way, and the requests go the other" />
+<Duet
+  swift="Lamp/Sources/Lamp/LampWindow.swift" swiftSection="The lamp" swiftHighlight={["@Tell", "@Invocable"]}
+  web="Lamp/Sources/Lamp/Frontend/main.js" webSection="The page's half" webHighlight={["be.listen", "be.invoke"]}
+  bridge="The state goes one way, and the requests go the other"
+/>
 
 `@Tell` publishes a property to the page, and `@Invocable` lets the page call a method. You'll write your own in <Lesson number={4} /> and <Lesson number={5} />. For now, look for what's missing: the page has no variable that says whether the lamp is on.
 

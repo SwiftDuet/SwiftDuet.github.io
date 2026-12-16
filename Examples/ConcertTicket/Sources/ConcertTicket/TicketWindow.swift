@@ -9,7 +9,7 @@ final class TicketWindow: Window {
         artist: "The Paper Boats",
         date: try! Date("2027-05-08T20:00:00Z", strategy: .iso8601),
         zone: .floor,
-        price: 3500,
+        gate: 4,
         extras: ["Programme"]
     )
 

@@ -1,17 +1,32 @@
 ---
-// The lines of a piece of code: comments are muted, and commands have a prompt that isn't copied.
+// The lines of a piece of code: comments are muted, commands have a prompt that isn't copied, and the highlighted lines
+// have the marks of the design system, one for each group of lines that follow each other.
+import { highlightedLines, type Highlight } from "../repository"
+
 interface Props {
   code: string
   language?: string
+  highlight?: Highlight[]
 }
-const { code, language } = Astro.props
+const { code, language, highlight } = Astro.props
 const isShell = language === "shell"
-const lines = code.split("\n").map(text => ({
-  text: text + "\n",
-  isComment: /^\s*(\/\/|#|<!--)/.test(text),
-  isCommand: isShell && text.trim() !== "" && !text.trimStart().startsWith("#"),
-}))
+const comment = isShell || language === "yaml" ? /^\s*#/ : /^\s*(\/\/|<!--)/
+const highlighted = highlightedLines(code, highlight)
+
+const groups: { isHighlighted: boolean; lines: { text: string; isComment: boolean; isCommand: boolean }[] }[] = []
+for (const [index, text] of code.split("\n").entries()) {
+  const isHighlighted = highlighted.has(index)
+  if (groups.at(-1)?.isHighlighted !== isHighlighted) groups.push({ isHighlighted, lines: [] })
+  groups.at(-1)!.lines.push({
+    text: text + "\n",
+    isComment: comment.test(text),
+    isCommand: isShell && text.trim() !== "" && !text.trimStart().startsWith("#"),
+  })
+}
 ---
-<code>{lines.map(line => line.isComment
-  ? <span class="sd-code-comment">{line.text}</span>
-  : <Fragment>{line.isCommand && <span class="sd-code-prompt" aria-hidden="true">$ </span>}{line.text}</Fragment>)}</code>
+<code>{groups.map(group => {
+  const lines = group.lines.map(line => line.isComment
+    ? <span class="sd-code-comment">{line.text}</span>
+    : <Fragment>{line.isCommand && <span class="sd-code-prompt" aria-hidden="true">$ </span>}{line.text}</Fragment>)
+  return group.isHighlighted ? <mark class="sd-code-highlight">{lines}</mark> : lines
+})}</code>

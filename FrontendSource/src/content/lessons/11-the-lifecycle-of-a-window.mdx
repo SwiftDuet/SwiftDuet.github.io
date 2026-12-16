@@ -2,47 +2,41 @@
 number: 11
 ---
 
-import LifecycleDrawing from "../../figures/LifecycleDrawing.astro"
+import WindowMoments from "../../figures/WindowMoments.astro"
 
-A window is an object of yours, and it exists before there's anything on the screen, and after. SwiftDuet tells it what's happening, by calling methods that you can override.
+A window opens, the user works with it, and it closes. At each of these moments, SwiftDuet calls a method of your window. You override the ones that you need, and leave the others alone.
 
-## From the beginning to the end
+## The five moments
 
-This window is a recorder, which counts the seconds while it records.
+They always come in this order. The first is yours, and SwiftDuet calls the others:
 
-<Animation title="The life of a window" steps={[
-  "RecorderWindow() makes the object. There's nothing on the screen yet.",
-  "attach makes the real window, still hidden, and starts to load its page.",
-  "The page has loaded, and the window appears.",
-  "The user wants to close it. SwiftDuet asks if it can.",
-  "The window is gone. The object still has its state.",
-]}>
-  <LifecycleDrawing />
-</Animation>
+<WindowMoments />
 
-## What to do at each point
+This kitchen radio needs three of them. Its music plays while the window is open, and it can record a programme.
 
-| Method | When | A good place to |
-|---|---|---|
-| `init` | You create the object | Set the title, the size and the initial state |
-| `didAttach()` | The window exists, hidden | Start what it needs: timers, connections, files |
-| `didLoad()` | The page has loaded | Change when the window appears |
-| `shouldClose()` | The user wants to close it | Protect work that isn't saved |
-| `didClose()` | The window is gone | Stop what you started |
+## Start and stop
 
-The recorder uses three of them:
+The radio goes on when the window opens, and off when it closes:
 
-<Code file="Recorder/Sources/Recorder/RecorderWindow.swift" section="The lifecycle" />
+<Code file="KitchenRadio/Sources/KitchenRadio/RadioWindow.swift" section="On and off" highlight={["didAttach()", "didClose()"]} />
+
+These two methods are a pair: what you start in `didAttach()`, you stop in `didClose()`. SwiftDuet closes the window, but it knows nothing about your radio. Without `didClose()`, the music would go on for as long as the application did.
+
+## Say no
+
+If the user closes the window in the middle of a recording, the programme is lost. So the window doesn't let them:
+
+<Code file="KitchenRadio/Sources/KitchenRadio/RadioWindow.swift" section="Closing" />
+
+`shouldClose()` is a question, and you answer with a Boolean. Here, the answer is `false` while the radio is recording, and the window stays open. Once the recording stops, the answer is `true`, and the user can close it.
+
+SwiftDuet asks the same question when the user quits the application. If one window says no, the application stays open.
 
 ## Good to know
 
-- **`didLoad()` is what shows the window.** If you override it, call `super.didLoad()`, or the window stays hidden. It's called again if the page is loaded again.
-- **Quitting asks too.** Before the application ends, SwiftDuet asks each window `shouldClose()`. A single `false`, and it goes on.
-- **`close()` doesn't ask.** When your own code closes the window, it closes.
-- **A window can come back.** Attach the same object again, and it returns with the state that it had.
-
-There are also methods for when the window moves, changes size, or gains focus. They all start with `did`, and the [documentation](https://swiftduet.github.io/SwiftDuet/) lists them.
+- **If you override `didLoad()`, call `super.didLoad()`.** That's what makes the window appear.
+- **`close()` doesn't ask.** When your own code closes the window, `shouldClose()` isn't called.
 
 <Callout title="Remember">
-Start things in `didAttach()`, and stop them in `didClose()`. In between, `shouldClose()` has the last word.
+Start in `didAttach()`, stop in `didClose()`, and say no in `shouldClose()`.
 </Callout>

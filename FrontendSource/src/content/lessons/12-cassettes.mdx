@@ -32,11 +32,11 @@ export const tree = `Sources/
         include/
             FrontendCassette.h`
 
-<Code language="text" title="The package" code={tree} />
+<Code language="text" title="The package" code={tree} highlight={[{ from: "FrontendCassette/", to: "FrontendCassette.h" }]} />
 
 The header can be empty: Swift only needs it to be there. You won't write any C. In `Package.swift`, the targets are these:
 
-<Code file="FortuneCookie/Package.swift" section="The targets" />
+<Code file="FortuneCookie/Package.swift" section="The targets" highlight={[{ from: ".target(", to: ")," }, 'name: "Cassette"', '"FrontendCassette",']} />
 
 ## Pack the page
 
@@ -48,7 +48,7 @@ There's no need to keep either file in your repository, since you can always mak
 
 ## Show it
 
-<Code file="FortuneCookie/Sources/FortuneCookie/FortuneWindow.swift" />
+<Code file="FortuneCookie/Sources/FortuneCookie/FortuneWindow.swift" highlight={["import Cassette", "CassettePage"]} />
 
 `CassettePage` takes the place of `LocalPage`, with the name of the cassette. Everything else is the same: the page doesn't know where its files come from.
 

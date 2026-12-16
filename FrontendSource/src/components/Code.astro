@@ -1,5 +1,5 @@
 ---
-import { readExample } from "../repository"
+import { readExample, type Highlight } from "../repository"
 import CodeLines from "./CodeLines.astro"
 
 interface Props {
@@ -9,23 +9,26 @@ interface Props {
   section?: string
   /** The code itself, when it isn't in `Examples`. */
   code?: string
-  /** "swift", "js", "html", "json", "shell" or "text"; the file's extension by default. */
+  /** "swift", "js", "html", "json", "yaml", "shell" or "text"; the file's extension by default. */
   language?: string
   /** The name above the code; the file's name by default. */
   title?: string
+  /** The lines that matter most. */
+  highlight?: Highlight[]
 }
-const names: Record<string, string> = { swift: "Swift", js: "JavaScript", html: "HTML", json: "JSON", shell: "Shell", text: "" }
-const { file, section, title = file?.split("/").at(-1) ?? "" } = Astro.props
+const names: Record<string, string> = { swift: "Swift", js: "JavaScript", html: "HTML", json: "JSON", yaml: "YAML", shell: "Shell", text: "" }
+const voices: Record<string, string> = { swift: "secondo", js: "primo", html: "primo" }
+const { file, section, highlight, title = file?.split("/").at(-1) ?? "" } = Astro.props
 const language = Astro.props.language ?? file?.split(".").at(-1) ?? ""
 const code = file === undefined ? (Astro.props.code ?? "").trim() : readExample(file, section)
 ---
-<figure class="sd-codeblock" data-code={code}>
+<figure class:list={["sd-codeblock", voices[language] && `sd-codeblock--${voices[language]}`]} data-code={code}>
   <div class="sd-codeblock__head">
     <span class="sd-codeblock__title">{title}</span>
     {names[language] !== "" && <span class="sd-codeblock__lang">{names[language] ?? language}</span>}
     <button type="button" class="sd-codeblock__copy" aria-live="polite" hidden>Copy</button>
   </div>
-  <pre class="sd-codeblock__code" tabindex="0"><CodeLines code={code} language={language} /></pre>
+  <pre class="sd-codeblock__code" tabindex="0"><CodeLines code={code} language={language} highlight={highlight} /></pre>
 </figure>
 
 <script>
