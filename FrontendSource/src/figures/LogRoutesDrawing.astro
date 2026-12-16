@@ -1,0 +1,28 @@
+---
+// Lesson 24: where the messages go: to the system's log on macOS; on Windows and Linux, to the terminal or, with the trait
+// WithAppleSwiftLog, to swift-log, whose handler the application chooses.
+const places = [
+  { y: 8.5, system: "macOS", place: "The system’s log" },
+  { y: 70.5, system: "Windows and Linux", place: "The terminal" },
+  { y: 132.5, system: "With the trait", place: "Wherever you want" },
+]
+---
+<svg class="drawing routes" viewBox="0 0 520 182" role="img" aria-label="SDLogger writes to the system's log on macOS, and to the terminal on Windows and Linux. With the trait WithAppleSwiftLog, it gives the messages of Windows and Linux to swift-log, which sends them wherever you want.">
+  <rect class="secondo" x="0.500" y="70.500" width="92" height="40" rx="6" />
+  <text class="code middle" x="46.500" y="95">SDLogger</text>
+  <path d="M98 90.500h24M122 28.500v124M122 28.500h22M138 23.500l6 5-6 5M122 90.500h22M138 85.500l6 5-6 5M122 152.500h22M138 147.500l6 5-6 5" />
+  {places.map((place, index) => (
+    <Fragment>
+      <text class="strong" x="154" y={place.y + 25}>{place.system}</text>
+      <path d={index === 2 ? "M262 152.500h12M268 147.500l6 5-6 5M370 152.500h12M376 147.500l6 5-6 5" : `M${index === 0 ? 212 : 290} ${place.y + 20}h${index === 0 ? 170 : 92}M376 ${place.y + 15}l6 5-6 5`} />
+      <rect class="rule" x="390.500" y={place.y} width="129" height="40" rx="6" />
+      <text class="middle" x="455" y={place.y + 25}>{place.place}</text>
+    </Fragment>
+  ))}
+  <rect class="rule" x="282.500" y="132.500" width="82" height="40" rx="6" />
+  <text class="code middle" x="323.500" y="157">swift-log</text>
+</svg>
+
+<style is:global>
+  .drawing.routes text { font-size: 13px; }
+</style>
