@@ -4,39 +4,46 @@ number: 36
 
 import ProcessesDrawing from "../../figures/ProcessesDrawing.astro"
 
-Each window's page runs in a process of the system's web engine. It's safe, because a page that fails doesn't take the others with it. It also costs memory, some tens of megabytes for each window. Most applications have one or two, and you don't have to think about it. But what if yours has ten small palettes?
+By default, each SwiftDuet window runs its webview inside a dedicated web engine process. Process isolation improves stability—if one page crashes or freezes, other windows remain unaffected—but each web process adds tens of megabytes of memory overhead. For apps with one or two windows that cost is negligible; for apps with many lightweight tool palettes, you can group windows into a shared `WebProcessGroup`.
 
-<Figure caption="Three tubes of paint, apart and together.">
+<Figure caption="Three palette windows running in separate web processes versus sharing a single WebProcessGroup.">
   <ProcessesDrawing />
 </Figure>
 
-## Put them in a group
+## Attach windows to a shared `WebProcessGroup`
+
+Create a group with `Desktop.shared.makeWebProcessGroup()` and pass it to `attach(_:in:)` for each window that should share the process:
 
 <Code file="PaintTubes/Sources/PaintTubes/App.swift" section="The delegate" highlight={["makeWebProcessGroup()", "in: tubes"]} />
 
-The first window of the group starts a process, and the others share it. Nothing else changes: each window still has its own page, its own state and its own class.
+The first attached window spawns the shared web process, and subsequent windows in the same group reuse it. From your code's perspective, nothing else changes: each window still has its own Swift class, independent `@Tell` state, and isolated DOM.
 
-## Where it works
+## Platform support
 
-| System | What happens |
+| Platform | Behavior with `WebProcessGroup` |
 |---|---|
-| Linux | The windows share a process |
-| macOS | They share it only with a trait, `ApplePrivateAPIs` |
-| Windows | Each window keeps a process of its own |
+| Linux | Windows share a single WebKitGTK web process |
+| macOS | Windows share a WebKit process only when the `ApplePrivateAPIs` trait is enabled |
+| Windows | Ignored; WebView2 keeps each window in its own process |
 
-Where they can't share, the application works all the same, with more memory, and a debug build tells you in the log.
+Whenever process sharing is unavailable on a platform, `attach(_:in:)` falls back seamlessly to separate processes (logging a debug note) so your code behaves identically everywhere.
 
-On macOS, sharing uses something that Apple keeps private, and the App Store doesn't accept applications that do it. If yours goes elsewhere, turn on the trait in `Package.swift`:
+On macOS, process pooling relies on private WebKit APIs that Mac App Store review rejects. For apps distributed outside the App Store, enable the `ApplePrivateAPIs` trait in `Package.swift`:
 
 <Code file="PaintTubes/Package.swift" section="The dependency" highlight={["traits:"]} />
 
-## What you give up
+## Trade-offs of sharing a process
 
-The pages share more than memory. If one of them is busy, the others wait, and if the process ends, all of them are loaded again. So choose the windows by what they do:
+Sharing a process saves RAM, but sacrifices isolation between the grouped windows:
 
-- **Together**: small, light, and always open at the same time, such as palettes.
-- **Apart**: a document, a chart with a lot to draw, anything that the user can't lose.
+- **Shared main thread:** Heavy JavaScript computation or layout work in one window can stutter the other windows in the same group.
+- **Shared crash domain:** If the shared web process terminates unexpectedly, SwiftDuet reloads every window in that group simultaneously.
 
-<Callout title="Remember">
-Give a group to windows that are many, small and light. Leave the others alone.
+Use this rule of thumb when deciding whether to group windows:
+
+- **Group together:** Small, lightweight utility palettes and inspectors that stay open together.
+- **Keep isolated:** Primary document windows, heavy canvas/WebGL views, or any window displaying complex untrusted content.
+
+<Callout title="Key takeaway">
+Reach for `WebProcessGroup` only when your app opens many small, lightweight windows at once; leave primary document windows isolated in their own processes.
 </Callout>

@@ -6,7 +6,7 @@ struct Recipe: Codable, Equatable {
 // MARK: The card
 
 extension Recipe {
-    // The recipe as a page, for the paper
+    // Print-formatted HTML version of the recipe
     var card: String {
         let lines = steps.map { "<li>\($0)</li>" }
         return """

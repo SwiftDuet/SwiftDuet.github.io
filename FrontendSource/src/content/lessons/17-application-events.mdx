@@ -4,39 +4,41 @@ number: 17
 
 import ApplicationMoments from "../../figures/ApplicationMoments.astro"
 
-A window has its moments, as you saw in <Lesson number={11} />, and so does the application. SwiftDuet tells them to the delegate, the object that has opened the first window since <Lesson number={2} />.
+Just as individual windows have lifecycle hooks (<Lesson number={11} />), the application as a whole emits lifecycle events through `DesktopDelegate`—the same delegate where you attached your first window back in <Lesson number={2} />.
 
-## The four moments
+## Application lifecycle hooks
+
+Every `DesktopDelegate` method has a default implementation, so override only the ones your app needs:
 
 <ApplicationMoments />
 
-You write only the ones that you need. This alarm clock needs them all, because it goes on working when its window is closed.
+To see all four hooks in action, consider an alarm clock app that keeps running in the background even after the user closes its window.
 
-## Stay without a window
+## Staying alive after the last window closes
 
-By default, the application ends with its last window. An alarm clock shouldn't, so it says so before `run()`:
+By default, SwiftDuet terminates your application as soon as the last open window closes. To keep running with zero windows open on macOS, disable `terminatesAfterLastWindowClosed` before calling `run()`:
 
 <Code file="AlarmClock/Sources/AlarmClock/App.swift" section="The entry point" highlight={["terminatesAfterLastWindowClosed"]} />
 
-When the user clicks its icon in the Dock, the window comes back:
+When the user later clicks the app's icon in the macOS Dock, SwiftDuet calls `shouldReopen(hasVisibleWindows:)`. Reattach your existing window if it is currently closed:
 
 <Code file="AlarmClock/Sources/AlarmClock/App.swift" section="Reopening" highlight={["attach(window)"]} />
 
-It's the same object, attached again, so it remembers whether the alarm is set. Returning `true` lets the system do the rest, such as bringing back a minimised window.
+Because `window` is the exact same `AlarmWindow` instance kept alive on `AppDelegate`, reattaching it restores its previous `@Tell` state automatically. Returning `true` tells AppKit to perform its standard reopen behavior as well (such as unminimizing a minimized window).
 
-## Before it ends
+## Intercepting and handling termination
+
+When the user chooses Quit (⌘Q or Alt+F4), SwiftDuet first asks every open window's `shouldClose()`. Only if every window approves does it call `shouldTerminate()` on the delegate:
 
 <Code file="AlarmClock/Sources/AlarmClock/App.swift" section="Quitting" highlight={["!window.isSet", "print"]} />
 
-With the alarm set, the application doesn't quit. A real one would ask the user first, with a dialog, as you'll see in <Lesson number={19} />.
+Returning `false` cancels termination—here, preventing the app from quitting while an alarm is armed (in a full app, you would typically prompt the user with a confirmation dialog from <Lesson number={19} />). Once termination is confirmed, `willTerminate()` runs as a final hook for cleanup or flushing state to disk.
 
-The windows come before the delegate: SwiftDuet asks each of them `shouldClose()`, and only if they all agree, `shouldTerminate()`.
+## Platform notes
 
-## Good to know
+- **Dock reopen is macOS-only.** Windows and Linux have no Dock icon for reopening a windowless app, so leaving an app running without windows (or a tray icon) would make it unreachable. Guard `terminatesAfterLastWindowClosed = false` with `#if os(macOS)` unless your app also provides a `StatusItem` (<Lesson number={28} />).
+- **Opening URLs and files.** Document and custom-URL open events also arrive on `DesktopDelegate` via `open(urls:)`, covered in <Lesson number={29} />.
 
-- **Only macOS has a Dock.** On Windows and Linux, an application without windows would be out of reach, and that's why the example has `#if os(macOS)`.
-- **Files and addresses to open** also come to the delegate, in `open(urls:)`. They have a lesson of their own, <Lesson number={29} />.
-
-<Callout title="Remember">
-What happens to a window goes to the window. What happens to the application goes to the delegate.
+<Callout title="Key takeaway">
+Handle window-level events on your `Window` subclass and app-wide launch, reopen, and termination events on `DesktopDelegate`.
 </Callout>

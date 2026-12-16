@@ -4,51 +4,57 @@ number: 20
 
 import OpeningDrawing from "../../figures/OpeningDrawing.astro"
 
-A page can't go through the user's files, and it doesn't need to. Swift shows the system's dialog, reads or writes the file, and gives the page only what it has to show. This typewriter opens and saves texts.
+Because the webview is sandboxed, your frontend cannot browse or read the local filesystem directly—and it doesn't need to. Instead, Swift presents the operating system's native Open and Save panels, performs the actual file I/O, and sends only the resulting content to the page.
 
-## Open a file
+Let's walk through a minimal text editor (`Typewriter`) that opens and saves plain-text documents.
+
+## Opening a file
+
+Call `await present(_:)` with `.openFile` (and optional `.types(_:)` filters) to display the native Open panel:
 
 <Code file="Typewriter/Sources/Typewriter/TypewriterWindow.swift" section="Opening" highlight={["present(.openFile", "String(contentsOf"]} />
 
-`present` waits for the user, as it does in <Lesson number={19} />. The answer is the file's `URL`, or `nil` if the user changed their mind. The dialog only chooses: reading the file is up to you.
+`present` suspends until the user picks a file or clicks Cancel, returning a `URL?` (`nil` on cancellation). The dialog only selects a path—reading and decoding the file's contents is up to your Swift code.
 
-<Animation title="Opening a poem" steps={[
-  "You press Open, and the page calls open.",
-  "Swift shows the system's dialog, and waits.",
-  "You choose Poem.txt. Swift gets its URL, and reads the file.",
-  "The text goes to the page, which never saw the file.",
+<Animation title="Opening a document via Swift" steps={[
+  "The user clicks Open in the page, invoking open() in Swift.",
+  "Swift presents the OS's native Open File panel and suspends.",
+  "The user selects Poem.txt. Swift receives the URL and reads the UTF-8 text from disk.",
+  "Swift pushes the text to the page via @Tell—the page never sees the file path.",
 ]}>
   <OpeningDrawing />
 </Animation>
 
-## Save a file
+## Saving a file
+
+Use `.saveFile(name:)` with a suggested default filename:
 
 <Code file="Typewriter/Sources/Typewriter/TypewriterWindow.swift" section="Saving" highlight={[".saveFile(name:", "write(to: file)"]} />
 
-The text is in the page, where the user wrote it, so the page sends it with the request. If the file already exists, the system asks whether to replace it. You don't have to.
+Because the user edited the document in the page's `<textarea>`, JavaScript passes the current string as an argument to `save(_:)`. If the user selects an existing file, the native Save panel automatically prompts for overwrite confirmation before returning the URL.
 
-## The kinds of file
+## Filtering by file type
 
-`.types` limits what the user can choose. Each `FileType` has a name, and extensions without the dot:
+Constrain selectable files with `.types(_:)`. Construct each `FileType` with a human-readable label and an array of extensions without leading dots:
 
 export const types = `FileType("Text", extensions: ["txt", "md"])`
 
-<Code language="swift" title="TypewriterWindow.swift" code={types} />
+<Code language="swift" title="Defining a file filter" code={types} />
 
-It guides the user, but it doesn't check the file. A `.txt` can have anything inside, so be ready for reading it to fail.
+Keep in mind that file-type filters only check extensions—they never validate file contents. Always wrap reads in `do`/`catch` in case a `.txt` file contains binary data or invalid UTF-8.
 
-## The other dialogs
+## Available file dialog modes
 
-| To choose | Use | The answer |
+| Goal | Factory | Return type |
 |---|---|---|
-| A file | `.openFile` | `URL?` |
-| Several files | `.openFiles` | `[URL]` |
-| A directory | `.openDirectory` | `URL?` |
-| Several directories | `.openDirectories` | `[URL]` |
-| Where to save | `.saveFile(name:)` | `URL?` |
+| Choose a single file | `.openFile` | `URL?` |
+| Choose multiple files | `.openFiles` | `[URL]` |
+| Choose a single folder | `.openDirectory` | `URL?` |
+| Choose multiple folders | `.openDirectories` | `[URL]` |
+| Choose a save destination | `.saveFile(name:)` | `URL?` |
 
-All of them take `.title(_:)` and `.buttonLabel(_:)`, to tell the user what they're choosing.
+Every file dialog also supports `.title(_:)` and `.buttonLabel(_:)` modifiers to clarify what the user is picking.
 
-<Callout title="Remember">
-Swift asks for the file, and reads it. The page gets what's inside, and never the file.
+<Callout title="Key takeaway">
+Keep all filesystem access in Swift: use `present(_:)` to get user-selected URLs, handle disk I/O with Swift's standard file APIs, and pass only the data your UI needs across the bridge.
 </Callout>

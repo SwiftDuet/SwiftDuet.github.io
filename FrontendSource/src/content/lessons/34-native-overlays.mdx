@@ -4,50 +4,50 @@ number: 34
 
 import OverlayDrawing from "../../figures/OverlayDrawing.astro"
 
-A page can do almost everything. Now and then, though, the system has something that you won't find on the web, such as Apple's maps. You can place it above the page, as an *overlay*, and the two will look like one.
+HTML, CSS, and JavaScript cover almost every UI component you need—but occasionally you want a platform-native control that the web cannot replicate, such as Apple's `MKMapView`, a hardware video surface, or a native SwiftUI view. SwiftDuet lets you host native OS views directly on top of your webview as **overlays** and keep them aligned with your HTML layout.
 
-<Figure caption="The page keeps the place, and Swift puts the map there.">
+<Figure caption="The web page reserves a placeholder rectangle and reports its bounds; Swift positions the native view directly on top.">
   <OverlayDrawing />
 </Figure>
 
-## Add the view
+## Attach a native overlay
 
-This atlas is for macOS, where a native view is an `NSView`:
+In this macOS-only `Atlas` example, we embed an `MKMapView` (an `NSView` subclass). Call `addOverlay(_:)` inside `didAttach()`—not `init()`—because the underlying native window must exist first:
 
 <Code file="Atlas/Sources/Atlas/AtlasWindow.swift" section="The map" highlight={["addOverlay", "map.frame"]} />
 
-`addOverlay` goes in `didAttach()`, because the window has to exist first. The map isn't seen yet: nobody has told it where to be.
+At this point the map view is attached to the window, but its frame is still zero until the page reports where it belongs.
 
-## Give it a place
+## Synchronize layout from the page
 
-The page knows, because it's the page that has the layout. It leaves an empty element, and says where it is:
+Because CSS controls your page layout, place an empty placeholder element (`<div id="map">`) in your HTML, observe its dimensions with `ResizeObserver`, and forward its bounding box to Swift:
 
 <Code file="Atlas/Sources/Atlas/Frontend/main.js" section="The place of the map" highlight={["getBoundingClientRect", "placeMap"]} />
 
-The `ResizeObserver` calls `measure` at the start, and whenever the element changes size, as when the user resizes the window. You don't have to convert anything: the page and the window count from the same corner.
+`ResizeObserver` fires once on initial layout and again whenever the user resizes the window or surrounding CSS shifts. SwiftDuet uses top-left origin coordinates matching the DOM, so `getBoundingClientRect()` maps directly onto `NSRect` without any Y-axis flipping.
 
-## Use it
+## Control the native view from Swift
 
-From then on, it's an ordinary object of yours. When the page has a button for each city, Swift moves the map:
+Once attached, the overlay is just a regular Swift property on your window. When the user clicks a city button in the web sidebar, Swift animates the `MKMapView` region directly:
 
 <Code file="Atlas/Sources/Atlas/AtlasWindow.swift" section="Travelling" highlight={["map.region"]} />
 
-## On each system
+## Overlay types by platform
 
-| System | What you add |
+| Platform | Overlay type passed to `addOverlay(_:)` |
 |---|---|
-| macOS | An `NSView`, or a view of SwiftUI inside an `NSHostingView` |
-| Windows | A `Win32Overlay`, which you fill with a control or a window |
-| Linux | A `GTKOverlay`, which you fill with a widget |
+| macOS | Any `NSView` (including SwiftUI views wrapped in `NSHostingView`) |
+| Windows | `Win32Overlay`, hosting a Win32 child control or HWND |
+| Linux | `GTKOverlay`, hosting a GTK 4 widget |
 
-Each `addOverlay` exists only on its system, so an application for all of them puts these lines inside `#if os(macOS)`, and the like.
+Because each `addOverlay(_:)` overload is platform-specific, guard overlay code with `#if os(macOS)`, `#if os(Windows)`, or `#if os(Linux)` in cross-platform apps.
 
-## Good to know
+## Caveats to keep in mind
 
-- **It's above everything.** The page can't draw over it, not even a menu or a dialog.
-- **It doesn't scroll with the page.** Put it in a part that stays still.
-- **To take it away**, call `removeOverlays()`.
+- **Overlays always render above HTML.** Because a native view sits on top of the webview layer, HTML dropdowns, tooltips, or modals cannot paint over it.
+- **Overlays do not scroll with the page.** Place overlay placeholders inside fixed, non-scrolling regions of your layout.
+- **Removing overlays:** Call `removeOverlays()` to detach all native overlays from the window.
 
-<Callout title="Remember">
-The page leaves a place and measures it, and Swift puts the native view there.
+<Callout title="Key takeaway">
+Reserve a non-scrolling placeholder in CSS, report its `getBoundingClientRect()` with a `ResizeObserver`, and position your native overlay view inside `didAttach()` and `@Invocable` layout updates.
 </Callout>

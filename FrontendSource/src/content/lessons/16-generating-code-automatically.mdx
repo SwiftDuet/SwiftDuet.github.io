@@ -4,49 +4,50 @@ number: 16
 
 import TriggersDrawing from "../../figures/TriggersDrawing.astro"
 
-In <Lesson number={6} />, you ran `sd-cli generate` by hand. It's easy to forget, and then the page has the names of yesterday. There are three ways to have it done for you.
+Running `sd-cli generate` manually after every Swift edit (<Lesson number={6} />) is easy to forget—and stale bindings quickly lead to confusing mismatches between Swift and JavaScript. SwiftDuet gives you three ways to automate binding generation, depending on how your frontend is structured.
 
-<Figure caption="Choose what starts it.">
+<Figure caption="Three ways to trigger binding generation: on file save, during Swift builds, or on demand.">
   <TriggersDrawing />
 </Figure>
 
-## When you save
+## 1. Watch mode (`--watch`)
 
-With `--watch`, `sd-cli` keeps running, and writes the modules again whenever you save a Swift file:
+Pass `--watch` (or `-w`) to keep `sd-cli` running in the background and regenerate bindings automatically whenever you save a Swift file:
 
 <Code language="shell" title="Terminal" code="swift run sd-cli generate Sources -e js --watch" />
 
-Leave it in a terminal, beside Vite's server from <Lesson number={15} />. If the Swift code has a mistake, it tells you, and waits for you to fix it. Press Ctrl+C to stop it.
+Run this alongside Vite's dev server (<Lesson number={15} />). If a Swift file has a syntax error while you are mid-edit, `sd-cli` reports it and keeps watching until you save a valid file. Press Ctrl+C to stop.
 
-## When you build
+## 2. SwiftPM build-tool plugin
 
-If your pages are plain JavaScript, a plugin can write the modules on every build. These dice use it:
+For plain JavaScript frontends stored directly inside your Swift target's resources, attach `SwiftDuetGenPlugin` in `Package.swift` so bindings regenerate automatically on every build:
 
 <Code file="Dice/Package.swift" section="The target" highlight={[".process", ".plugin("]} />
 
-Now `swift run` is enough. You won't find a `DiceWindow.js` in your directories: SwiftPM puts it straight in the application, beside the pages. That changes three things:
+With the plugin configured, a plain `swift run` or `swift build` keeps bindings up to date automatically. SwiftPM writes the generated `DiceWindow.js` straight into the build product alongside your bundled resources rather than modifying your source tree. Keep three details in mind when using the build-tool plugin:
 
-- **It's always JavaScript**, never TypeScript.
-- **`@Exposed` needs only a name**, as in `@Exposed("DiceWindow.js")`.
-- **The pages go beside it, at the root of the resources.** That's why the target has `.process`, instead of `.copy`, and why there's no `subdirectory` here:
+- **JavaScript only:** The plugin always generates `.js` modules, never TypeScript.
+- **Filename only in `@Exposed`:** Pass just the output filename (for example, `@Exposed("DiceWindow.js")`), not a relative directory path.
+- **Flat resource root:** Use `.process("Frontend")` rather than `.copy("Frontend")` so your HTML files land at the root of `Bundle.module` right beside the generated `.js` file, and omit `subdirectory:` when resolving `index.html`:
 
 <Code file="Dice/Sources/Dice/DiceWindow.swift" section="The page" />
 
-## When you ask
+## 3. SwiftPM command plugin
 
-The same tool is also a command of the package:
+You can also invoke `sd-cli` as a SwiftPM package command:
 
 <Code language="shell" title="Terminal" code="swift package --allow-writing-to-package-directory sd-cli generate -e js" />
 
-It reads all the targets, so you don't have to say where the windows are. The long option lets it write in your directories. It suits a script, or a server that builds your application.
+Unlike running `swift run sd-cli generate Sources`, the command plugin automatically discovers every target in the package. The `--allow-writing-to-package-directory` flag grants SwiftPM permission to write generated files into your working tree, making it well suited for build scripts and CI pipelines.
 
-## Which one?
+## Choosing the right workflow
 
-| Your frontend | Use |
+| Frontend setup | Recommended approach |
 |---|---|
-| Has a project of its own, such as Vite's | `--watch` |
-| Is plain JavaScript, in the target's resources | The build-tool plugin |
+| Separate frontend toolchain (Vite, TypeScript, React, Svelte) | `sd-cli generate --watch` |
+| Plain JavaScript bundled directly in Swift target resources | `SwiftDuetGenPlugin` build-tool plugin |
+| CI scripts or one-off regeneration across multi-target packages | `swift package ... sd-cli generate` command plugin |
 
-<Callout title="Remember">
-Don't rely on your memory: let `--watch` or the plugin keep the names up to date.
+<Callout title="Key takeaway">
+Never rely on manual regeneration—pair Vite frontends with `--watch`, or attach `SwiftDuetGenPlugin` for zero-setup plain JavaScript targets.
 </Callout>

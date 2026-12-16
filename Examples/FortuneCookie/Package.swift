@@ -10,7 +10,7 @@ let package = Package(
     ],
     // MARK: The targets
     targets: [
-        // The cassette, and the C file that puts it in the executable
+        // C target that embeds the packed cassette into the executable
         .target(
             name: "FrontendCassette",
             dependencies: [

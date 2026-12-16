@@ -1,12 +1,12 @@
 import { defineConfig } from "vite"
 
 export default defineConfig({
-  // Relative paths, because the page's address isn't the same on every platform
+  // Emit relative asset paths so builds work under every platform's custom origin
   base: "./",
 
-  // The address that ExternalPage opens
+  // Match the URL passed to ExternalPage during development
   server: { port: 5173, strictPort: true },
 
-  // The directory where LocalPage looks for the page, which keeps its .gitignore
+  // Write production builds where LocalPage expects them (preserving .gitignore)
   build: { outDir: "../Sources/NightSky/Frontend", emptyOutDir: false },
 })

@@ -5,14 +5,14 @@ import SwiftDuet
 
 @Exposed("Frontend/LetterWindow.js")
 final class LetterWindow: Window {
-    // No time limit: the user may take a while
+    // Disable the timeout because waiting on a human takes an unpredictable amount of time
     @Ask(timeout: nil) func canDiscard() async throws(AskError) -> Bool
 
     override func shouldClose() async -> Bool {
         do {
             return try await canDiscard()
         } catch {
-            return true    // the page can't answer: let the user go
+            return true    // If the page cannot respond, allow the window to close
         }
     }
 

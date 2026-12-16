@@ -2,14 +2,14 @@
 import Layout from "../layouts/Layout.astro"
 import { href } from "../site"
 ---
-<Layout title="Page not found · Learn SwiftDuet" description="This page doesn't exist.">
+<Layout title="Page not found · Learn SwiftDuet" description="The requested page could not be found.">
   <main id="content">
     <section class="sd-hero sd-hero--solo">
       <div class="sd-hero__inner">
         <div class="sd-hero__text">
-          <h1 class="sd-hero__title">This page doesn't exist</h1>
-          <p class="sd-hero__lead">The address may be wrong, or the lesson may not be written yet.</p>
-          <div class="sd-hero__actions"><a class="sd-button sd-button--primary sd-button--lg" href={href()}>See all the lessons</a></div>
+          <h1 class="sd-hero__title">Page not found</h1>
+          <p class="sd-hero__lead">Check the URL, or return to the full list of lessons.</p>
+          <div class="sd-hero__actions"><a class="sd-button sd-button--primary sd-button--lg" href={href()}>Browse all lessons</a></div>
         </div>
       </div>
     </section>

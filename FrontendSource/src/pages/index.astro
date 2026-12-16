@@ -8,13 +8,13 @@ const plan = await readPlan()
 const lessons = plan.flatMap(group => group.lessons)
 const first = lessons.find(lesson => lesson.href !== null)
 ---
-<Layout title="Learn SwiftDuet" description={`Learn to make desktop applications with SwiftDuet, in ${lessons.length} short lessons.`}>
+<Layout title="Learn SwiftDuet" description={`Learn to build desktop applications with SwiftDuet in ${lessons.length} focused lessons.`}>
   <main id="content">
     <section class="sd-hero">
       <div class="sd-hero__inner">
         <div class="sd-hero__text">
           <h1 class="sd-hero__title">Learn SwiftDuet, <em>part by part</em></h1>
-          <p class="sd-hero__lead">Make desktop applications with their code in Swift and their interface on a web page. Each lesson is short, and has a small example of its own.</p>
+          <p class="sd-hero__lead">Build native desktop applications with Swift for your application logic and web technologies for your interface. Each lesson focuses on a single concept, backed by a complete runnable example.</p>
           <div class="sd-hero__actions">
             {first && <a class="sd-button sd-button--primary sd-button--lg" href={first.href}>Start with lesson {first.number}</a>}
             <a class="sd-button sd-button--secondary sd-button--lg" href={links.documentation}>Read the documentation</a>
@@ -29,7 +29,7 @@ const first = lessons.find(lesson => lesson.href !== null)
     </section>
 
     <div class="home__plan">
-      <p class="home__note">You need to know Swift, and to be able to read simple HTML and JavaScript. The lessons go from the most essential to the most specific, so you can stop when you have what you need.{plan.some(group => group.lessons.some(lesson => !lesson.href)) && " Those without a link are still being written."}</p>
+      <p class="home__note">These lessons assume you know Swift and can read basic HTML and JavaScript. They move from core concepts to specialized platform features, so you can read straight through or jump directly to what you need.{plan.some(group => group.lessons.some(lesson => !lesson.href)) && " Unlinked lessons are still in progress."}</p>
       {plan.map((group, index) => (
         <Fragment>
           {index > 0 && <div class="sd-staff" role="separator"></div>}

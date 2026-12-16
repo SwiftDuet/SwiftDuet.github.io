@@ -4,47 +4,54 @@ number: 1
 
 import LampDrawing from "../../figures/LampDrawing.astro"
 
-An application made with SwiftDuet has two halves, and each is good at something different.
+Every SwiftDuet application is split into two distinct halves, each doing what it does best:
 
-| Swift, the backend | The page, the frontend |
+| Swift backend | Web frontend |
 |---|---|
-| Opens the windows | Draws what's inside them |
-| Keeps the state | Shows the state |
-| Decides what happens | Asks for things to happen |
+| Creates and manages native windows | Renders the user interface |
+| Owns all application state | Displays the current state |
+| Runs business logic and mutates state | Captures user input and sends requests |
 
-The page runs in the system's own web engine, in another process. So the two halves share no variables: they send each other messages.
+The web frontend runs inside the operating system's native web engine (WebKit on macOS, WebView2 on Windows, WebKitGTK on Linux), in a separate process from your Swift code. Because the two halves live in different processes, they do not share memory or variables. Instead, they communicate exclusively by exchanging messages.
 
-## One press of a switch
+## Tracing a single interaction
 
-This window shows a lamp. Follow what happens when you press its switch.
+Consider a simple window displaying a lamp with a toggle switch. Step through what happens when the user clicks the switch:
 
 <Animation title="Turning on the lamp" steps={[
-  "You press the switch. The page doesn't light the lamp: it asks Swift to.",
-  "Swift receives the request, and changes its state.",
-  "Swift tells the page the new state.",
-  "The page draws what it was told: a lamp that's on.",
+  "The user clicks the switch. The page does not update the lamp directly; it sends a toggle request to Swift.",
+  "Swift receives the request and flips its isOn property to true.",
+  "Swift pushes the updated state back to the page.",
+  "The page re-renders the lamp to match the new state.",
 ]}>
   <LampDrawing />
 </Animation>
 
-The page never decides that the lamp is on. If Swift had refused, because the bulb was broken, the lamp would have stayed off, and the page would still be right.
+Notice that the frontend never assumes a request succeeded. If Swift had rejected the toggle—for instance, because the bulb was burned out—`isOn` would stay `false` and the UI would remain accurate without any manual rollback code.
 
-## The same lamp, in code
+## Both halves in code
+
+Here is the same lamp implemented across both sides of the bridge:
 
 <Duet
   swift="Lamp/Sources/Lamp/LampWindow.swift" swiftSection="The lamp" swiftHighlight={["@Tell", "@Invocable"]}
   web="Lamp/Sources/Lamp/Frontend/main.js" webSection="The page's half" webHighlight={["be.listen", "be.invoke"]}
-  bridge="The state goes one way, and the requests go the other"
+  bridge="State flows from Swift to the page; requests flow from the page to Swift"
 />
 
-`@Tell` publishes a property to the page, and `@Invocable` lets the page call a method. You'll write your own in <Lesson number={4} /> and <Lesson number={5} />. For now, look for what's missing: the page has no variable that says whether the lamp is on.
+Two macros power this entire exchange:
 
-## What you gain
+- **`@Tell`** publishes a Swift property so the frontend automatically receives updates whenever its value changes.
+- **`@Invocable`** exposes a Swift method that the frontend can call asynchronously.
 
-- **One source of truth.** There's only one copy of the state to get right, and it's in Swift.
-- **A page that can come and go.** If it's loaded again, Swift sends it the state, and nothing is lost.
-- **Any frontend you like.** Plain HTML, React or Svelte: it only has to show the state and ask for changes.
+You will explore `@Tell` in <Lesson number={4} /> and `@Invocable` in <Lesson number={5} />. For now, pay attention to what is *absent* from `main.js`: the frontend maintains no local `isOn` variable of its own. It reacts to whatever Swift sends.
 
-<Callout title="Remember">
-State lives in Swift. The page shows it, and asks for changes.
+## Why this architecture pays off
+
+- **A single source of truth.** State lives in one place—Swift—so the UI can never drift out of sync with your data model.
+- **Resilient frontends.** If the web page reloads or the web engine process restarts, Swift automatically resends the current state and nothing is lost.
+- **Complete frontend freedom.** Because the page only renders state and dispatches requests, you can write it in plain HTML and JavaScript, React, Svelte, or any other web framework.
+
+<Callout title="Core rule">
+Swift owns the state. The web page renders that state and sends requests when the user wants something to change.
 </Callout>

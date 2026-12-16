@@ -4,10 +4,10 @@ import SwiftDuet
 // MARK: The lamp
 
 @Exposed final class LampWindow: Window {
-    // The state: the page can read it
+    // State published to the page (read-only on the frontend)
     @Tell var isOn = false
 
-    // A request that the page can make
+    // Method the page can invoke to request a change
     @Invocable func toggle() {
         isOn.toggle()
     }

@@ -4,36 +4,36 @@ number: 35
 
 import TranslationDrawing from "../../figures/TranslationDrawing.astro"
 
-You write your pages in whatever language you like. But some words aren't yours: the Edit menu, its Copy and Paste, the Cancel of a dialog. SwiftDuet writes those, in English, until you give it others. This application is a Portuguese cake shop.
+You control every string inside your own HTML and Swift code, so translating your UI is entirely up to you. However, SwiftDuet also generates built-in strings for standard menus (`Menu.edit`, Copy, Paste, Quit) and default dialog buttons (`OK`, `Cancel`). By default those strings are English; override them with `StandardTexts` to localize the entire app.
 
-<Figure caption="The same menu and the same button, with other texts.">
+<Figure caption="Replacing SwiftDuet's built-in English menu and dialog labels with Portuguese translations.">
   <TranslationDrawing />
 </Figure>
 
-## Write the texts
+## Define your translations
 
-`StandardTexts` has one property for each text. Start from the English ones, and change them:
+`StandardTexts` is a struct with one property for every built-in menu title, standard action, and dialog button. Start from a default instance and override the strings you want to translate:
 
 <Code file="Pastelaria/Sources/Pastelaria/Portuguese.swift" section="The texts" highlight={["var texts = StandardTexts()", "texts.copy", "texts.cancelButton"]} />
 
-The `&` is the one of <Lesson number={18} />: Windows underlines the letter that comes after it. If you forget a text, it stays in English, and nothing breaks. The example has the rest of them, which only macOS shows.
+Just like custom menu items (<Lesson number={18} />), `&` marks the Alt-key mnemonic letter on Windows and Linux and is stripped automatically on macOS. Any property you leave untouched gracefully falls back to English. The full `Portuguese.swift` example also includes macOS-only items such as `about`, `hide`, and `bringAllToFront`.
 
-## Use them
+## Apply `StandardTexts` at startup
 
-Give them to SwiftDuet before `run()`:
+Assign `Desktop.shared.standardTexts` in `main()` before calling `run()`:
 
 <Code file="Pastelaria/Sources/Pastelaria/App.swift" section="The entry point" highlight={["standardTexts"]} />
 
-That's all. The standard menus have their new titles, and so do the dialogs' buttons. This one doesn't say what its second button is called, so it gets `Cancelar`:
+Every standard menu item and modal dialog automatically picks up the translated labels. Notice that `offer()` omits `secondaryTitle:`—so SwiftDuet fills in the secondary cancel button with `"Cancelar"` from `texts.cancelButton`:
 
 <Code file="Pastelaria/Sources/Pastelaria/PastelariaWindow.swift" section="Asking" highlight={["primaryTitle:"]} />
 
-## Good to know
+## Multi-language apps and runtime switching
 
-- **If the application speaks several languages**, choose the texts by the user's, which is the first of `Locale.preferredLanguages`.
-- **If the language changes while it runs**, the menus have to be read again: call `updateMenuBar()`, on the window and on `Desktop.shared`.
-- **Some texts come from the system**, such as those of the file dialogs. They're already in the user's language.
+- **Detecting the user's language:** For apps supporting multiple locales, inspect `Locale.preferredLanguages.first` at startup and select the matching `StandardTexts` preset.
+- **Changing languages live:** If your app lets users switch languages at runtime, assign the new `Desktop.shared.standardTexts` and call `updateMenuBar()` on open windows (and on `Desktop.shared` if your delegate defines a fallback menu bar) to rebuild native menus immediately.
+- **OS-owned dialogs:** Native Open/Save panels and Print dialogs are rendered by the operating system itself and automatically follow the user's system locale.
 
-<Callout title="Remember">
-Change `StandardTexts` once, before `run()`, and the menus and dialogs follow.
+<Callout title="Key takeaway">
+Configure `Desktop.shared.standardTexts` before `run()` so SwiftDuet's built-in menus and modal dialog buttons match the rest of your app's language.
 </Callout>

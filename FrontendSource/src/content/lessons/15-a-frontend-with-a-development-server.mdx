@@ -4,58 +4,64 @@ number: 15
 
 import TwoHomesDrawing from "../../figures/TwoHomesDrawing.astro"
 
-When you change a colour in the page, you don't want to build the application again to see it. Tools such as [Vite](https://vite.dev) have a development server, which updates the page as soon as you save. Your window can show the page from there.
+When building a rich UI with React, Svelte, or even plain CSS, recompiling your Swift binary after every visual tweak slows you down. Modern frontend bundlers like [Vite](https://vite.dev) solve this with a hot-reloading development server that updates the page the instant you save a file.
 
-<Figure caption="The same page, from two places.">
+SwiftDuet supports this workflow cleanly by switching your window's `page` between `ExternalPage` during development and `LocalPage` (or `CassettePage`) for release builds.
+
+<Figure caption="Loading the same frontend from Vite during development and from bundled assets in production.">
   <TwoHomesDrawing />
 </Figure>
 
-## Choose where the page comes from
+## Add a package trait for hot reload
 
-A trait is a switch of the package, which you turn on when you build. Declare one in `Package.swift`:
+SwiftPM **traits** act like opt-in compilation switches you can toggle on the command line. Declare a `HotReloadable` trait in `Package.swift`:
 
 export const traits = `traits: [
     .trait(
         name: "HotReloadable",
-        description: "Shows the page from Vite's development server."
+        description: "Loads the frontend from Vite's development server."
     ),
 ],`
 
 <Code language="swift" title="Package.swift" code={traits} />
 
-Then the window chooses its page:
+Then conditionally choose `ExternalPage` when `HotReloadable` is enabled:
 
 <Code file="NightSky/Sources/NightSky/SkyWindow.swift" section="The page" highlight={["HotReloadable", "ExternalPage"]} />
 
-`ExternalPage` shows a page from a server, and the page talks to Swift as always. For the final build, you could use a `CassettePage` instead of a `LocalPage`.
+`ExternalPage` points the webview at your local dev server while preserving the full SwiftDuet `be` bridge (`@Tell`, `@Invocable`, and `@Ask` all keep working). For production builds, swap `LocalPage` for `CassettePage` (<Lesson number={12} />) if you want your frontend embedded in the binary.
 
-## Set up Vite
+## Configure Vite
 
-The frontend is a project of its own, in `FrontendSource`. Vite has to agree with the window about three things:
+Keep the frontend project in a sibling `FrontendSource` directory and configure `vite.config.js` so three settings line up with your Swift window:
 
 <Code file="NightSky/FrontendSource/vite.config.js" />
 
-## While you work
+- **`base: "./"`** ensures Vite emits relative asset URLs rather than root-absolute `/assets/...` paths.
+- **`strictPort: true`** guarantees Vite fails loudly instead of silently picking another port if `5173` is already in use.
+- **`build.outDir`** writes production bundles directly into your Swift target's resource directory.
 
-Start the server:
+## Running with hot reload
 
-<Code language="shell" title="In FrontendSource" code={`npm install
+Start the Vite dev server in one terminal:
+
+<Code language="shell" title="Inside FrontendSource" code={`npm install
 npm run dev`} />
 
-And, in another terminal, the application:
+Then launch the Swift application with the `HotReloadable` trait enabled in another terminal:
 
-<Code language="shell" title="In the package's directory" code="swift run --traits HotReloadable" />
+<Code language="shell" title="At the package root" code="swift run --traits HotReloadable" />
 
-This application is a night sky. Add some stars, change `--night` in `style.css`, and save. The window changes at once, and your stars are still there: they're in Swift, not in the page.
+In the `NightSky` example, try adding a few stars, then edit `--night` in `style.css` and save. The background color updates instantly via Vite HMR, while all the stars you added stay intact—because they live in Swift, not in browser memory.
 
-## When you finish
+## Building for production
 
-<Code language="shell" title="In FrontendSource" code="npm run build" />
+When you are ready to run without the dev server, build the static frontend bundle:
 
-Vite writes the page into `Sources/NightSky/Frontend`. Now `swift run`, without the trait, shows it from there.
+<Code language="shell" title="Inside FrontendSource" code="npm run build" />
 
-Always try this version before you distribute the application. `ExternalPage` is only for development: it doesn't have the security policy of <Lesson number={9} />, so an `onclick` in the HTML may work there, and not here.
+Now running `swift run` (without `--traits HotReloadable`) loads the built files from `Sources/NightSky/Frontend`.
 
-<Callout title="Remember">
-`ExternalPage` while you work, and `LocalPage` or `CassettePage` in the final build.
+<Callout tone="warning" title="Always test the bundled build">
+`ExternalPage` is strictly for development—it relaxes the Content Security Policy from <Lesson number={9} /> so Vite's HMR client can inject scripts. Always verify the non-`HotReloadable` build before shipping so you catch any accidental inline scripts or CSP violations early.
 </Callout>

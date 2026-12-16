@@ -4,42 +4,46 @@ number: 25
 
 import DistributionDrawing from "../../figures/DistributionDrawing.astro"
 
-Until now, you've run your applications with `swift run`. Whoever uses them doesn't have Swift, and expects a name and an icon. `sd-cli bundle` builds the final version, and puts everything that it needs together.
+`swift run` is convenient during development, but end users don't have the Swift toolchain installed—they expect a double-clickable `.app` bundle or self-contained application folder with a proper name and icon. `sd-cli bundle` builds an optimized release binary and packages everything your app needs for distribution.
 
-<Figure caption="The same snow globe, for each system.">
+<Figure caption="Packaging the same SwiftDuet project into a native distributable for macOS, Windows, and Linux.">
   <DistributionDrawing />
 </Figure>
 
-## Describe it
+## Define profiles in `Distribute.yaml`
 
-Write a `Distribute.yaml` beside `Package.swift`:
+Create a `Distribute.yaml` file next to `Package.swift`:
 
 <Code file="SnowGlobe/Distribute.yaml" highlight={['"Mac: Base"', '"Windows: Base"', '"Linux: Base"']} />
 
-Each block is a profile. `Base` has what all the systems share: the identifier, the name, the version and the icon, a PNG of 1024 by 1024 pixels.
+Each top-level key defines a **profile**:
 
-`Mac: Base` means that `Mac` starts with everything in `Base`, and adds its own. The quotes are there because YAML asks for them. `MacOSAppBundle`, `WindowsExeFolder` and `LinuxElfFolder` say what to make.
+- `Base` holds metadata shared across every platform: your reverse-DNS `AppID`, display `Name`, semantic `Version`, and a `1024 × 1024` PNG `Icon` (which the bundler automatically converts into `.icns`, `.ico`, and freedesktop icon sizes).
+- `"Mac: Base"`, `"Windows: Base"`, and `"Linux: Base"` inherit all keys from `Base` and add platform-specific packaging sections (`MacOSAppBundle`, `WindowsExeFolder`, `LinuxElfFolder`). The quotes are required because YAML treats an unquoted colon as a key-value separator.
 
-## Make it
+## Build a macOS `.app` bundle
 
-On a Mac, choose the profile `Mac`:
+Run `sd-cli bundle` with the `-p` profile name and `-o` output directory:
 
 <Code language="shell" title="Terminal" code="swift run sd-cli bundle -p Mac -o Distributables" />
 
-The first time, it takes a few minutes: it builds everything again, optimised, and for both Apple silicon and Intel. Then `Distributables` has `Snow Globe.app`, ready to open.
+The first run takes a few minutes because Swift compiles release builds optimized for both Apple silicon (`arm64`) and Intel (`x86_64`) into a universal binary. When it finishes, `Distributables/Snow Globe.app` is ready to launch.
 
-To make it again, add `-f`, which replaces the old one.
+Pass `-f` (`--force`) on subsequent runs to overwrite an existing output bundle.
 
-## The other systems
+## Packaging for Windows and Linux
 
-Each system makes its own. On Windows, run the same command with `-p Windows`, and on Linux, with `-p Linux`. They make a directory, with the executable and the libraries that it needs. On Linux, there's also an `install.sh`, which adds the application to the desktop's menu.
+Because SwiftDuet compiles native binaries using each OS's toolchain, run `sd-cli bundle` natively on each target platform:
 
-## Good to know
+- **Windows:** `swift run sd-cli bundle -p Windows -o Distributables` produces a self-contained folder containing the `.exe`, required DLLs, and bundled resources.
+- **Linux:** `swift run sd-cli bundle -p Linux -o Distributables` produces a folder containing the executable, resources, and an `install.sh` helper script that registers the application icon and desktop entry in the system launcher.
 
-- **The licences go along.** SwiftDuet's, and those of what it uses, are copied into the application, because their authors ask for it.
-- **Don't commit what it makes.** Put `.bundlerBuild`, where it builds, and `Distributables` in your `.gitignore`.
-- **macOS is wary of applications from the internet.** If yours will be downloaded, sign it, as you'll see in <Lesson number={26} />.
+## Things to remember
 
-<Callout title="Remember">
-Describe the application once, in `Distribute.yaml`, and run `sd-cli bundle` on each system.
+- **Third-party licenses are bundled automatically.** `sd-cli bundle` copies SwiftDuet's MIT license and all required dependency notices into the output package so your distribution complies with open-source attribution requirements.
+- **Ignore build outputs in Git.** Add `.bundlerBuild/` (temporary build cache) and `Distributables/` to `.gitignore`.
+- **Code signing for macOS downloads.** Unsigned `.app` bundles trigger macOS Gatekeeper warnings when downloaded from the internet. <Lesson number={26} /> covers code signing, notarization, and archive packaging.
+
+<Callout title="Key takeaway">
+Put shared metadata in a `Base` profile in `Distribute.yaml`, inherit per-platform profiles from it, and run `swift run sd-cli bundle -p <Profile> -o Distributables` on each target OS.
 </Callout>

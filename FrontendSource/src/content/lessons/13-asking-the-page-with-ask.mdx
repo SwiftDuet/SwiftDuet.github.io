@@ -4,47 +4,51 @@ number: 13
 
 import LetterDrawing from "../../figures/LetterDrawing.astro"
 
-Sometimes Swift needs something that only the page knows. The user closes a window with a letter half written. Swift doesn't have the letter: it's still in a text field. So, before closing, it asks.
+Usually Swift owns all state and pushes it to the page. Occasionally, though, Swift needs a piece of ephemeral information that lives only in the DOM at that exact moment—for instance, whether a user with an unsaved draft in a `<textarea>` wants to discard it before closing the window. That is what `@Ask` is for.
 
-## Declare the question
+## Declare an `@Ask` query in Swift
+
+Add `@Ask` to an `async` method declaration with no body. The SwiftDuet macro synthesizes the implementation for you:
 
 <Code file="Letter/Sources/Letter/LetterWindow.swift" section="The letter" highlight={["canDiscard()"]} />
 
-`@Ask` goes on a method without a body, which SwiftDuet writes for you. You call it as any other `async` method, and it waits for the answer.
+Because `@Ask` queries cross into another process and may wait on JavaScript, every `@Ask` method is `async` and throws `AskError`.
 
-## Answer it
+## Register the handler in JavaScript
+
+On the frontend, register an answer handler matching the Swift method name. Your handler can return a value synchronously or return a `Promise`—here, it opens an HTML `<dialog>` and waits for the user to choose:
 
 <Code file="Letter/Sources/Letter/Frontend/main.js" section="Answering" highlight={["LetterWindow.answer"]} />
 
-The page registers one function for each question. It can answer at once, or return a `Promise`: here, it waits for the user to choose.
+Step through the complete round trip when the user clicks the window's close button:
 
-<Animation title="Closing a window with a letter" steps={[
-  "You close the window, with a letter half written.",
-  "Before it answers, shouldClose() asks the page: canDiscard.",
-  "The page shows a dialog, and you choose to keep the letter.",
-  "The answer goes back to Swift.",
-  "shouldClose() returns false, and the window stays.",
+<Animation title="Confirming before closing a draft" steps={[
+  "The user clicks the close button while a draft is still in the text area.",
+  "SwiftDuet calls shouldClose(), which sends the canDiscard query to the page.",
+  "The page opens a confirmation dialog and the user clicks Keep editing.",
+  "The handler resolves to false and sends the answer back to Swift.",
+  "shouldClose() returns false, keeping the window open.",
 ]}>
   <LetterDrawing />
 </Animation>
 
-## When there's no answer
+## Handling `AskError` and timeouts
 
-The page is another program, so it may not answer. That's why the method throws an `AskError`, and why you have to decide what to do then:
+Because the webview runs out of process, a query might never receive a valid answer. Every `@Ask` call can throw one of four `AskError` cases, and your Swift code should decide on a safe fallback:
 
-| Error | Why |
+| Case | Cause |
 |---|---|
-| `.timeout` | The answer took too long |
-| `.noAnswer` | The page has no function for that question |
-| `.failed` | The function threw an error |
-| `.cancelled` | The page changed, or the window closed, before the answer |
+| `.timeout` | The frontend did not reply within the allowed time limit |
+| `.noAnswer` | No handler was registered in JavaScript for this query |
+| `.failed` | The JavaScript handler threw an exception or rejected its `Promise` |
+| `.cancelled` | The page navigated, reloaded, or the window closed before replying |
 
-Swift waits 10 seconds, unless you say otherwise: `@Ask(timeout: 30)` waits 30, and `@Ask(timeout: nil)`, as long as it takes. Use `nil` when the answer depends on a person.
+By default, `@Ask` times out after **10 seconds**. You can customize the limit with `@Ask(timeout: 30)` or disable it completely with `@Ask(timeout: nil)`. Always use `timeout: nil` when waiting on human input like a confirmation dialog.
 
-## Ask as little as you can
+## Prefer `@Invocable` over `@Ask`
 
-If the page can tell Swift as things happen, with `@Invocable`, that's better: the state is in Swift when you need it, and nobody waits. Keep `@Ask` for what exists only in the page, at that moment.
+Use `@Ask` sparingly. Whenever data can flow into Swift proactively via `@Invocable` as the user edits, keeping that state in Swift is simpler, faster, and avoids async error handling altogether. Reserve `@Ask` for truly transient browser state or in-page prompts that only exist at the moment you need them.
 
-<Callout title="Remember">
-Ask only what the page alone knows, and always decide what happens if it doesn't answer.
+<Callout title="Key takeaway">
+Use `@Ask` only for transient data that lives exclusively in the page, disable the timeout when waiting on a person, and always handle `AskError` gracefully.
 </Callout>

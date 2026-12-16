@@ -4,41 +4,45 @@ number: 31
 
 import RequestsDrawing from "../../figures/RequestsDrawing.astro"
 
-A page doesn't have to come from files. Swift can write it, at the moment when it's needed. You've done it with `LiteralPage`, in <Lesson number={2} />, for a page that's a single piece of HTML. But a page usually asks for more things: images, styles, scripts. With a `Page` of your own, you answer each request.
+Not every frontend has to come from static files on disk or inside a cassette. You already used `LiteralPage` in <Lesson number={2} /> to serve a single inline HTML string. When you need to generate multiple dynamic resources—such as on-the-fly SVG charts, database-backed thumbnails, or custom virtual paths—implement the `Page` protocol directly.
 
-<Figure caption="What the page asks for, and what it gets.">
+<Figure caption="A custom Page responds to every path requested by the webview, acting like an in-process HTTP handler.">
   <RequestsDrawing />
 </Figure>
 
-## Answer the requests
+## Implementing the `Page` protocol
 
-This application shows flags, and it doesn't have a single image. It draws them when the page asks:
+`Page` has a single requirement: `response(to:)`. Given a `PageRequest` containing the requested `path`, return a `PageResponse` with raw `Data` and a file extension (used to infer the MIME type), or `.notFound`.
+
+This `FlagsPage` renders four SVG flags entirely in Swift with zero static image files:
 
 <Code file="Flags/Sources/Flags/FlagsPage.swift" section="The page" highlight={["struct FlagsPage", "func response(to", "return "]} />
 
-`Page` asks for one method. It receives a request, which has a `path`, and returns a `PageResponse`: the bytes, and what kind of file they are. The first request is for `/`, the page itself.
+The initial request for a window is always `"/"`. Because `response(to:)` is `async throws`, you can safely fetch bytes from SQLite, decode media, or synthesize graphics asynchronously without blocking the UI thread.
 
-It's `async`, so you can read from a database, or from a file of yours, without stopping the window.
+## Generating HTML and SVG responses
 
-## Write the answers
-
-They're ordinary text. The HTML names the images, and that's what makes the page ask for them:
+The root `"/"` response returns HTML referencing `./belgium.svg`, `./france.svg`, and so on, which causes the webview to send follow-up requests to `response(to:)` for each SVG:
 
 <Code file="Flags/Sources/Flags/FlagsPage.swift" section="What it answers" highlight={['map { "<img', '"<rect']} />
 
-Be careful when you put someone's words in HTML: a `<` in a name would become part of the page.
+<Callout tone="warning" title="Escape untrusted text in generated HTML">
+Whenever you interpolate user-supplied strings into HTML or SVG, escape special characters (`&`, `<`, `>`, `"`, `'`) to prevent malformed markup or HTML injection.
+</Callout>
 
-## Use it
+## Using a custom `Page` in a window
+
+Return your custom `Page` from `override var page` just like any built-in page type:
 
 <Code file="Flags/Sources/Flags/FlagsWindow.swift" highlight={["FlagsPage()"]} />
 
-It's a page like the others, so the window doesn't notice the difference. `LocalPage` and `CassettePage` are made in the same way, with this same method.
+In fact, `LocalPage`, `CassettePage`, and `LiteralPage` are all standard implementations of this exact same `Page` protocol.
 
 ## Good to know
 
-- **If the page should change**, because the state it was made from has changed, call `updatePage()`. It loads again only if the new one is different.
-- **The scripts need a path too.** The security policy of <Lesson number={9} /> blocks the ones in the middle of the HTML, even if it was you who wrote it.
+- **Reloading dynamic pages:** If the `Page` returned by your `page` property changes based on state, call `updatePage()` on the window. SwiftDuet compares the new `Page` and reloads the webview only if it differs.
+- **CSP still applies:** Even when Swift generates the HTML itself, SwiftDuet's default Content Security Policy (<Lesson number={9} />) still blocks inline `<script>` tags—serve scripts on their own virtual path (for example, `"/app.js"`) and reference them with `<script src="./app.js">`.
 
-<Callout title="Remember">
-Use `LiteralPage` for a piece of HTML, and a `Page` of your own when each request needs an answer.
+<Callout title="Key takeaway">
+Use `LiteralPage` for quick single-document HTML, and conform to `Page` whenever you want Swift to synthesize responses dynamically per request path.
 </Callout>

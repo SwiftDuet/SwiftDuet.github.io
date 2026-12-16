@@ -10,7 +10,7 @@ import SwiftDuet
         items.append(item)
     }
 
-    // Returns how many items there were
+    // Returns how many items were removed
     @Invocable func clear() -> Int {
         let count = items.count
         items = []
@@ -24,7 +24,7 @@ import SwiftDuet
     @Invocable func send() {
         isSending = true
         Task {
-            try? await Task.sleep(for: .seconds(2))    // the slow part
+            try? await Task.sleep(for: .seconds(2))    // Simulate a slow network call
             isSending = false
         }
     }

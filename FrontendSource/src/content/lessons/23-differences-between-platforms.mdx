@@ -4,44 +4,44 @@ number: 23
 
 import OneWindowDrawing from "../../figures/OneWindowDrawing.astro"
 
-The same code runs on macOS, Windows and Linux. The three don't work in the same way, though, and some things exist in one and not in another. Most of the time, SwiftDuet takes care of it. This lesson is for the rest.
+Your SwiftDuet application builds and runs across macOS, Windows, and Linux from a single codebase. Still, each operating system has its own windowing conventions and capabilities. SwiftDuet handles common options uniformly, while giving you clean escape hatches whenever you need OS-specific tuning.
 
-## Three sets of settings
+## Cross-platform modifiers vs. platform blocks
 
-<Figure caption="Each system reads its own settings, and ignores the others.">
+<Figure caption="Cross-platform modifiers apply everywhere; .appKit, .win32, and .gtk blocks apply only on their respective OS.">
   <OneWindowDrawing />
 </Figure>
 
-A modifier such as `.resizable(false)` changes the three sets at once, so it's the first thing to try. When you need something that only one system has, change its set alone.
+Start with cross-platform modifiers like `.resizable(false)` or `.floating(true)`—they update the underlying settings for all three platforms at once. When you need a feature unique to one OS, refine it using `.appKit`, `.win32`, or `.gtk` configuration closures.
 
-## Adjust one of them
+## Fine-tuning per platform
 
-This small clock should always be in sight, even when you work in another application. A `.tool` window is almost right:
+Suppose you are building a tiny desk clock that should stay visible even while you switch to other applications. Starting from the `.tool` preset gets you most of the way there, and platform blocks handle the subtle OS differences:
 
 <Code file="DeskClock/Sources/DeskClock/ClockWindow.swift" section="The window" highlight={[".appKit", ".win32"]} />
 
-- **On macOS**, a tool window hides when you go to another application. This one stays.
-- **On Windows**, it stays above the windows of its own application only. This one stays above all.
-- **On Linux**, no window can stay above the others, so there's nothing to write.
+- **macOS (`.appKit`):** By default, AppKit hides `.tool` panels when the app loses focus. Setting `hidesOnDeactivate = false` keeps the clock on screen while you work in other apps.
+- **Windows (`.win32`):** Tool windows stay above sibling windows in the same process, not global windows. Adding `.topmost` to `extendedStyle` elevates the clock above every window on the desktop.
+- **Linux (`.gtk`):** Wayland compositors disallow applications from forcing always-on-top behavior, so no `.gtk` override is needed.
 
-Everything compiles everywhere, so you don't need an `#if` here. For the rest of your code, use Swift's own, as in `#if os(Windows)`.
+All three configuration closures compile cleanly on every operating system without `#if os(...)` guards. Use standard Swift `#if os(macOS)` / `#if os(Windows)` / `#if os(Linux)` blocks only when calling platform frameworks directly in your own code.
 
-## What each system can't do
+## Platform limitations at a glance
 
-A modifier that a system can't follow does nothing there. It isn't an error. These are the ones to know:
+When a platform cannot honor a cross-platform modifier, SwiftDuet ignores it gracefully rather than failing at runtime:
 
-| What | The exception |
+| Feature | Platform caveat |
 |---|---|
-| The `position` of a window | On Linux, the desktop decides |
-| `.floating(true)` | Not on Linux |
-| `.minimizable(false)` | Not on Linux |
-| `.maximumSize(_:)` | On Linux, the user can go beyond it |
-| `.transparent(true)` | On macOS, it needs a trait, `ApplePrivateAPIs` |
-| An icon for each window | Not on macOS |
-| The menu bar | On macOS, it's at the top of the screen, and not in the window |
+| Initial window `position` | Ignored on Linux (the compositor controls placement) |
+| `.floating(true)` | Not supported on Linux |
+| `.minimizable(false)` | Not supported on Linux |
+| `.maximumSize(_:)` | Advisory only on Linux; users may resize past it |
+| `.transparent(true)` | Requires the `ApplePrivateAPIs` trait on macOS |
+| Per-window icons | Ignored on macOS (macOS uses the app bundle icon) |
+| Menu bar placement | Appears at the top of the screen on macOS; inside each window on Windows and Linux |
 
-So don't make something important depend on them. If the clock isn't above the other windows, it still tells the time.
+Avoid making critical functionality depend on an unsupported visual feature—even if the desk clock cannot float above other windows on Linux, it still works normally as a regular window.
 
-<Callout title="Remember">
-Start with the modifiers for all the systems, and use `.appKit`, `.win32` and `.gtk` for what's left.
+<Callout title="Key takeaway">
+Reach for cross-platform `WindowConfiguration` modifiers first, then layer `.appKit`, `.win32`, or `.gtk` closures only where OS-specific behavior genuinely matters.
 </Callout>

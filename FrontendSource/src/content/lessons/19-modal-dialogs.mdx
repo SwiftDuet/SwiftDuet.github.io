@@ -4,42 +4,44 @@ number: 19
 
 import DialogDrawing from "../../figures/DialogDrawing.astro"
 
-A modal dialog stops the window until the user answers. It's the system's own, so it looks as the user expects. Swift shows it, with `present`, which waits for the answer. This goldfish has three.
+When you need an immediate decision from the user—a warning, a confirmation before discarding changes, or a quick text prompt—native modal dialogs look right at home on every operating system and block interaction with the parent window until dismissed. Call `await present(...)` on your `Window` to display one.
 
-## Say something
+Let's look at three dialogs in a simple pet-goldfish app.
 
-When it has eaten enough, the goldfish says so:
+## 1. Simple acknowledgement
+
+Use `.acknowledgement` for informational alerts with a single OK button:
 
 <Code file="Goldfish/Sources/Goldfish/GoldfishWindow.swift" section="A message" highlight={["Task {", ".acknowledgement"]} />
 
-`.acknowledgement` has a single button, OK. The dialog is in a `Task`, because an `@Invocable` method has to answer at once, and the user doesn't.
+Because `present(_:)` is `async` (it suspends until the user dismisses the dialog) while `@Invocable` methods are synchronous, wrap the call in a `Task`.
 
-## Ask for a choice
+## 2. Two-button confirmation
 
-In <Lesson number={11} />, `shouldClose()` said no by itself. Now it can ask:
+Use `.binaryOption` when the user needs to choose between two outcomes—such as confirming before closing a window in `shouldClose()`:
 
 <Code file="Goldfish/Sources/Goldfish/GoldfishWindow.swift" section="A choice" highlight={[".binaryOption", "primaryAction:"]} />
 
-`.binaryOption` has two buttons, and an action for each one that needs it. When `present` returns, the action has already run. `shouldClose()` can wait, so there's no `Task` here.
+When `await present(...)` returns, the chosen button's closure has already executed, so `canClose` holds the final decision. Because `shouldClose()` is already `async`, you can `await present(...)` directly without spawning a `Task`.
 
-## Ask for a text
+## 3. Custom text-input dialogs
 
-For anything else, describe the whole dialog:
+For prompts with text fields or custom button combinations, construct a `ModalDialog` directly:
 
 <Code file="Goldfish/Sources/Goldfish/GoldfishWindow.swift" section="A text" highlight={["inputs:", "values[0]"]} />
 
-Each action receives what the user wrote, in `values`, with the fields in their order.
+Each action closure receives an array of strings (`values`) containing the user's input for each field in `inputs`, in declaration order.
 
-<Figure caption="The parts of the dialog.">
+<Figure caption="Anatomy of a ModalDialog: title, message, input fields, and action buttons.">
   <DialogDrawing />
 </Figure>
 
-## Good to know
+## Dialog conventions and behavior
 
-- **The last action is the main one**, the one that the Return key chooses. Each system places the buttons in its own way.
-- **The cancel action also runs if nobody answers**, such as when the window closes with the dialog open.
-- **A window shows one dialog at a time.** A second one is ignored, with a warning in the log.
+- **Default button ordering:** The **last** action in `actions` is treated as the primary default action (triggered by the Return key). SwiftDuet arranges button order to match each operating system's native HIG conventions automatically.
+- **Implicit cancellation:** An action marked `.cancel()` runs not only when the user clicks Cancel or presses Escape, but also if the dialog is dismissed externally (for example, if the parent window closes programmatically).
+- **One modal at a time:** Each window can present only one modal dialog at a time. Calling `present(_:)` while another dialog is already open logs a warning and ignores the second request.
 
-<Callout title="Remember">
-`await present(…)` shows a dialog, waits for the user, and runs the action of the button.
+<Callout title="Key takeaway">
+Use `.acknowledgement` and `.binaryOption` for common alerts, or build a custom `ModalDialog` with input fields. Always `await present(_:)` so your code resumes after the selected button's action completes.
 </Callout>

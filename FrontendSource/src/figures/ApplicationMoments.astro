@@ -9,19 +9,19 @@ const icon = "M44.500 54.500h7v7h-7z"
 const isRunning = "M47 64.500h2"
 ---
 <Moments>
-  <Moment method="didFinishLaunching()" event="The application is ready." use="Open the first windows here.">
+  <Moment method="didFinishLaunching()" event="SwiftDuet has initialized and the event loop is ready." use="Create and attach your initial windows or status items here.">
     <path class="moments__desktop" d={dock} /><path d={icon} /><path d={isRunning} />
     <path d={frame} />
   </Moment>
-  <Moment method="shouldReopen(hasVisibleWindows:)" event="It's already running, and the user clicks its icon." use="Open a window here if there's none.">
+  <Moment method="shouldReopen(hasVisibleWindows:)" event="The user clicks the running app's Dock icon on macOS." use="Reattach a window if none are visible, then return `true`.">
     <path class="moments__desktop" d={dock} /><path d={icon} /><path d={isRunning} />
     <path class="moments__pointer" d="M48 57l4.500 12 1.800-5 5-1.800z" />
   </Moment>
-  <Moment method="shouldTerminate()" event="The user wants to quit, and SwiftDuet asks if it can." use="Answer `false` to keep it running.">
+  <Moment method="shouldTerminate()" event="The user requests to quit, after all open windows have approved closing." use="Return `false` to cancel termination while important work is active.">
     <path class="moments__desktop" d={dock} /><path d={icon} /><path d={isRunning} />
     <text class="moments__question" x="48" y="36">?</text>
   </Moment>
-  <Moment method="willTerminate()" event="The application is about to end. There's no way back." use="Save here what isn't saved yet.">
+  <Moment method="willTerminate()" event="The application is shutting down and can no longer cancel termination." use="Flush unsaved state or perform final cleanup before exit.">
     <path class="moments__desktop" d={dock} /><path class="moments__hidden" d={icon} />
   </Moment>
 </Moments>

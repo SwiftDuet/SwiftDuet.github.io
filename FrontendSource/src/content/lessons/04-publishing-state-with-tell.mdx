@@ -4,51 +4,57 @@ number: 4
 
 import TimerDrawing from "../../figures/TimerDrawing.astro"
 
-A tea timer counts down in Swift. Nobody touches the page, and yet it has to change every second. That's what `@Tell` is for.
+Consider a tea timer that counts down every second in Swift. Even without any user input, the page needs to update continuously as the remaining time changes. That one-way flow of state from Swift to the web page is what `@Tell` handles.
 
-## Publish a property
+## Publish a property with `@Tell`
+
+Mark your window class with `@Exposed` and annotate any state you want the frontend to observe with `@Tell`:
 
 <Code file="TeaTimer/Sources/TeaTimer/TimerWindow.swift" section="The timer" highlight={["@Exposed", "@Tell", "secondsLeft -= 1"]} />
 
-Two words do the work. `@Exposed` says that this window talks to its page, and `@Tell` publishes the property. From then on, every time you assign a new value, SwiftDuet sends it to the page. There's nothing else to call.
+`@Exposed` wires up the communication bridge for the window, and `@Tell` observes mutations on `secondsLeft`. Every time Swift assigns a new value to `secondsLeft`, SwiftDuet automatically serializes it and pushes it to the page—no manual notification call required.
 
-## Follow it in the page
+## Subscribe on the frontend
 
-SwiftDuet gives every page an object called `be`, which is its side of the conversation.
+SwiftDuet injects a global `be` ("backend") object into every internal page before your scripts run. Use `be.listen` to react to property updates:
 
 <Code file="TeaTimer/Sources/TeaTimer/Frontend/main.js" highlight={["be.listen"]} />
 
-`be.listen` calls your function with the value that the property has now, and again on every change. So the code that draws the first value is the code that draws all the others.
+Your callback runs immediately with the current value as soon as the initial state arrives, and runs again whenever Swift changes the property. Because initial rendering and subsequent updates go through the exact same function, you never have to duplicate your DOM setup code.
 
-## How the state arrives
+## Initial sync and reloads
 
-<Animation title="The tea timer, from the start" steps={[
-  "The page starts, and says hello.",
-  "Swift answers with all the state, and the page shows it.",
-  "A second passes. Swift assigns a new value, which goes to the page.",
-  "The page is loaded again. It has forgotten everything, but Swift hasn't.",
-  "It says hello, and gets the state as it is now.",
+Here is how state stays consistent across initial startup and page reloads:
+
+<Animation title="State synchronization in the tea timer" steps={[
+  "The page finishes initializing and sends a hello handshake to Swift.",
+  "Swift replies with a full snapshot of all @Tell properties, and the page renders 3:00.",
+  "One second passes. Swift decrements secondsLeft to 179 and pushes the update.",
+  "The page reloads, wiping its JavaScript memory—but Swift's state is untouched.",
+  "The freshly loaded page sends hello again and immediately receives 179 (2:59).",
 ]}>
   <TimerDrawing />
 </Animation>
 
-You don't write any of this. SwiftDuet says hello for the page, and that's why loading it again is always safe.
+SwiftDuet manages this handshake automatically. Because Swift remains the sole owner of the state, reloading the page or reattaching a closed window is always lossless.
 
-## Read it once
+## Reading state on demand
 
-When you need a value at one moment, and not its changes, read it from `be.state`. It's empty until the state arrives, so wait for `be.ready` first.
+If you only need a snapshot of a property rather than ongoing updates, read it from `be.state`. Wait for `be.ready` first so the initial snapshot from Swift has arrived:
 
-<Code language="js" title="In the page" code={`await be.ready
+<Code language="js" title="Reading be.state" code={`await be.ready
 console.log(be.state.secondsLeft)   // 180
 
-be.state.secondsLeft = 10           // TypeError: the page can't write it`} />
+be.state.secondsLeft = 10           // TypeError: state is read-only`} />
 
-## Good to know
+`be.state` is strictly read-only on the frontend—attempting to assign to it throws a `TypeError`.
 
-- **The type must be `Encodable` and `Equatable`**, as numbers, text and Booleans are. Your own types can be too, as you'll see in <Lesson number={7} />.
-- **The same value isn't sent twice.** If each assignment matters, even a repeated one, use `@Tell(emit: .always)`.
-- **Each assignment is a message.** If two values must change together, put them in one structure, and assign it once.
+## Rules and behavior to keep in mind
 
-<Callout title="Remember">
-Assign in Swift, and listen in the page. To change the value, the page has to ask, with `@Invocable`.
+- **Required conformances:** Any `@Tell` property type must conform to `Encodable` and `Equatable`. Standard primitives (`Int`, `Double`, `String`, `Bool`) already conform; <Lesson number={7} /> covers custom structs and enums.
+- **Duplicate values are skipped:** Because `@Tell` checks equality, assigning the same value twice sends nothing across the bridge. If you want every assignment to emit an update regardless of equality, annotate it with `@Tell(emit: .always)`.
+- **Group related fields:** Each assignment to a `@Tell` property sends a separate message. When two values must always update atomically—such as coordinates or a status paired with a message—combine them into a single `struct` and assign it once.
+
+<Callout title="Key takeaway">
+Mutate `@Tell` properties in Swift and subscribe with `be.listen` in JavaScript. The frontend can read state, but changing it requires calling an `@Invocable` method—covered next.
 </Callout>

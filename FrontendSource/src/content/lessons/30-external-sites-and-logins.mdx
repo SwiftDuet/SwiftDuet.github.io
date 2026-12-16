@@ -4,45 +4,49 @@ number: 30
 
 import LoginDrawing from "../../figures/LoginDrawing.astro"
 
-Sooner or later, your application meets someone else's site, usually to log in. This members' club shows how to open a site in a window, and how to let the user log in through the browser.
+Sooner or later your desktop app will interact with third-party websites—either displaying external web content inside a window, or signing the user into an OAuth provider like Google or GitHub. SwiftDuet provides two distinct tools for these two jobs.
 
-## A site in a window
+## Displaying an external website with `WebSitePage`
+
+To render a live remote website inside a SwiftDuet window, return `WebSitePage(url:)`:
 
 <Code file="MembersClub/Sources/MembersClub/SiteWindow.swift" highlight={["WebSitePage"]} />
 
-`WebSitePage` shows any page of the web. It's a visitor: it has no `be`, and it can't call your Swift code, whatever it does.
+`WebSitePage` is completely isolated from your Swift backend: it has no `be` bridge object and cannot call any `@Invocable` methods or read any `@Tell` state, regardless of what scripts run on the remote site.
 
-For a login, though, the browser is better. The user's passwords are there, they can see that the address is the real one, and many services refuse to work anywhere else.
+For **authentication**, however, do not embed a login screen inside a webview. Users expect their system browser's password managers, passkeys, and active sessions, they need to see the real URL bar to verify authenticity, and major OAuth providers (including Google) explicitly block sign-in inside embedded webviews.
 
-## A login in the browser
+## OAuth login via the system browser and `LoopbackRedirect`
 
-The difficult part is coming back. The trick is that your application waits, for a moment, at an address of this very computer, and tells the service to send the browser there.
+The standard desktop OAuth pattern (RFC 8252) opens the authorization URL in the user's default browser and receives the callback on a temporary local loopback HTTP server (`http://127.0.0.1:<port>`):
 
-<Animation title="Logging in to the club" steps={[
-  "The application starts to listen, and opens the login page in the browser.",
-  "The user logs in, in the browser. The application never sees the password.",
-  "The service sends the browser back to the application, with a code.",
+<Animation title="Browser-based OAuth loopback flow" steps={[
+  "The app starts a temporary loopback listener on localhost and opens the login URL in the system browser.",
+  "The user signs in using their browser—your desktop app never touches their password.",
+  "The identity provider redirects the browser to the loopback URL with an authorization code, which your app captures.",
 ]}>
   <LoginDrawing />
 </Animation>
 
+SwiftDuet ships a dedicated `LoopbackRedirect` product (add it alongside `SwiftDuet` in your target's dependencies in `Package.swift`) that handles the local listener cleanly:
+
 <Code file="MembersClub/Sources/MembersClub/ClubWindow.swift" section="Logging in" highlight={["LoopbackRedirectListener()", "openExternally", "waitForRedirect"]} />
 
-- **`LoopbackRedirectListener`** listens at a free address, and gives it to you in `redirectURI`.
-- **`openExternally`** opens an address in the user's browser.
-- **`waitForRedirect`** waits for the browser to arrive, shows it a last page, and gives you the address that it asked for, with the service's answer in the query.
+Here is what each call does:
 
-The listener is in a module of its own, `LoopbackRedirect`, which you add to the target beside `SwiftDuet`.
+- **`LoopbackRedirectListener()`** binds to an available ephemeral port on `127.0.0.1` and exposes the callback URL as `listener.redirectURI`.
+- **`Desktop.shared.openExternally(_:)`** opens the authorization page in the user's default web browser.
+- **`listener.waitForRedirect(respondingWith:timeout:)`** waits for the browser redirect, serves a friendly HTML confirmation page to the browser tab, shuts down the temporary server, and returns the redirect `URL` containing the provider's query parameters (such as `?code=...`).
 
-## After the code
+## Completing the token exchange
 
-This club has no site, so the example sends the browser straight back. With a real service, you'd exchange the code for a token, as its documentation says, and keep the token in the `secrets` of <Lesson number={27} />. [SampleOAuthLogin](https://github.com/SwiftDuet/SampleOAuthLogin) does it all, with Google.
+Because the `MembersClub` example has no real backend server, `loginPage(returningTo:)` redirects straight back with a dummy code. In a production OAuth 2.0 + PKCE flow, you would exchange that authorization code for access and refresh tokens over HTTPS, then save the tokens in `Desktop.shared.secrets` (<Lesson number={27} />). See the [SampleOAuthLogin](https://github.com/SwiftDuet/SampleOAuthLogin) sample app for a complete working Google sign-in implementation.
 
-## Good to know
+## Alternative callback patterns
 
-- **If a service comes back to an address of your own scheme**, such as `club://login`, you'll receive it in `open(urls:)`, from <Lesson number={29} />.
-- **If it only works inside the application**, `WebSitePage` has a `callback`: when the site goes there, the window receives the address in `didReachCallback(_:)`.
+- **Custom URL scheme callbacks:** If an identity provider redirects to a custom scheme like `club://callback` instead of localhost, handle the redirect in `open(urls:)` (<Lesson number={29} />).
+- **Embedded webview callbacks:** When working with a legacy service that must stay inside a `WebSitePage`, pass a `callback` URL prefix when creating `WebSitePage` and override `didReachCallback(_:)` on your `Window` subclass to intercept navigation to that URL.
 
-<Callout title="Remember">
-Show sites with `WebSitePage`, but log in through the browser, and wait for it with `LoopbackRedirectListener`.
+<Callout title="Key takeaway">
+Use `WebSitePage` to view sandboxed external sites, and use `Desktop.shared.openExternally(_:)` paired with `LoopbackRedirectListener` for secure browser-based OAuth logins.
 </Callout>

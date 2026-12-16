@@ -4,57 +4,71 @@ number: 2
 
 import HelloWindow from "../../figures/HelloWindow.astro"
 
-This is the smallest application that you can make with SwiftDuet: one window that says hello. You need Swift 6.4 or later, on macOS, Windows or Linux. On Linux, install GTK and WebKitGTK first; on Ubuntu, for example:
+Let's build the smallest possible SwiftDuet application: a single native window displaying a short HTML greeting.
 
-<Code language="shell" title="Only on Linux" code="sudo apt install pkg-config libgtk-4-dev libwebkitgtk-6.0-dev" />
+## Prerequisites
 
-If you'd rather start from a complete project, [Create App Assistant](https://github.com/SwiftDuet/CreateAppAssistant) writes one for you. Here you write the pieces by hand, to see what each one does.
+You need **Swift 6.4 or later** on macOS, Windows, or Linux. On Linux, install the GTK 4 and WebKitGTK development libraries first (on Ubuntu, for example):
 
-## Create the package
+<Code language="shell" title="Linux only" code="sudo apt install pkg-config libgtk-4-dev libwebkitgtk-6.0-dev" />
+
+If you want to scaffold a full production project later, [Create App Assistant](https://github.com/SwiftDuet/CreateAppAssistant) generates one interactively. Here, we will write each file by hand so you can see how every piece fits together.
+
+## Create the Swift package
+
+Initialize a new executable Swift package:
 
 <Code language="shell" title="Terminal" code={`mkdir Hello
 cd Hello
 swift package init --type executable`} />
 
-Replace what's in `Package.swift` with this, which adds SwiftDuet:
+Replace the generated `Package.swift` with the following manifest to add `SwiftDuet` as a dependency:
 
 <Code file="Hello/Package.swift" highlight={[".package(url:", ".product("]} />
 
-Then delete the `Tests` directory, and rename `Sources/Hello/Hello.swift` to `App.swift`. The whole application goes in that file, in three pieces, after one line: `import SwiftDuet`.
+Remove the unused `Tests` directory and rename `Sources/Hello/Hello.swift` to `Sources/Hello/App.swift`. The entire application fits in `App.swift`, starting with `import SwiftDuet` followed by three small types.
 
-## The window
+## 1. Subclass `Window`
+
+Every window in your app is a subclass of `Window`. Override the `page` property to tell SwiftDuet what HTML content to display, and pass a title and initial size to `super.init`:
 
 <Code file="Hello/Sources/Hello/App.swift" section="The window" highlight={[{ from: "LiteralPage", to: '"""' }]} />
 
-A window is a class of yours, a subclass of `Window`. Its `page` says what it shows: here, two lines of HTML written in the code. In <Lesson number={3} />, the page gets files of its own.
+For this first app, `LiteralPage` renders inline HTML directly from a Swift string. In <Lesson number={3} />, you will move the frontend into separate HTML, CSS, and asset files.
 
-## The delegate
+## 2. Implement `DesktopDelegate`
+
+SwiftDuet notifies your delegate about application-level events. `didFinishLaunching()` runs once the runtime is ready, making it the right place to open your initial window:
 
 <Code file="Hello/Sources/Hello/App.swift" section="The delegate" highlight={["attach(window)"]} />
 
-SwiftDuet tells the delegate what happens to the application. It calls `didFinishLaunching()` once, when everything is ready, so that's the place to open the first window.
+Instantiating `HelloWindow()` only creates a Swift object in memory. Calling `Desktop.shared.attach(window)` creates the actual native window, binds a webview to it, and starts loading its page.
 
-Until then, `HelloWindow()` is only a Swift object. `attach` makes the real window, and loads its page.
+## 3. Add the entry point
 
-## The entry point
+Finally, assign your delegate to `Desktop.shared` and start the event loop:
 
 <Code file="Hello/Sources/Hello/App.swift" section="The entry point" highlight={["run()"]} />
 
-`Desktop.shared` is the application. `run()` starts it, and never returns: the process ends when the application does.
+`Desktop.shared` is the singleton representing your running application. Calling `run()` enters the native event loop and never returns—the process exits once the application terminates.
 
-## Run it
+## Build and run
+
+Start the app from your terminal:
 
 <Code language="shell" title="Terminal" code="swift run" />
 
-<Figure caption="The window is native. What's inside it is a web page.">
+<Figure caption="A native operating system window hosting a web page.">
   <HelloWindow />
 </Figure>
 
-Close the window, and the application ends, because it was the last one.
+When you close the window, the application terminates automatically because it was the last open window.
 
-## What happened
+## Launch sequence
 
-<Mermaid caption="From run() to a window on the screen." code={`
+Here is what happens behind the scenes between `run()` and the window appearing on screen:
+
+<Mermaid caption="Startup flow from main() to a visible window." code={`
 sequenceDiagram
   participant M as main()
   participant D as Desktop
@@ -62,13 +76,13 @@ sequenceDiagram
   M->>D: run()
   D->>A: didFinishLaunching()
   A->>D: attach(window)
-  Note over D: Makes the window, still hidden
-  Note over D: Loads the page
-  Note over D: Shows the window
+  Note over D: Creates native window (hidden)
+  Note over D: Loads page in webview
+  Note over D: Shows window once loaded
 `} />
 
-The window stays hidden until its page has loaded, so nobody ever sees it blank.
+SwiftDuet keeps newly attached windows hidden until their initial page finishes loading, so users never see an empty white flash on startup.
 
-<Callout title="Remember">
-`run()` starts the application, `didFinishLaunching()` is your turn to act, and `attach` turns an object into a window.
+<Callout title="Key takeaway">
+Call `Desktop.shared.run()` from `@main`, wait for `didFinishLaunching()` on your delegate, and call `Desktop.shared.attach(_:)` to turn a `Window` instance into a live native window.
 </Callout>

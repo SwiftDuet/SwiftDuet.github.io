@@ -4,39 +4,40 @@ number: 18
 
 import MenuBarsDrawing from "../../figures/MenuBarsDrawing.astro"
 
-A window says what its menus are as it says what its page is: you override a property. This jukebox has a menu with a shortcut, and a list of songs.
+Desktop users expect native menus and keyboard shortcuts. In SwiftDuet, a window declares its menus declaratively by overriding `menuBar`, using a result-builder syntax similar to SwiftUI. Here is a jukebox window with a Play/Stop toggle shortcut and a dynamic track list:
 
 <Code file="Jukebox/Sources/Jukebox/JukeboxWindow.swift" section="The menus" highlight={["MenuItem(isPlaying", "MenuItem(name)", ".checked"]} />
 
-A `MenuBar` has menus, and a `Menu` has items. An item of yours has a title, and what it does. You can write `if` and `for` among them, as you do in Swift.
+Inside a `MenuBar` or `Menu` block, you can use ordinary Swift control flow—`if` conditions and `for` loops—to build items directly from your current state:
 
-- **`shortcut: "p"`** is ⌘P on macOS, and Ctrl+P on Windows and Linux. For more keys, write `KeyboardShortcut("s", modifiers: [.command, .shift])`.
-- **`&`** goes before the letter that Windows underlines. macOS leaves it out.
-- **`.checked(_:)`** puts a check mark beside the item, and `.enabled(false)` turns it off.
+- **`shortcut: "p"`** binds to ⌘P on macOS and Ctrl+P on Windows and Linux. For multi-modifier shortcuts, pass `KeyboardShortcut("s", modifiers: [.command, .shift])`.
+- **`&` mnemonics** (such as `"&Music"` or `"&Play"`) underline the following letter as an Alt-key accelerator on Windows and Linux; macOS strips the `&` automatically.
+- **Item modifiers** like `.checked(_:)` display a checkmark next to active choices, and `.enabled(_:)` grays out unavailable actions.
 
-<Figure caption="The same menus, where each system has them.">
+<Figure caption="The same MenuBar declaration renders in the global top bar on macOS and inside the window frame on Windows and Linux.">
   <MenuBarsDrawing />
 </Figure>
 
-## The ones you get for free
+## Standard system menus
 
-`Menu.edit` and `MenuItem.close` are standard: they already have a title, a shortcut and something to do. Always include `Menu.edit`, because on macOS it's what makes ⌘C and ⌘V work in the page.
+SwiftDuet provides ready-made items such as `Menu.application`, `Menu.edit`, `Menu.window`, and `MenuItem.close` with standard localized titles, shortcuts, and native actions wired up automatically:
 
-`Menu.application` and `Menu.window` exist only on macOS. You can leave them in the code: the other systems skip them.
+- **Always include `Menu.edit`.** On macOS, standard Copy (⌘C), Paste (⌘V), Cut (⌘X), and Select All (⌘A) shortcuts inside the webview depend on an Edit menu being present.
+- **Platform-specific menus degrade cleanly.** `Menu.application` and `Menu.window` are macOS conventions; keep them in your shared code and SwiftDuet skips them on Windows and Linux.
 
-## Keep them up to date
+## Refreshing menus when state changes
 
-The menus depend on the state, but SwiftDuet reads them only once. When the state changes, ask it to read them again:
+SwiftDuet evaluates `menuBar` when the window attaches—it does not re-evaluate automatically on every property assignment. Whenever state that affects menu labels, checkmarks, or enabled flags changes, call `updateMenuBar()`:
 
 <Code file="Jukebox/Sources/Jukebox/JukeboxWindow.swift" section="The changes" highlight={["updateMenuBar()"]} />
 
-Now Play becomes Stop, and the check mark moves to the new song. Notice that the menu and the page call the same method, `togglePlaying()`: there's only one way to do things, and one state.
+Calling `updateMenuBar()` updates `"Play"` to `"Stop"` and moves the checkmark to the newly selected song. Notice also that both the native menu item and the web page's Play button call the exact same `togglePlaying()` method, keeping every interaction path consistent.
 
-## Good to know
+## Additional details
 
-- **The application can have menus too.** Write a `menuBar` in the delegate, for the windows without one. If nobody has one, macOS shows a standard one.
-- **Your shortcuts come before the page.** The page doesn't see a key that chooses an item of yours.
+- **Application-wide fallback menus:** Implement `var menuBar: MenuBar?` on your `DesktopDelegate` to supply a default menu bar for windows that do not define one (call `Desktop.shared.updateMenuBar()` to refresh it). If neither provides a menu bar, macOS displays a minimal default bar automatically.
+- **Shortcut precedence:** Native menu shortcuts are intercepted before keystrokes reach the web page, so a shortcut bound in `MenuBar` always takes priority over JavaScript `keydown` handlers.
 
-<Callout title="Remember">
-Build the menus from the state, and call `updateMenuBar()` when it changes.
+<Callout title="Key takeaway">
+Derive your `MenuBar` declaratively from window state, include `Menu.edit` for clipboard shortcuts on macOS, and call `updateMenuBar()` whenever relevant state changes.
 </Callout>

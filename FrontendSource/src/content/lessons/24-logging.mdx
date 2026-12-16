@@ -3,44 +3,67 @@ number: 24
 ---
 
 import LevelsDrawing from "../../figures/LevelsDrawing.astro"
+import LogRoutesDrawing from "../../figures/LogRoutesDrawing.astro"
 
-When something goes wrong on a user's machine, you weren't there to see it. A log tells you what happened. `print` is fine for a moment, but a log also says how important each message is, and which part of the application it came from.
+`print()` works for quick local debugging, but once your application runs on someone else's machine, you need structured logs with severity levels and subsystems so you can filter noise and diagnose failures. SwiftDuet includes `SDLogger` for this purpose.
 
-## Make a logger
+## Create a logger
+
+Instantiate an `SDLogger` with a reverse-DNS `subsystem` identifying your application and a `category` identifying the component:
 
 <Code file="RainGauge/Sources/RainGauge/RainGaugeWindow.swift" section="The logger" />
 
-The subsystem is the application, and the category is one of its parts. Make a logger for each part that you want to tell apart.
+Create separate loggers for distinct subsystems (for example, `"Database"`, `"Sync"`, `"UI"`) so you can filter them independently later.
 
-## Write messages
+## Log at the right severity level
 
-This rain gauge holds 50 millimetres. It has something to say at each moment:
+In this rain gauge window (capacity 50 mm), each event logs at a level matching its severity:
 
 <Code file="RainGauge/Sources/RainGauge/RainGaugeWindow.swift" section="The gauge" highlight={["logger."]} />
 
-The name of each method is a level. Choose it by who needs to know:
+`SDLogger` supports seven standard levels. Debug builds emit `.debug` and above by default; release builds emit `.info` and above:
 
-<Figure caption="The seven levels. Each build writes the ones beside its line.">
+<Figure caption="The seven log levels and the default minimum thresholds for debug and release builds.">
   <LevelsDrawing />
 </Figure>
 
-A message that isn't written costs nothing: Swift doesn't even build its text. So you can leave the `debug` ones in the code.
+Messages below the active threshold are evaluated lazily—Swift never even constructs their interpolated strings—so leaving `debug` logs in production code carries zero runtime formatting cost.
 
-## Read them
+## Viewing logs on each platform
 
-On macOS, they go to the system's log. Open Console and search for the subsystem, or follow them in a terminal:
+<Figure caption="How SDLogger routes output on macOS versus Windows and Linux.">
+  <LogRoutesDrawing />
+</Figure>
 
-<Code language="shell" title="Terminal" code={`log stream --level debug --predicate 'subsystem == "org.example.RainGauge"'`} />
+- **macOS:** `SDLogger` forwards directly to Apple's unified logging system (`OSLog`). Inspect messages in Console.app or stream them live from Terminal:
 
-On Windows and Linux, they appear in the terminal where you ran the application.
+<Code language="shell" title="macOS Terminal" code={`log stream --level debug --predicate 'subsystem == "org.example.RainGauge"'`} />
 
-SwiftDuet writes there too, with the subsystem `SwiftDuet`. When a window doesn't do what you expect, look there first.
+- **Windows and Linux:** By default, messages print to the standard output/error terminal where the app was launched.
 
-## Good to know
+SwiftDuet itself logs internal diagnostics under the subsystem `"SwiftDuet"`. Whenever a window, menu, or bridge call behaves unexpectedly, filtering for `SwiftDuet` is the fastest way to see why.
 
-- **Anyone can read the log.** Leave out names, passwords and anything else that's private.
-- **To see more, or less**, give the logger a `minimumLevel`, such as `.trace` or `.warning`.
+## Routing logs to a file with `swift-log`
 
-<Callout title="Remember">
-Write what you'd want to know if something went wrong, at the level that it deserves.
+End users on Windows and Linux rarely launch desktop apps from a terminal. To capture persistent logs on those platforms, enable SwiftDuet's `WithAppleSwiftLog` trait and add Apple's [swift-log](https://github.com/apple/swift-log) package in `Package.swift`:
+
+<Code file="RainGauge/Package.swift" section="The dependencies" highlight={["traits:", "swift-log.git"]} />
+
+Before logging your first message in `main()`, call `LoggingSystem.bootstrap` to install your chosen `LogHandler`:
+
+<Code file="RainGauge/Sources/RainGauge/App.swift" section="The entry point" highlight={["LoggingSystem.bootstrap"]} />
+
+You can use any third-party `swift-log` backend or write a minimal custom `LogHandler` that appends lines to a file in the user's application support directory:
+
+<Code file="RainGauge/Sources/RainGauge/FileLog.swift" section="A message" />
+
+Your existing `SDLogger` calls require zero changes, and macOS continues routing straight to the native unified log unaffected by the trait.
+
+## Practical tips
+
+- **Never log sensitive data.** Logs are readable by other tools and often shared in bug reports—omit passwords, access tokens, and personal user data.
+- **Adjust verbosity per logger.** Pass `minimumLevel: .trace` (or `.warning`) when creating an `SDLogger` to override the default build threshold for a specific category.
+
+<Callout title="Key takeaway">
+Use `SDLogger` with clear categories and severity levels across your codebase, check the `"SwiftDuet"` subsystem when debugging framework behavior, and enable `WithAppleSwiftLog` to persist logs on Windows and Linux.
 </Callout>

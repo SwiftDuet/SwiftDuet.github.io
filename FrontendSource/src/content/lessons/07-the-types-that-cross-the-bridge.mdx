@@ -4,13 +4,15 @@ number: 7
 
 import TicketDrawing from "../../figures/TicketDrawing.astro"
 
-Swift and JavaScript don't have the same types, so what crosses between them travels as JSON. Most of the time, you won't notice. This ticket for a concert shows when you will.
+Everything sent across the SwiftDuet bridge—whether pushed via `@Tell` or passed to and returned from `@Invocable`—is serialized as JSON. Primitive types cross seamlessly, but custom models introduce a few details worth knowing. Let's look at a concert ticket example.
 
-## A structure
+## Defining a bridge-ready model
+
+To send a custom `struct` through `@Tell`, conform it to `Codable` (for JSON serialization) and `Equatable` (so `@Tell` can skip unchanged values):
 
 <Code file="ConcertTicket/Sources/ConcertTicket/Ticket.swift" highlight={["Codable, Equatable"]} />
 
-It's `Codable`, so it can cross, and `Equatable`, so `@Tell` knows when it changes. This is what travels:
+When Swift pushes a `Ticket` instance to the page, this is the JSON payload that travels over the bridge:
 
 export const json = `{
   "artist": "The Paper Boats",
@@ -20,48 +22,55 @@ export const json = `{
   "zone": "floor"
 }`
 
-<Code language="json" title="On the way" code={json} highlight={['"date"']} />
+<Code language="json" title="Serialized JSON payload" code={json} highlight={['"date"']} />
 
-<Figure caption="The same ticket, seen from each side.">
+<Figure caption="How a Swift Ticket struct maps to a JavaScript object across the bridge.">
   <TicketDrawing />
 </Figure>
 
-## What each type becomes
+## Swift-to-JavaScript type mapping
 
-| Swift | JavaScript |
+| Swift type | JavaScript / JSON representation |
 |---|---|
-| `String`, `URL`, `UUID` | string |
-| `Int`, `Double` | number |
-| `Bool` | boolean |
-| `Date` | string, such as `"2027-05-08T20:00:00.000Z"` |
-| `[T]` | array |
-| `[String: T]`, `struct` | object |
-| `enum` with a `String` raw value | string |
-| `T?` | `null`, or `undefined` in a structure |
+| `String`, `URL`, `UUID` | `string` |
+| `Int`, `Double` | `number` |
+| `Bool` | `boolean` |
+| `Date` | ISO-8601 `string` (e.g. `"2027-05-08T20:00:00.000Z"`) |
+| `Data` | Base64-encoded `string` |
+| `[T]` | `Array` |
+| `[String: T]`, `struct` | Plain `object` |
+| `enum` with `String` or `Int` raw value | `string` or `number` |
+| `T?` | `null` at top level, or omitted (`undefined`) when inside a `struct` |
 
-## In the page
+## Handling dates and optionals in JavaScript
+
+Look closely at how the frontend renders `date` and `seat`:
 
 <Code file="ConcertTicket/Sources/ConcertTicket/Frontend/main.js" section="Showing the ticket" highlight={["ticket.date", "ticket.seat"]} />
 
-Two things to notice:
+Two serialization quirks stand out:
 
-- **A date arrives as text.** Make a `Date` of it.
-- **A `nil` in a structure is left out.** That's why the page compares `seat` with `undefined`.
+- **`Date` arrives as an ISO-8601 string.** Wrap it in `new Date(ticket.date)` before formatting or performing date math.
+- **Nil optional properties on a struct are omitted from JSON.** Swift's `JSONEncoder` drops keys whose value is `nil`, so `ticket.seat` is `undefined` rather than `null` when no seat is assigned.
 
-## In the other direction
+## Sending structured types back to Swift
+
+Typed bindings work in reverse too. When the user switches zones in the UI, JavaScript passes `"balcony"` and Swift decodes it into `Zone.balcony`:
 
 <Code file="ConcertTicket/Sources/ConcertTicket/TicketWindow.swift" section="The window" highlight={["var changed", "ticket = changed"]} />
 
-The page sends `"balcony"`, and Swift receives `.balcony`. The method changes a copy of the ticket, and assigns it once, so the page never sees a ticket for the balcony without a seat.
+Notice that `move(to:)` mutates a local copy (`changed`) and assigns it back to `ticket` in one step. That emits a single `@Tell` update so the frontend never briefly renders an inconsistent state—such as `.balcony` without a seat number.
 
-## What doesn't cross
+## Unsupported types
 
-- Types that aren't `Codable`, tuples and functions.
-- Enums without a raw value, or with associated values. Use a structure.
-- `NaN` and infinity, which don't exist in JSON.
+Not every Swift type maps cleanly to JSON and TypeScript. Avoid these at the bridge boundary:
 
-`sd-cli generate` tells you when it finds a type that it can't write.
+- **Non-`Codable` types**, tuples, and closures/functions.
+- **Enums without a raw value or with associated values.** Model those as a `struct` with a discriminator field instead.
+- **`Double.nan` and `.infinity`**, which have no standard JSON representation.
 
-<Callout title="Remember">
-Use simple `Codable` structures. In the page, dates arrive as text, and what's `nil` isn't there.
+If an unsupported type slips into an `@Exposed` window, `sd-cli generate` catches it and reports an error.
+
+<Callout title="Key takeaway">
+Stick to plain `Codable` structs and raw-value enums across the bridge. On the JavaScript side, parse `Date` strings with `new Date(...)` and treat optional struct fields as potentially `undefined`.
 </Callout>

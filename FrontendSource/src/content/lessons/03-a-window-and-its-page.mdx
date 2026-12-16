@@ -4,11 +4,11 @@ number: 3
 
 import PostcardDrawing from "../../figures/PostcardDrawing.astro"
 
-In <Lesson number={2} />, the page was two lines of HTML in the middle of the Swift code. A real page has files of its own. This one is a postcard, made of three.
+Inline HTML strings work for a tiny greeting, but real interfaces live in dedicated HTML, CSS, JavaScript, and image files. In this lesson, we will build a postcard window backed by a folder of frontend files.
 
-## The files of the page
+## Organize the frontend files
 
-Put them in a directory of the target, such as `Frontend`:
+Create a `Frontend` directory inside your target alongside your Swift source files:
 
 export const tree = `Sources/Postcard/
     App.swift
@@ -18,13 +18,13 @@ export const tree = `Sources/Postcard/
         lighthouse.svg
         style.css`
 
-<Code language="text" title="The target" code={tree} highlight={[{ from: "Frontend/", to: "style.css" }]} />
+<Code language="text" title="Project layout" code={tree} highlight={[{ from: "Frontend/", to: "style.css" }]} />
 
-`index.html` is ordinary HTML, and names the other files by their relative paths:
+Inside `index.html`, reference stylesheets, scripts, and images using ordinary relative paths:
 
 <Code file="Postcard/Sources/Postcard/Frontend/index.html" highlight={['"style.css"', '"lighthouse.svg"']} />
 
-Then ask Swift to take the directory with the application, in `Package.swift`:
+Next, tell Swift Package Manager to bundle the `Frontend` directory as a resource in `Package.swift`:
 
 export const manifest = `.executableTarget(
     name: "Postcard",
@@ -36,45 +36,49 @@ export const manifest = `.executableTarget(
 
 <Code language="swift" title="Package.swift" code={manifest} highlight={["resources:"]} />
 
-## The window
+Using `.copy("Frontend")` preserves the folder structure inside your target's resource bundle (`Bundle.module`).
+
+## Point the window at `LocalPage`
+
+Return a `LocalPage` from your window's `page` property, pointing it to `index.html`:
 
 <Code file="Postcard/Sources/Postcard/PostcardWindow.swift" section="The window" highlight={["LocalPage"]} />
 
-`LocalPage` is a page whose files are in a directory: the one that has the index file. The window starts there. `Bundle.module` knows where Swift put the directory:
+`LocalPage` uses the parent directory of `indexURL` as its root and serves every file inside it. Look up `index.html` through `Bundle.module`:
 
 <Code file="Postcard/Sources/Postcard/PostcardWindow.swift" section="The index file" />
 
-## How the files reach the page
+## How assets are loaded
 
 <Animation title="Loading the postcard" steps={[
-  "The window asks for its first file, index.html.",
-  "SwiftDuet reads it from the directory, and sends it.",
-  "index.html needs two more files, so the page asks for them.",
-  "Now the page is complete, and the window appears.",
+  "The window requests its entry document, index.html.",
+  "SwiftDuet reads index.html from the Frontend folder and returns it to the webview.",
+  "As the web engine parses the HTML, it requests style.css and lighthouse.svg.",
+  "Once all initial resources finish loading, the window appears on screen.",
 ]}>
   <PostcardDrawing />
 </Animation>
 
-It works as it does on the web, but there's no server: SwiftDuet answers the requests inside your application, and nothing goes through the network.
+Even though the webview fetches assets just as it would on the web, no HTTP server or network socket is involved. SwiftDuet intercepts every request in-process and serves files directly from disk.
 
-## Other ways to keep a page
+## Built-in `Page` types
 
-Files in a directory are the simplest way, and the one that most of these lessons use. It isn't the only one:
+Serving a directory with `LocalPage` is the simplest approach and works well throughout development, but SwiftDuet supports several ways to supply a page:
 
-| Page | Where it's kept |
+| Page type | How assets are stored |
 |---|---|
-| `LocalPage` | In files, in a directory that goes with the application |
-| `CassettePage` | In a cassette: all the files packed into one, which can go inside the executable. You'll make one in <Lesson number={12} /> |
-| `LiteralPage` | In the Swift code, as in <Lesson number={2} /> |
+| `LocalPage` | Loose files in a directory bundled alongside your executable |
+| `CassettePage` | All frontend files compressed into a single archive that can be embedded directly in the binary (covered in <Lesson number={12} />) |
+| `LiteralPage` | Inline HTML constructed in Swift code, as seen in <Lesson number={2} /> |
 
-You can start with files and pack them later. The HTML stays the same, and only `page` changes.
+Because your HTML only uses relative paths, switching from `LocalPage` to `CassettePage` later requires changing only the `page` property—your frontend code stays untouched.
 
-## Good to know
+## Practical details
 
-- **Use relative paths**, such as `style.css` or `images/logo.svg`. The page's address isn't the same on every platform.
-- **The whole directory is served**, with its subdirectories, and nothing outside it.
-- **The size is the page's**, without the title bar. If you don't give one, the window takes the size of its page when it first loads.
+- **Always use relative paths** (such as `style.css` or `images/logo.svg`). SwiftDuet serves internal pages from a platform-specific custom origin, so hardcoded URLs will break across operating systems.
+- **Directory sandboxing is automatic.** `LocalPage` serves the index file's directory and its subdirectories, and refuses any request that tries to traverse outside that root.
+- **Content-driven sizing.** The `size` parameter defines the inner webview area, excluding the native title bar. If you omit `size`, the window automatically sizes itself to fit the loaded page.
 
-<Callout title="Remember">
-A window says what it shows in `page`. `LocalPage` shows files from a directory, and `CassettePage`, the same files packed into one.
+<Callout title="Key takeaway">
+A window declares its content through `page`. Use `LocalPage` to serve a bundled directory of web assets, and reference sibling files with relative paths.
 </Callout>

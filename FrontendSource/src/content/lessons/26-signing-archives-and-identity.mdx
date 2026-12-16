@@ -4,49 +4,49 @@ number: 26
 
 import ReleaseDrawing from "../../figures/ReleaseDrawing.astro"
 
-In <Lesson number={25} />, you made an application. Before you give it to other people, three things are missing: a single file to download, a signature that macOS trusts, and a version that the application itself knows. They all go in `Distribute.yaml`. This application is a name tag.
+Building a local app bundle (<Lesson number={25} />) is step one. Before publishing releases for end users to download, you typically need three more things: compressed download archives, macOS code signing and notarization, and access to the profile's app name and version inside your Swift code. All three live in `Distribute.yaml`.
 
-## A single file
+## Creating downloadable archives
 
-Each system has its usual archive:
+Add `ZipArchive` or `TapeArchive` to any platform profile to package the output into a single downloadable file:
 
 <Code file="NameTag/Distribute.yaml" section="The other systems" highlight={["ZipArchive:", "TapeArchive:"]} />
 
-With an archive, `Distributables` has only that file, with everything inside.
+When an archive section is configured, `sd-cli bundle` leaves only the finished `.zip` or `.tar.xz` file inside `Distributables/`.
 
-## A signature, on macOS
+## Code signing and notarization on macOS
 
-macOS wants to know who made an application before it opens it. So, on a Mac, `sd-cli bundle` can sign yours:
+macOS Gatekeeper verifies who built an application before allowing users to open it. For local testing, configure **ad-hoc signing** with `Identity: "-"`:
 
 <Code file="NameTag/Distribute.yaml" section="The Mac" highlight={["Identity:"]} />
 
-The identity `"-"` means that nobody in particular signs. It's enough for your own Mac. For other people's, you need a *Developer ID* certificate, which comes with Apple's developer programme, and Apple's approval, which is called *notarisation*:
+Ad-hoc signing satisfies macOS on your own machine, but apps distributed to other users require a **Developer ID Application** certificate from the Apple Developer Program plus Apple **notarization**. Define a `Release` profile that inherits from `Mac` and overrides the signature and notarization blocks:
 
 <Code file="NameTag/Distribute.yaml" section="The release" highlight={["Identity:", "KeychainProfile:"]} />
 
-`Release` starts from `Mac`, so it makes the same zip, with another signature.
+Because `"Release: Mac"` inherits from `Mac`, running `sd-cli bundle -p Release` builds the exact same `.app` and `.zip`, signs it with your Developer ID certificate, submits it to Apple's notary service, staples the notarization ticket, and re-zips the final artifact in one command:
 
-<Figure caption="What happens with the profile Release. You run a single command.">
+<Figure caption="End-to-end signing and notarization flow triggered by the Release profile.">
   <ReleaseDrawing />
 </Figure>
 
-Your password never goes in the file. Save it once in the keychain, under the name that the profile uses:
+Never put Apple ID credentials in `Distribute.yaml`. Store them once in your macOS Keychain under the profile name referenced by `KeychainProfile`:
 
 <Code language="shell" title="Terminal" code="xcrun notarytool store-credentials Example" />
 
-## An identity
+## Reading metadata in Swift via `AppIdentity`
 
-The name and the version are in the profile, and the application can read them from there. Add an empty target, called `SDBundlerMailbox`, and make yours depend on it. `sd-cli bundle` leaves a file in it, `AppIdentity.swift`:
+To avoid duplicating your app's name, bundle identifier, and version number between `Distribute.yaml` and Swift code, add a small library target named `SDBundlerMailbox` to `Package.swift` and make your app target depend on it. Whenever you run `sd-cli bundle`, it writes `AppIdentity.swift` into that target so your app can read its own build metadata directly:
 
 <Code file="NameTag/Sources/NameTag/NameTagWindow.swift" section="The tag" highlight={["AppIdentity.name", "AppIdentity.version"]} />
 
-Keep that file with the rest of your code, because the application needs it to compile. It changes only when the profile does.
+Commit the generated `AppIdentity.swift` to version control so normal `swift build` and `swift run` commands compile cleanly even without running the bundler; `sd-cli bundle` only updates it when profile metadata changes.
 
-## Good to know
+## Handy tips
 
-- **The version can come from git.** With `Version: "#GitTag"`, it's the last tag, such as `1.2.0`.
-- **A profile that isn't for this system is an error.** Make each distributable on its own system.
+- **Derive versions from Git tags:** Set `Version: "#GitTag"` in `Distribute.yaml` to pull the version string automatically from the latest Git tag (such as `1.2.0`).
+- **Build per OS:** Attempting to run a macOS profile on Windows or Linux fails immediately—always build each platform's release artifact on that platform (or in a matching CI runner).
 
-<Callout title="Remember">
-Write in the profile who you are and what to pack, and let `sd-cli bundle` do the rest.
+<Callout title="Key takeaway">
+Configure archives, signing, and notarization as inherited profiles in `Distribute.yaml`, and add an `SDBundlerMailbox` target to access `AppIdentity` metadata from Swift.
 </Callout>

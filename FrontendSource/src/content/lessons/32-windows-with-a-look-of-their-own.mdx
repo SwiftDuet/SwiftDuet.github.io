@@ -4,44 +4,46 @@ number: 32
 
 import MoonDrawing from "../../figures/MoonDrawing.astro"
 
-Most windows should look like the others. But a player, a clock or a toy may want a look of its own, without a title bar, or without corners. This window is a moon.
+Most desktop apps should keep standard native window chrome so they feel familiar to users. Occasionally, though—for a media player, floating widget, or splash screen—you may want a frameless or custom-shaped window. Let's build a circular moon window to see how SwiftDuet handles custom window shapes and chrome.
 
-<Figure caption="From an ordinary window to a moon.">
+<Figure caption="Turning a standard rectangular window into a frameless circular window.">
   <MoonDrawing />
 </Figure>
 
-## Take away the frame
+## Remove the native frame
+
+Pass `.frameless(true)` in your `WindowConfiguration`:
 
 <Code file="Moon/Sources/Moon/MoonWindow.swift" section="The window" highlight={[".frameless(true)"]} />
 
-Now there's only the page. The title bar did two useful things, though, and you have to do them yourself.
+Removing the title bar gives your HTML/CSS the entire window surface, which also means you take responsibility for two controls the title bar previously provided: **dragging** and **closing**.
 
-## Move it
+## Make regions draggable with `data-be-drag`
 
-Nothing is left to drag the window by, so say which part of the page does it, with `data-be-drag`:
+Add the `data-be-drag` attribute to any HTML element you want to act as a window drag handle:
 
 <Code file="Moon/Sources/Moon/Frontend/index.html" highlight={["data-be-drag"]} />
 
-The whole moon moves the window. The buttons, links and fields inside it go on working as always.
+Here, the entire `<main>` element moves the window when dragged, while interactive elements nested inside it—such as buttons, links, and form inputs—continue responding to clicks normally.
 
-## Close it
+## Provide your own window controls
 
-There's no button to close it either. The page has one, which calls a method:
+Expose an `@Invocable` method to close the window from your custom close button:
 
 <Code file="Moon/Sources/Moon/MoonWindow.swift" section="Closing" />
 
-In the same way, `minimize()` and `maximize()` do what the other buttons did.
+If your custom chrome also needs minimize or maximize buttons, call `minimize()` and `maximize()` on `Window` the same way.
 
-## Cut it
+## Custom window shapes and transparency
 
-On macOS, a window without a frame can have any shape. You say which one, for each size:
+On macOS, a frameless window can be clipped to any custom geometry by overriding `shape(for:)`:
 
 <Code file="Moon/Sources/Moon/MoonWindow.swift" section="The shape" highlight={["addEllipse"]} />
 
-What's outside isn't drawn, and a click there reaches whatever is behind. For rounded corners, there's a shorter way: `.roundedRectangle(cornerRadius: 16)`.
+Anything outside the returned path is clipped completely—mouse clicks in the clipped area pass straight through to whatever window is underneath. For simple rounded corners without building a custom path, return `.roundedRectangle(cornerRadius: 16)`.
 
-On Windows and Linux, the window stays a rectangle for now. There, you can use `.transparent(true)`, with which you see through the parts that the page doesn't paint. On macOS, that needs a trait, `ApplePrivateAPIs`, which the App Store doesn't accept.
+On Windows and Linux, custom clip paths are not yet supported and frameless windows remain rectangular. You can instead enable `.transparent(true)` and leave the HTML background transparent so the desktop shows through unpainted regions. (On macOS, `.transparent(true)` requires opting into the `ApplePrivateAPIs` package trait, which Mac App Store submissions cannot use.)
 
-<Callout title="Remember">
-Without a frame, the page has to let the user move the window, with `data-be-drag`, and close it.
+<Callout title="Key takeaway">
+Combine `.frameless(true)` with `data-be-drag` regions and custom close/minimize controls. Use `shape(for:)` for arbitrary window silhouettes on macOS, or `.transparent(true)` for transparent backgrounds.
 </Callout>

@@ -2,51 +2,57 @@
 number: 8
 ---
 
-Two very different things can go wrong when the page calls Swift. The request may make sense, but not be possible now: the machine has no sodas left. Or it may make no sense at all, because there's a mistake in the code. SwiftDuet treats them differently.
+When the web page invokes a Swift method, failures fall into two completely different categories:
+
+1. **Business errors**—valid requests that cannot be fulfilled right now (such as trying to buy a soda when the vending machine is sold out or lacks enough credit).
+2. **Programming errors**—invalid bridge calls caused by bugs in your code (such as calling a misspelled method name or passing the wrong argument keys).
+
+SwiftDuet handles these two categories in deliberately different ways.
 
 ## Business errors
 
-These are part of the application's life, so Swift throws them:
+Model expected domain failures with ordinary Swift `Error` types and throw them from `@Invocable` methods:
 
 <Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The errors" />
 
 <Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The machine" highlight={["throw ."]} />
 
-Notice that `buy` checks everything first, and only then changes the state. In the page, the `Promise` is rejected:
+Notice that `buy()` validates every precondition *before* mutating `credit` or `cans`. If a check fails, no state changes and the JavaScript `Promise` rejects:
 
 <Code file="VendingMachine/Sources/VendingMachine/Frontend/main.js" section="Buying" highlight={["catch", "error.message"]} />
 
-The error is a `be.BeError`, with two properties:
+The rejected error is an instance of `be.BeError` with two properties:
 
-| Property | What it has | Here |
+| Property | Meaning | Example here |
 |---|---|---|
-| `type` | The name of the Swift type | `"PurchaseError"` |
-| `message` | The case, or the error's own description if it's a `LocalizedError` | `"notEnoughMoney"` |
+| `type` | The Swift error type name | `"PurchaseError"` |
+| `message` | The enum case name, or `errorDescription` if the error conforms to `LocalizedError` | `"notEnoughMoney"` |
 
 ## Programming errors
 
-These should never happen:
+A programming error means the frontend violated the bridge contract—something that should never happen in working code:
 
-<Code language="js" title="Mistakes" code={`be.invoke("bye")                  // there's no method with that name
-be.invoke("buy", { cans: 2 })     // nor an argument called "cans"`} />
+<Code language="js" title="Invalid bridge calls" code={`be.invoke("bye")                  // No @Invocable method named "bye"
+be.invoke("buy", { cans: 2 })     // Unexpected argument key "cans"`} />
 
-In a debug build, the application stops at once, and says what's wrong. In a release build, it goes on: the mistake is written in the log, and the `Promise` is rejected, with the type `ProtocolError`.
+- **In debug builds**, SwiftDuet halts the application immediately with a diagnostic message explaining the mismatch.
+- **In release builds**, SwiftDuet keeps the app running, logs the error, and rejects the `Promise` with a `BeError` whose `type` is `"ProtocolError"`.
 
-Stopping may seem harsh, but it's on purpose. You find the mistake on your own machine, on the first try, and not in a message from a user.
+Crashing loudly in debug builds is intentional: it surfaces contract mismatches on your development machine the first time you hit them, rather than silently slipping into production.
 
-<Mermaid caption="What can happen to a call." code={`
+<Mermaid caption="How SwiftDuet routes valid calls, thrown business errors, and contract violations." code={`
 flowchart TD
-  call["The page calls buy()"] --> valid["Does the call make sense?"]
+  call["Page calls buy()"] --> valid["Valid method & arguments?"]
   valid -- No --> mistake["Programming error"]
-  mistake -- Debug --> stop["The application stops"]
-  mistake -- Release --> log["Log, and ProtocolError"]
+  mistake -- Debug --> stop["Trap immediately with diagnostics"]
+  mistake -- Release --> log["Log error & reject with ProtocolError"]
   valid -- Yes --> throws["Does buy() throw?"]
-  throws -- Yes --> business["BeError"]
-  throws -- No --> result["The result"]
+  throws -- Yes --> business["Reject with BeError"]
+  throws -- No --> result["Resolve with return value"]
 `} />
 
-The module that `sd-cli generate` writes, from <Lesson number={6} />, avoids most of these mistakes before they happen.
+Using generated bindings from `sd-cli generate` (<Lesson number={6} />) prevents most programming errors before your app even runs.
 
-<Callout title="Remember">
-Throw what can happen to any user. Fix what can only happen by mistake.
+<Callout title="Key takeaway">
+Throw Swift errors for expected runtime conditions so the UI can handle `BeError` gracefully. Fix contract mismatches as soon as debug builds catch them.
 </Callout>

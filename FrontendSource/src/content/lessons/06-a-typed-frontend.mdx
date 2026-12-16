@@ -4,47 +4,53 @@ number: 6
 
 import GenerateDrawing from "../../figures/GenerateDrawing.astro"
 
-So far, the page has called things by their names, as text. If you misspell one, your editor can't tell:
+So far, our JavaScript code has referenced Swift properties and methods using raw strings. That approach is fragile—typos and mismatched argument shapes fail silently or only surface at runtime:
 
-<Code language="js" title="Two mistakes" code={`be.listen("taget", show)        // never called: it's "target"
-be.invoke("setTarget", 21)      // fails: the arguments go in an object`} />
+<Code language="js" title="String-based mistakes" code={`be.listen("taget", show)        // Typo: never fires because Swift defines "target"
+be.invoke("setTarget", 21)      // Runtime error: arguments must be passed as an object`} />
 
-SwiftDuet comes with a tool, `sd-cli`, that reads your Swift code and writes a JavaScript module with the right names and types. This thermostat uses it.
+SwiftDuet includes a CLI tool, `sd-cli`, that inspects your Swift window declarations and generates a typed JavaScript or TypeScript binding module. Let's use it on a thermostat window.
 
-## Say where the module goes
+## Specify the output path in `@Exposed`
+
+Pass a file path to `@Exposed`, relative to the Swift source file:
 
 <Code file="Thermostat/Sources/Thermostat/ThermostatWindow.swift" section="The thermostat" highlight={["@Exposed"]} />
 
-Give `@Exposed` the path of the file to write. It's relative to the Swift file.
+Notice the Swift doc comments (`///`). `sd-cli` copies them directly into JSDoc comments in the generated file so your editor shows documentation right in autocomplete popups.
 
-## Generate it
+## Generate the bindings
+
+Run `sd-cli generate` from your package root, pointing it at your `Sources` directory:
 
 <Code language="shell" title="Terminal" code="swift run sd-cli generate Sources -e js" />
 
-<Figure caption="One file that you write, one that sd-cli writes, and one that joins them.">
+<Figure caption="Swift defines the API, sd-cli generates the binding module, and your frontend imports it.">
   <GenerateDrawing />
 </Figure>
 
-There's nothing to install: `sd-cli` comes with SwiftDuet, and Swift builds it the first time.
+You do not need to install anything globally: `sd-cli` ships as part of the `SwiftDuet` package, and Swift compiles it automatically on the first run.
 
-`-e js` asks for JavaScript. Without it, you get TypeScript, for a frontend that has a build of its own, such as Vite's.
+The `-e js` flag generates plain ES modules with JSDoc type annotations—ideal when your frontend has no build step. Omit `-e js` to generate `.ts` files for TypeScript projects using bundlers like Vite.
 
-## Use it
+## Import and use the generated module
+
+Instead of calling `be` directly, import the generated object matching your Swift window class name:
 
 <Code file="Thermostat/Sources/Thermostat/Frontend/main.js" highlight={["ThermostatWindow"]} />
 
-The module has an object with the name of your class. In it, `listen`, `state` and `ready` work as they do in `be`, and each `@Invocable` method is a function that takes its arguments in order.
+The generated `ThermostatWindow` object exposes `listen`, `state`, and `ready` just like `be`, while turning each `@Invocable` method into a regular function that accepts positional arguments (`ThermostatWindow.setTarget(21)`).
 
-Your editor can now suggest the names, and show the comments that you wrote in Swift with `///`. In TypeScript, a wrong name or a wrong type doesn't compile.
+Your editor can now autocomplete property names, check parameter counts, and surface your Swift doc comments. In TypeScript projects, renaming a Swift method or changing a parameter type produces a compile-time error in the frontend immediately.
 
-## Keep it up to date
+## Keeping bindings in sync
 
-Generate the module again when you change the window. With `-w`, `sd-cli` keeps running, and does it whenever you save:
+Whenever you add or modify `@Tell` properties or `@Invocable` methods, re-run the generator. To update bindings automatically every time you save a Swift file, add the `-w` (`--watch`) flag:
 
 <Code language="shell" title="Terminal" code="swift run sd-cli generate Sources -e js -w" />
 
-Keep the module with the rest of your code, but don't edit it: the next time, your changes would be lost.
+Commit or keep the generated file alongside your frontend sources, but never edit it by hand—the next run of `sd-cli` overwrites it completely. (<Lesson number={16} /> covers additional automation options, including a SwiftPM build-tool plugin.)
 
-<Callout title="Remember">
-Write the names once, in Swift, and let `sd-cli generate` take them to the page.
+<Callout title="Key takeaway">
+Define your window's interface once in Swift and let `sd-cli generate` produce a type-safe frontend client for you.
 </Callout>

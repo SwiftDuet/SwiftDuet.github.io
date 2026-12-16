@@ -4,50 +4,52 @@ number: 9
 
 import SecurityDrawing from "../../figures/SecurityDrawing.astro"
 
-Any script that runs in your page can call your Swift methods. So SwiftDuet is careful with two things: which scripts run, and where the page can go. This window shows notices, with a link to a site.
+Any JavaScript executing inside a SwiftDuet window has access to `be` and can call your `@Invocable` Swift methods. Because those methods have native OS access, SwiftDuet enforces strict defaults for both **which scripts can execute** and **where the webview can navigate**.
 
-<Figure caption="Scripts come only from your files, and links to other sites open in the browser.">
+<Figure caption="Only scripts bundled with your app can execute; external links open in the user's default browser.">
   <SecurityDrawing />
 </Figure>
 
-## Which scripts run
+## Script execution and Content Security Policy
 
-Only those in the files of your application:
+By default, SwiftDuet injects a strict `Content-Security-Policy` header that allows scripts only from your own application bundle:
 
-<Code language="html" title="index.html" code={`<!-- Runs -->
+<Code language="html" title="index.html" code={`<!-- Allowed: bundled script file -->
 <script type="module" src="main.js"></script>
 
-<!-- Blocked: code in the middle of the HTML -->
+<!-- Blocked: inline scripts and event attributes -->
 <script>start()</script>
 <button onclick="start()">Start</button>
 
-<!-- Blocked: a script from another server -->
+<!-- Blocked: scripts loaded from external origins -->
 <script src="https://example.com/library.js"></script>`} highlight={['"main.js"']} />
 
-Code in the middle of the HTML is how most attacks get in, so the browser's own rule against it, the `Content-Security-Policy`, is on from the start. Put that code in a file instead:
+Blocking inline scripts prevents cross-site scripting (XSS) attacks from escalating into native Swift calls. Instead of `onclick="..."` attributes in HTML, wire up event listeners inside your JavaScript files:
 
 <Code file="NoticeBoard/Sources/NoticeBoard/Frontend/main.js" />
 
-If you need a library, keep a copy of it with your files. And if a button does nothing at all, look for an `onclick` in the HTML.
+If your frontend relies on a third-party JavaScript library, bundle a local copy with your assets rather than linking to a CDN. And if a button appears completely unresponsive, double-check that you didn't accidentally use an inline `onclick` attribute.
 
-## Where the page can go
+## Navigation containment
 
-| The user follows a link to | What happens |
+Links clicked inside your page follow three rules:
+
+| Link target | Behavior |
 |---|---|
-| Another page of your application | It opens in the window |
-| Another site, or an email address | It opens in the browser, or in the mail application |
-| Anything else, such as `file:` | Nothing |
+| Another page within your app | Navigates inside the current window |
+| External `http://`, `https://`, or `mailto:` link | Opens in the user's default browser or mail client |
+| Any other scheme (such as `file://`) | Blocked |
 
-Your window never turns into a browser by accident. The same goes for `target="_blank"` and `window.open()`: they don't make new windows, because only Swift does.
+Your application window can never accidentally turn into an open web browser. Likewise, `target="_blank"` and `window.open()` do not spawn new webview windows—only Swift creates windows.
 
-## A stricter policy
+## Customizing the Content Security Policy
 
-Images, styles and `fetch` can still reach other servers. If your page doesn't need that, say so, in the window's `init`:
+SwiftDuet's default policy restricts scripts while still permitting external images, stylesheets, and `fetch` requests. If your app should never contact remote servers at all, tighten `contentSecurityPolicy` in your window's `init`:
 
 <Code file="NoticeBoard/Sources/NoticeBoard/NoticeWindow.swift" section="The window" highlight={[{ from: "contentSecurityPolicy", to: '"""' }]} />
 
-With `default-src 'self'`, everything that the page loads has to come from your application. You can loosen the policy too, but remember that each script you let in can call your methods.
+Setting `default-src 'self'` locks down every resource type—images, fonts, styles, and network requests—to your app's own origin. You can also relax specific directives when needed, though you should never allow untrusted remote scripts to run in a window with `@Invocable` methods.
 
-<Callout title="Remember">
-Keep all the JavaScript in files of your own. Links to other sites open in the browser, with nothing for you to do.
+<Callout title="Key takeaway">
+Put all JavaScript in bundled files—never inline—and let SwiftDuet automatically hand external links off to the system browser.
 </Callout>

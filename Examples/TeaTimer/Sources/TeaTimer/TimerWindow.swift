@@ -6,7 +6,7 @@ import SwiftDuet
 @Exposed final class TimerWindow: Window {
     @Tell var secondsLeft = 180
 
-    // The window exists: start counting
+    // Start the countdown once the window is attached
     override func didAttach() {
         Task {
             while secondsLeft > 0 {

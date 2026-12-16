@@ -4,48 +4,46 @@ number: 21
 
 import PlacesDrawing from "../../figures/PlacesDrawing.astro"
 
-A night light has a slider for its brightness. Tomorrow, it should open as you left it today. That's a user setting: a small value, with a name, that the application finds again the next time.
+Small preferences—like a night light's brightness slider or a preferred layout—should persist across launches without requiring you to manage custom config files by hand. SwiftDuet's `UserSettings` provides a single key-value API backed by each operating system's standard preferences storage.
 
-## Say where they're kept
+## Configure storage at startup
 
-Each system has its own place for settings. Name yours once, as the application starts, before making any window:
+Configure `Desktop.shared.userSettings` once in `main()`, before attaching any windows, specifying where each platform should store your app's keys:
 
 <Code file="NightLight/Sources/NightLight/App.swift" section="The entry point" highlight={[{ from: "Desktop.shared.userSettings", to: "linux:" }, { from: "linux:", to: ")" }]} />
 
-<Figure caption="One name in your code, and a place in each system.">
+<Figure caption="One Swift API mapped to each operating system's native preferences store.">
   <PlacesDrawing code={'userSettings["brightness"]'} places={["User defaults", "The registry", "A JSON file"]} />
 </Figure>
 
-## Write and read
+## Reading and writing preferences
 
-From then on, it works like a dictionary:
+Once configured, `Desktop.shared.userSettings` behaves like a typed dictionary:
 
 <Code file="NightLight/Sources/NightLight/NightLightWindow.swift" section="The light" highlight={["userSettings["]} />
 
-When the user moves the slider, the new value is saved. When the window is made, it looks for the value that was saved. The first time, there's none, and the light keeps its 50.
+In `init()`, the window checks for a previously saved `"brightness"` integer and falls back to the default (`50`) on first launch. Whenever the user drags the slider, `setBrightness(_:)` updates both the live `@Tell` state and the persisted setting.
 
-## The values
+## Supported value types
 
-A setting can be a Boolean, a number, a text, a list of texts, or `Data`. You can write it as it is, and read it by its type:
+`UserSettings` supports booleans, integers, floating-point numbers, strings, string arrays, and `Data`. Literals convert automatically on write; when storing a Swift variable, wrap it in the matching `UserSettingsValue` case (such as `.int(value)` above). Read values back using the corresponding optional accessor:
 
 export const values = `let settings = Desktop.shared.userSettings
 
 settings["isWarm"] = true
 settings["name"] = "Bedroom"
-settings["name"] = nil                       // remove it
+settings["name"] = nil                       // Delete the key
 
 let isWarm = settings["isWarm"]?.bool ?? false`
 
-<Code language="swift" title="Other settings" code={values} />
+<Code language="swift" title="Working with settings" code={values} />
 
-A value in a variable needs its type, as in `.int(value)` above.
+## Best practices and limits
 
-## Good to know
+- **Keep preferences lightweight.** Store user documents and large blobs in regular files (<Lesson number={20} />), not in `UserSettings`.
+- **Never store secrets here.** Preferences are stored unencrypted and can be read by any process running under the user's account. Use `Secrets` (<Lesson number={27} />) for passwords and API tokens.
+- **Keys are case-insensitive.** Because Windows Registry value names ignore letter casing, SwiftDuet treats `"zoom"` and `"Zoom"` as the same key across all platforms.
 
-- **Settings aren't for documents.** Keep them small, and put what the user makes in files, as in <Lesson number={20} />.
-- **Settings aren't secret.** Anyone who uses the computer with the same account can read them. Passwords go somewhere else, in <Lesson number={27} />.
-- **Names differ by more than case.** `zoom` and `Zoom` would be the same on Windows, so SwiftDuet doesn't accept both.
-
-<Callout title="Remember">
-Say where the settings go before you make a window. Then read them when it starts, and write them when they change.
+<Callout title="Key takeaway">
+Configure `Desktop.shared.userSettings` once in `main()`, load saved defaults during window initialization, and persist changes whenever the user adjusts a preference.
 </Callout>

@@ -4,47 +4,53 @@ number: 5
 
 import ShoppingDrawing from "../../figures/ShoppingDrawing.astro"
 
-The page can't change the state, but it's where the user clicks and types. So it asks, and Swift does the work. Here, it asks to add a line to a shopping list.
+Because frontend state is read-only, the web page cannot modify Swift properties directly. Instead, whenever the user clicks a button or submits a form, the page invokes a method on the Swift window. Let's build a shopping list to see how requests flow from JavaScript to Swift.
 
-## Let the page call a method
+## Expose methods with `@Invocable`
+
+Annotate any method you want the page to call with `@Invocable`:
 
 <Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="The list" highlight={["@Invocable"]} />
 
-With `@Invocable`, the page can call the method. It can't reach anything else in the class.
+Only methods marked `@Invocable` are reachable from JavaScript—all other methods and private helpers on your window stay completely hidden from the frontend.
 
-## Call it
+## Invoke methods from JavaScript
+
+Call exposed Swift methods using `be.invoke`, passing the method name and an object containing its arguments:
 
 <Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Asking for changes" highlight={["be.invoke"]} />
 
-`be.invoke` takes the name of the method, and an object with its arguments. Each one has the name of the parameter's label or, if the label is `_`, of the parameter itself: here, `item`.
+Each key in the arguments object matches the Swift parameter's external argument label—or, when the label is omitted with `_`, the internal parameter name (here, `item`).
 
-It returns a `Promise`, which gives you what the method returned.
+`be.invoke` returns a `Promise` that resolves with whatever value the Swift method returns (such as the integer count returned by `clear()`).
 
-The page doesn't write the new line on the screen by itself. It follows the state, as always:
+Notice that `form.onsubmit` does not append a new `<li>` element manually. Instead, a `be.listen` handler renders the list whenever Swift updates `items`:
 
 <Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Showing the list" highlight={["be.listen"]} />
 
-## First the state, then the answer
+## Guaranteed message ordering
 
-<Animation title="Adding tea to the list" steps={[
-  "You press Add, and the page calls add.",
-  "Swift adds the tea to its items.",
-  "The new state goes to the page, which shows it.",
-  "Only then comes the answer. The await ends, and the page clears the field.",
+SwiftDuet delivers all messages from Swift to the page over a single ordered channel. When an `@Invocable` method mutates `@Tell` properties, those state updates always reach the page *before* the `Promise` resolves:
+
+<Animation title="Adding an item to the shopping list" steps={[
+  "The user clicks Add, and the page calls be.invoke('add', { item: 'Tea' }).",
+  "Swift appends 'Tea' to its items array.",
+  "Swift pushes the updated items array to the page, which re-renders the list.",
+  "Swift sends the method reply. The await finishes and the page clears the text input.",
 ]}>
   <ShoppingDrawing />
 </Animation>
 
-SwiftDuet always keeps this order. So, after an `await`, the page already has the new state.
+Thanks to this guarantee, any code running right after `await be.invoke(...)` can rely on `be.state` and the DOM already reflecting the updated state.
 
-## Work that takes time
+## Handling asynchronous work
 
-An `@Invocable` method can't be `async`: it has to answer at once. When the work is slow, start a `Task`, and tell the page how it's going:
+`@Invocable` methods must be synchronous so the request is accepted or rejected immediately without blocking the bridge. When an action involves slow or asynchronous work—such as network I/O or file processing—publish a progress flag with `@Tell` and launch a `Task`:
 
 <Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="Sending it" highlight={["isSending = "]} />
 
-The page listens to `isSending`, and turns off its button in the meantime.
+On the frontend, listening to `isSending` automatically disables the Send button while the task is in flight and re-enables it when the task completes.
 
-<Callout title="Remember">
-`@Tell` goes from Swift to the page, and `@Invocable`, from the page to Swift. Most windows need nothing else.
+<Callout title="Key takeaway">
+`@Tell` pushes state from Swift to the page; `@Invocable` sends requests from the page to Swift. Most SwiftDuet windows need nothing more than these two primitives.
 </Callout>

@@ -1,55 +1,55 @@
 # SwiftDuet — Learning Plan
 
-A plan for learning SwiftDuet in 37 lessons, from the most essential to the most specific, both from one group to the next and within each group.
+A progressive 37-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
 
-## Primary: what you need to make an application
-
-| # | Lesson | Summary |
-|---|---|---|
-| 1 | The two halves | The Swift backend owns the windows and the state; the web frontend presents the state and makes requests. |
-| 2 | Your first application | Add the package, write a `DesktopDelegate`, attach a window in `didFinishLaunching()` and call `Desktop.shared.run()`. |
-| 3 | A window and its page | Subclass `Window`, and return a `LocalPage` with the frontend's files from `page`. |
-| 4 | Publishing state with `@Tell` | Expose Swift properties to the page, which reads them in `be.state` and follows them with `be.listen`. |
-| 5 | Taking requests with `@Invocable` | Let the page call Swift methods, the only way for it to change the state. |
-| 6 | A typed frontend | Mark the window with `@Exposed("path")`, and generate its TypeScript or JavaScript with `sd-cli generate`. |
-| 7 | The types that cross the bridge | How structures, enums, dates and optionals become JSON and TypeScript, and what isn't supported. |
-| 8 | Business errors and programming errors | What reaches the page as a `BeError`, and what stops the application in debug builds but is only logged in release builds. |
-| 9 | What the page can do | The security policy that blocks inline scripts, and the external links that open in the browser. |
-| 10 | Configuring a window | The title, the size and its limits, the initial position, and the modifiers of `WindowConfiguration`. |
-| 11 | The lifecycle of a window | From `didAttach()` and `didLoad()` to `shouldClose()` and `didClose()`, and what to do at each point. |
-| 12 | Cassettes | Pack the frontend into a single file with `sd-cli cassette`, embed it in the executable and show it with `CassettePage`. |
-| 13 | Asking the page with `@Ask` | Ask the page a question and wait for the answer, with a time limit and `AskError`. |
-
-## Secondary: what you will probably need sooner or later
+## Primary: core concepts for building an application
 
 | # | Lesson | Summary |
 |---|---|---|
-| 14 | Several windows | Share a model between windows, place them side by side, and make tool windows. |
-| 15 | A frontend with a development server | Use `ExternalPage` with Vite or a similar tool during development, and `CassettePage` or `LocalPage` in the final build. |
-| 16 | Generating code automatically | Regenerate the code with `--watch`, the build-tool plugin or the command plugin. |
-| 17 | Application events | Handle the launch, the reopening and the termination of the application in its `DesktopDelegate`. |
-| 18 | Menus and shortcuts | Build a `MenuBar` from your own items and the standard ones, with shortcuts, and update it. |
-| 19 | Modal dialogs | Show messages, confirmations and text fields with `ModalDialog`. |
-| 20 | File dialogs | Open and save files and directories with `FileDialog`, filtered by type. |
-| 21 | User settings | Configure `UserSettings`, and keep preferences in each system's own place. |
-| 22 | The clipboard | Read and write text, PNG images and files with `Clipboard`. |
-| 23 | Differences between platforms | Adjust each system with `.appKit`, `.win32` and `.gtk`, and know the limits of each. |
-| 24 | Logging | Write to the log with `SDLogger`, by level and category. |
-| 25 | Distributing the application | Describe profiles in `Distribute.yaml`, and make the final `.app` or folder with `sd-cli bundle`. |
+| 1 | The two halves | How SwiftDuet splits an app between a Swift backend that owns windows and state, and a web frontend that renders the UI and sends requests. |
+| 2 | Your first application | Set up a Swift package, implement a `DesktopDelegate`, attach a window in `didFinishLaunching()`, and start the app with `Desktop.shared.run()`. |
+| 3 | A window and its page | Subclass `Window` and serve HTML, CSS, and assets from a directory using `LocalPage`. |
+| 4 | Publishing state with `@Tell` | Push Swift properties to the page automatically, read them via `be.state`, and subscribe to updates with `be.listen`. |
+| 5 | Taking requests with `@Invocable` | Expose Swift methods to the page so user interactions can safely drive state changes. |
+| 6 | A typed frontend | Annotate windows with `@Exposed("path")` and generate typed TypeScript or JavaScript bindings with `sd-cli generate`. |
+| 7 | The types that cross the bridge | How structs, enums, dates, and optionals serialize across the Swift–JavaScript boundary, and which types are not supported. |
+| 8 | Business errors and programming errors | Distinguishing expected domain failures (`BeError`) from developer mistakes that halt debug builds and log `ProtocolError` in release builds. |
+| 9 | What the page can do | How SwiftDuet's default Content Security Policy blocks inline scripts and routes external links to the system browser. |
+| 10 | Configuring a window | Set titles, dimensions, resize limits, initial screen positions, and behavior modifiers with `WindowConfiguration`. |
+| 11 | The lifecycle of a window | Handle `didAttach()`, `didLoad()`, `shouldClose()`, and `didClose()` to manage resources and intercept window closing. |
+| 12 | Cassettes | Bundle frontend assets into a single compressed archive with `sd-cli cassette`, embed it in the executable, and serve it via `CassettePage`. |
+| 13 | Asking the page with `@Ask` | Query the frontend from Swift using async `@Ask` methods, custom timeouts, and `AskError` handling. |
 
-## Tertiary: the most specific
+## Secondary: features most applications eventually need
 
 | # | Lesson | Summary |
 |---|---|---|
-| 26 | Signing, archives and identity | Sign and notarise on macOS, make a zip or a tar, and bring the version into the code with `AppIdentity`. |
-| 27 | Secrets | Keep tokens and other sensitive data in the system's secure store with `Secrets`. |
-| 28 | An icon in the system tray | Make a `StatusItem` with an icon and a menu or a window of its own. |
-| 29 | Opening URLs and files | Register URL schemes, respond to `open(urls:)`, and keep the application to a single instance. |
-| 30 | External sites and logins | Show a site with `WebSitePage`, or log in through the browser with `LoopbackRedirect`. |
-| 31 | Pages made in code | Serve HTML with `LiteralPage`, or implement the `Page` protocol to answer each request. |
-| 32 | Windows with a look of their own | Remove the frame, drag with `data-be-drag`, and use transparency and shapes (shapes only on macOS). |
-| 33 | Printing | Print a page or a PDF with `PrintDialog`, with or without showing the dialog. |
-| 34 | Native overlays | Place AppKit, Win32 or GTK controls over the page with `addOverlay(_:)`. |
-| 35 | Translating menus and dialogs | Replace the English texts of the menus and dialogs with `StandardTexts`. |
-| 36 | Web processes and memory | Share one process between light windows with `WebProcessGroup`, where the platform allows it. |
-| 37 | Inside SwiftDuet | The message protocol, the `be://` server, and how the code is organised by platform. |
+| 14 | Several windows | Coordinate multiple windows around a shared Swift model, position windows relative to one another, and create floating tool windows. |
+| 15 | A frontend with a development server | Load pages from Vite's dev server via `ExternalPage` during development, and switch to `LocalPage` or `CassettePage` for production builds. |
+| 16 | Generating code automatically | Keep frontend bindings synchronized using `sd-cli generate --watch`, the SwiftPM build-tool plugin, or the command plugin. |
+| 17 | Application events | Respond to launch, Dock reopen, and quit events in `DesktopDelegate`. |
+| 18 | Menus and shortcuts | Build a native `MenuBar` with custom items, standard system menus, and keyboard shortcuts, and refresh it when state changes. |
+| 19 | Modal dialogs | Present native alerts, confirmations, and text-input prompts with `ModalDialog`. |
+| 20 | File dialogs | Let users pick files or folders to open and save with `FileDialog` and `FileType` filters. |
+| 21 | User settings | Configure `UserSettings` to persist lightweight preferences in each operating system's native storage. |
+| 22 | The clipboard | Read and write text, PNG images, and file URLs through `Clipboard.shared`. |
+| 23 | Differences between platforms | Customize per-OS window behavior with `.appKit`, `.win32`, and `.gtk`, and understand platform-specific limitations. |
+| 24 | Logging | Record structured diagnostics by level and category with `SDLogger`, and route logs through `swift-log` on Windows and Linux. |
+| 25 | Distributing the application | Define platform profiles in `Distribute.yaml` and package ready-to-run apps with `sd-cli bundle`. |
+
+## Tertiary: specialized capabilities
+
+| # | Lesson | Summary |
+|---|---|---|
+| 26 | Signing, archives and identity | Code-sign and notarize macOS builds, produce zip or tar archives, and read build metadata in Swift via `AppIdentity`. |
+| 27 | Secrets | Store tokens, passwords, and other sensitive values in each platform's encrypted credential store with `Secrets`. |
+| 28 | An icon in the system tray | Build a menu bar or tray utility with `StatusItem`, custom icons, context menus, and attached popover windows. |
+| 29 | Opening URLs and files | Register custom URL schemes and document types, handle `open(urls:)`, and enforce single-instance behavior. |
+| 30 | External sites and logins | Display third-party web pages safely with `WebSitePage`, or authenticate users in the system browser using `LoopbackRedirect`. |
+| 31 | Pages made in code | Serve inline HTML with `LiteralPage` or implement the `Page` protocol to generate responses dynamically on demand. |
+| 32 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
+| 33 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
+| 34 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
+| 35 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
+| 36 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
+| 37 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |

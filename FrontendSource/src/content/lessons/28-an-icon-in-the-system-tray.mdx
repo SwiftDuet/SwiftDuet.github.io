@@ -4,47 +4,47 @@ number: 28
 
 import TrayDrawing from "../../figures/TrayDrawing.astro"
 
-Some applications don't need a window all the time. They live in a small icon, near the clock, and wait there. This one tells you whether you're working or on a coffee break.
+Utility apps—such as timers, clipboard managers, or status monitors—often live unobtrusively in the macOS menu bar or the Windows/Linux system tray rather than occupying a permanent desktop window. SwiftDuet supports tray applications through `StatusItem`.
 
-<Figure caption="The same icon, where each system puts it.">
+<Figure caption="A StatusItem appears in the menu bar on macOS and in the system tray on Windows and Linux.">
   <TrayDrawing />
 </Figure>
 
-## Describe the icon
+## Subclass `StatusItem`
 
-A `StatusItem` works as a window does: you make a subclass, and override what you need.
+Like `Window`, `StatusItem` is a class you subclass, overriding declarative properties for its icon, tooltip, and context menu:
 
 <Code file="CoffeeBreak/Sources/CoffeeBreak/CoffeeStatus.swift" section="The item" highlight={["override var icon", "override var toolTip", "override var menu", "update()"]} />
 
-- **`icon`** is a PNG for every system. `.appleSFSymbol` replaces it on macOS with one of Apple's symbols, which suits the menu bar better.
-- **`toolTip`** is what appears when the pointer rests on it.
-- **`menu`** is a menu like those of <Lesson number={18} />.
+- **`icon`** takes a cross-platform PNG asset via `.png(_:)`. Chaining `.appleSFSymbol(_:)` substitutes a native SF Symbol on macOS so the icon blends seamlessly with Apple's menu bar styling.
+- **`toolTip`** sets the hover label shown when the user rests the cursor over the icon.
+- **`menu`** builds a native context menu using the exact same `Menu` builder from <Lesson number={18} />.
 
-As with the menus, when the state changes, you ask SwiftDuet to look again. Here, it's with `update()`.
+Just like `updateMenuBar()` on a window, call `update()` whenever underlying state changes so SwiftDuet refreshes the icon, tooltip, and menu items.
 
-## Show it
+## Attach the status item and hide the Dock icon
 
-You attach it, as you attach a window:
+Attach your `StatusItem` in `didFinishLaunching()`, just as you attach a window:
 
 <Code file="CoffeeBreak/Sources/CoffeeBreak/App.swift" section="The delegate" highlight={["attach(CoffeeStatus())"]} />
 
-An application that's only an icon doesn't need a place in the Dock, and shouldn't end for lack of windows:
+For a pure tray utility, configure two flags on `Desktop.shared` before calling `run()`: hide the macOS Dock icon (`showsDockIcon = false`) and keep the app running when no windows are open (`terminatesAfterLastWindowClosed = false`):
 
 <Code file="CoffeeBreak/Sources/CoffeeBreak/App.swift" section="The entry point" highlight={["showsDockIcon", "terminatesAfterLastWindowClosed"]} />
 
-## Give it a window
+## Attaching a popover window
 
-With a `window`, a click on the icon shows a page, right beside it, and a click elsewhere hides it:
+In addition to a menu, a `StatusItem` can present a full SwiftDuet webview window anchored directly to the tray icon. Override `window` to return your `Window` subclass:
 
 <Code file="CoffeeBreak/Sources/CoffeeBreak/CoffeeStatus.swift" section="The window" />
 
-It's an ordinary `Window`, and `toggleBreak()`, above, changes its `@Tell` property. But you don't attach it: the icon does. The menu is still there, with the secondary button of the mouse.
+Do **not** call `Desktop.shared.attach(panel)` manually—the `StatusItem` manages attaching, positioning, showing on left-click, and dismissing when the user clicks outside. Right-clicking the icon still opens your `menu`, and mutating `@Tell` properties on `panel` updates its UI as usual.
 
-## Good to know
+## Platform tips
 
-- **Draw the PNG in white**, because the taskbar is usually dark. For a light one, give another image, with `.png(_:light:)`.
-- **On Linux, it depends on the desktop.** GNOME needs an extension to show these icons. `StatusItem.isAvailable` tells you whether there's a place for yours.
+- **Design monochrome tray icons for dark and light bars:** Supply a white-on-transparent PNG as the default `.png(_:)` (which works on dark taskbars), or pass an alternate light-theme variant with `.png(_:light:)`.
+- **Linux desktop support:** Tray icons require StatusNotifierItem support (for example, the AppIndicator extension on GNOME). Check `StatusItem.isAvailable` at runtime if you want to fall back to a regular window when no tray is present.
 
-<Callout title="Remember">
-Build the icon, the tool tip and the menu from the state, and call `update()` when it changes.
+<Callout title="Key takeaway">
+Subclass `StatusItem`, drive its `icon`, `toolTip`, `menu`, and optional popover `window` from your state, and call `update()` whenever that state changes.
 </Callout>

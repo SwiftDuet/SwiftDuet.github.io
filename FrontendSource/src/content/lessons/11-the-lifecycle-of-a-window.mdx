@@ -4,39 +4,39 @@ number: 11
 
 import WindowMoments from "../../figures/WindowMoments.astro"
 
-A window opens, the user works with it, and it closes. At each of these moments, SwiftDuet calls a method of your window. You override the ones that you need, and leave the others alone.
+Between creation and dismissal, a window passes through a predictable series of lifecycle events. SwiftDuet notifies your `Window` subclass through overridable methods—override only the hooks you care about.
 
-## The five moments
+## The five lifecycle hooks
 
-They always come in this order. The first is yours, and SwiftDuet calls the others:
+These methods run in strict sequence. You call `init` yourself; SwiftDuet invokes the rest:
 
 <WindowMoments />
 
-This kitchen radio needs three of them. Its music plays while the window is open, and it can record a programme.
+To see how these hooks work together, consider a kitchen radio window that plays audio while open and can record live broadcasts.
 
-## Start and stop
+## Pairing setup and teardown
 
-The radio goes on when the window opens, and off when it closes:
+Start resources tied to the live window in `didAttach()`, and release them in `didClose()`:
 
 <Code file="KitchenRadio/Sources/KitchenRadio/RadioWindow.swift" section="On and off" highlight={["didAttach()", "didClose()"]} />
 
-These two methods are a pair: what you start in `didAttach()`, you stop in `didClose()`. SwiftDuet closes the window, but it knows nothing about your radio. Without `didClose()`, the music would go on for as long as the application did.
+Treat `didAttach()` and `didClose()` as matched pairs. SwiftDuet tears down the native window and webview when the user closes it, but it knows nothing about your `Radio` object. Without stopping playback in `didClose()`, the audio would keep playing in the background until the entire application quit.
 
-## Say no
+## Preventing accidental closing
 
-If the user closes the window in the middle of a recording, the programme is lost. So the window doesn't let them:
+If the user tries to close the window mid-recording, the unfinished audio would be lost. Override `shouldClose()` to intercept the close request:
 
 <Code file="KitchenRadio/Sources/KitchenRadio/RadioWindow.swift" section="Closing" />
 
-`shouldClose()` is a question, and you answer with a Boolean. Here, the answer is `false` while the radio is recording, and the window stays open. Once the recording stops, the answer is `true`, and the user can close it.
+Returning `false` cancels the close and keeps the window open; returning `true` allows it to proceed. Because `shouldClose()` is `async`, you can also present a native confirmation dialog (<Lesson number={19} />) or query the page (<Lesson number={13} />) before deciding.
 
-SwiftDuet asks the same question when the user quits the application. If one window says no, the application stays open.
+SwiftDuet also calls `shouldClose()` on every open window when the user attempts to quit the application. If even one window returns `false`, application termination is canceled.
 
-## Good to know
+## Important details
 
-- **If you override `didLoad()`, call `super.didLoad()`.** That's what makes the window appear.
-- **`close()` doesn't ask.** When your own code closes the window, `shouldClose()` isn't called.
+- **Always call `super.didLoad()`.** If you override `didLoad()`, invoke `super.didLoad()`—that default implementation is what reveals the window on screen once the page finishes loading.
+- **`close()` bypasses `shouldClose()`.** Programmatically closing a window by calling `close()` in Swift does not consult `shouldClose()`.
 
-<Callout title="Remember">
-Start in `didAttach()`, stop in `didClose()`, and say no in `shouldClose()`.
+<Callout title="Key takeaway">
+Allocate window-scoped resources in `didAttach()`, clean them up in `didClose()`, and guard against unwanted dismissal in `shouldClose()`.
 </Callout>

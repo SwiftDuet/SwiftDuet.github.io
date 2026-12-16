@@ -4,45 +4,47 @@ number: 33
 
 import PrintingDrawing from "../../figures/PrintingDrawing.astro"
 
-Paper isn't a window. It has margins, and no buttons. So you don't print the page that's on the screen: Swift makes a document for the paper, from the same state, and prints that. This window has a recipe to hang in the kitchen.
+Printing a screen UI verbatim almost always produces awkward results—navigation bars, dark themes, and interactive buttons don't belong on paper. Instead, SwiftDuet encourages generating a dedicated print-ready HTML document (or PDF) from your Swift model and handing it to `PrintDialog`.
 
-<Figure caption="One recipe, with a page for the screen and another for the paper.">
+<Figure caption="Using the same Swift model to render an interactive screen UI and a clean print document.">
   <PrintingDrawing />
 </Figure>
 
-## Make the document
+## Generate print-ready HTML
 
-It's HTML, and its CSS knows about paper:
+Build an HTML document tailored for paper using CSS `@page` rules to define page size and margins:
 
 <Code file="RecipeCard/Sources/RecipeCard/Recipe.swift" section="The card" highlight={["@page"]} />
 
-`@page` gives the size of the paper, and its margins. The rest is as in any page.
+Because this HTML comes straight from your Swift model, you have full control over typography, layout, and page breaks without cluttering your interactive frontend CSS.
 
-## Print it
+## Present the native print dialog
+
+Pass `.print(...)` to `await present(_:)` just like modal and file dialogs (<Lesson number={19} />):
 
 <Code file="RecipeCard/Sources/RecipeCard/RecipeWindow.swift" section="Printing" highlight={["present(.print("]} />
 
-It's one more dialog, like those of <Lesson number={19} />. `present` shows the system's own, where the user chooses the printer, or a PDF file, and it tells you how it ended: `.printed`, `.cancelled` or `.failed`.
+SwiftDuet opens the operating system's native Print dialog (allowing the user to pick a printer, adjust copies, or save as PDF) and returns a `PrintOutcome`: `.printed`, `.cancelled`, or `.failed`.
 
-## Print a PDF
+## Printing existing PDFs
 
-If you already have one, there's nothing to make:
+If you already have a PDF file on disk or in memory, pass it directly without wrapping it in HTML:
 
-export const pdfs = `await present(.print(.pdfFile(url)))     // a file
-await present(.print(.pdf(data)))        // its bytes`
+export const pdfs = `await present(.print(.pdfFile(url)))     // Print a PDF file from disk
+await present(.print(.pdf(data)))        // Print raw PDF bytes in memory`
 
-<Code language="swift" title="Other documents" code={pdfs} />
+<Code language="swift" title="Printing PDFs" code={pdfs} />
 
-A page can make a PDF too, with a JavaScript library, and send it to Swift: an `@Invocable` method with a parameter of type `Data` receives it, as text in Base64.
+You can also generate a PDF client-side with a JavaScript library and send it to a Swift `@Invocable` method accepting `Data` (as a Base64-encoded string, per <Lesson number={7} />).
 
-## Without asking
+## Silent printing and print options
 
-For a till or a label printer, the dialog gets in the way. This goes straight to the usual printer:
+For kiosks, receipts, or label printers where showing a print dialog slows users down, chain `.showsDialog(false)` to send the job straight to the system's default printer:
 
-<Code language="swift" title="Straight to the printer" code={`await present(.print(.pdf(label)).showsDialog(false))`} />
+<Code language="swift" title="Silent printing" code={`await present(.print(.pdf(label)).showsDialog(false))`} />
 
-`.orientation(.landscape)` turns the paper, and `.printsBackgrounds(false)` saves ink.
+You can also customize jobs with `.orientation(.landscape)` for wide layouts and `.printsBackgrounds(false)` to suppress CSS background colors and save ink.
 
-<Callout title="Remember">
-Make a document for the paper, and show it with `present(.print(…))`.
+<Callout title="Key takeaway">
+Generate clean, paper-specific HTML or PDFs from your Swift state and print them with `await present(.print(...))`.
 </Callout>

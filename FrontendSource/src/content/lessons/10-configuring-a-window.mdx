@@ -4,50 +4,52 @@ number: 10
 
 import PositionsDrawing from "../../figures/PositionsDrawing.astro"
 
-A sticky note is small, waits in a corner, and stays above the other windows. You say all of that when you create the window:
+Not every window should open as a standard centered rectangle. A sticky-note utility, for instance, belongs tucked into the top-right corner, constrained to a minimum size, floating above other windows, and without a minimize button. You configure all of these traits in your `Window` subclass's initializer:
 
 <Code file="StickyNote/Sources/StickyNote/NoteWindow.swift" section="The window" />
 
-## The size
+## Size and bounds
 
-`size` is the size of the page, without the title bar. Leave it out, and the window takes the size of its page when it first loads.
+`size` specifies the inner content dimensions of the webview, excluding the native title bar and window chrome. If you omit `size`, SwiftDuet automatically sizes the window to fit its HTML content when the page finishes loading.
 
-`minimumSize` and `maximumSize` limit how far the user can resize it, and your code too.
+`.minimumSize(_:)` and `.maximumSize(_:)` constrain how small or large the window can become, both when the user drags its edges and when you update `size` programmatically.
 
-## The position
+## Initial position
 
-<Figure caption="The positions on the screen. The note is at .topRight.">
+Pass a `position` to control where the window opens on screen:
+
+<Figure caption="Named screen anchor positions. The sticky note opens at .topRight.">
   <PositionsDrawing />
 </Figure>
 
-You can also place a window next to another, as in `.beside(main, .rightTop)`. If you say nothing, the first window goes to the centre, and each of the next a little down and to the right of the last.
+You can also anchor one window relative to another with `.beside(mainWindow, .rightTop)` (explored further in <Lesson number={14} />). If you leave `position` unspecified, the first window opens centered on screen and subsequent windows cascade down and to the right.
 
-On Linux, the desktop chooses where windows go, and the position is ignored.
+On Linux, window placement is controlled by the desktop compositor, so `position` is ignored.
 
-## The configuration
+## Window configuration modifiers
 
-It starts from a ready-made kind of window, `.normal`, and each modifier changes one thing:
+`WindowConfiguration` starts from a preset such as `.normal` (or `.tool`, covered in <Lesson number={14} />) and lets you chain modifiers to customize individual behaviors:
 
-| Modifier | What it does |
+| Modifier | Effect |
 |---|---|
-| `.minimumSize(_:)`, `.maximumSize(_:)` | Limits the size |
-| `.resizable(false)` | The user can't resize it |
-| `.minimizable(false)` | It has no button to minimise it |
-| `.closable(false)` | The user can't close it, but your code can |
-| `.floating(true)` | It stays above ordinary windows |
-| `.frameless(true)` | It has no title bar: only the page |
+| `.minimumSize(_:)`, `.maximumSize(_:)` | Sets minimum and maximum content dimensions |
+| `.resizable(false)` | Prevents the user from resizing the window |
+| `.minimizable(false)` | Removes or disables the minimize button |
+| `.closable(false)` | Disables the user close button (Swift can still call `close()`) |
+| `.floating(true)` | Keeps the window above standard windows |
+| `.frameless(true)` | Removes the native title bar and border completely |
 
-A platform that can't do something ignores it. On Linux, for example, windows don't float, and always have the button to minimise them. <Lesson number={23} /> has the differences.
+If a particular operating system does not support a modifier, SwiftDuet ignores it silently rather than failing—for example, Linux does not support `.floating(true)` or hiding the minimize button. See <Lesson number={23} /> for the full platform matrix.
 
-## What you can change later
+## Mutable vs. fixed properties
 
-The title, the size and the position are properties of the window, so you can change them at any time:
+A window's `title`, `size`, and `position` are mutable properties that you can update at any point while the window is open:
 
-<Code language="swift" title="" code={`title = "Shopping"
+<Code language="swift" title="Updating window properties" code={`title = "Shopping"
 size = Size(width: 320, height: 400)`} />
 
-The configuration can't change: it stays with the window for life.
+By contrast, `configuration` is fixed at creation time and remains unchanged for the lifetime of the window.
 
-<Callout title="Remember">
-Say where the window starts with `size` and `position`, and how it behaves with `configuration`.
+<Callout title="Key takeaway">
+Pass initial geometry via `size` and `position`, and define permanent window traits by chaining modifiers onto `WindowConfiguration`.
 </Callout>

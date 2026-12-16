@@ -1,16 +1,16 @@
 ---
 // Lesson 24: the levels of the messages, from the least to the most severe, and the ones that each build writes.
 const levels = [
-  { name: "trace", use: "Every step, to find a problem" },
-  { name: "debug", use: "For you, while you work" },
-  { name: "info", use: "What the application does" },
-  { name: "notice", use: "Normal, but worth noticing" },
-  { name: "warning", use: "Unexpected, but under control" },
-  { name: "error", use: "Something didn’t work" },
-  { name: "critical", use: "The application can’t go on" },
+  { name: "trace", use: "Fine-grained diagnostic detail" },
+  { name: "debug", use: "Development troubleshooting" },
+  { name: "info", use: "Routine application activity" },
+  { name: "notice", use: "Notable normal events" },
+  { name: "warning", use: "Recoverable, unexpected issues" },
+  { name: "error", use: "Failed operations" },
+  { name: "critical", use: "Unrecoverable failures" },
 ]
 ---
-<svg class="drawing levels" viewBox="0 0 520 226" role="img" aria-label="The seven levels: trace, debug, info, notice, warning, error and critical. A debug build writes from debug on, and a release build, from info on.">
+<svg class="drawing levels" viewBox="0 0 520 226" role="img" aria-label="The seven log levels: trace, debug, info, notice, warning, error, and critical. Debug builds log from debug upward; release builds log from info upward.">
   {levels.map((level, index) => (
     <Fragment>
       <text class="code" x="8" y={22 + index * 31}>{level.name}</text>
@@ -18,7 +18,7 @@ const levels = [
     </Fragment>
   ))}
   <path class="secondo" d="M326 35.500h-8v180h8M321 35.500v180" />
-  <text x="336" y="58">A debug build</text>
+  <text x="336" y="58">Debug builds</text>
   <path class="secondo" d="M444 66.500h-8v149h8M439 66.500v149" />
-  <text x="454" y="136">A release</text><text x="454" y="153">build</text>
+  <text x="454" y="136">Release</text><text x="454" y="153">builds</text>
 </svg>
