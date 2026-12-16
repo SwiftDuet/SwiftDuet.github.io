@@ -1,0 +1,66 @@
+---
+number: 37
+---
+
+In <Lesson number={1} />, you pressed a switch, and a lamp went on. Now that you know how to use SwiftDuet, let's see what really happened. You don't need this to write an application, but you may be curious, or want to change SwiftDuet itself.
+
+## The messages
+
+The two halves send each other short texts, in JSON. This is all that they said:
+
+<Mermaid caption="From opening the lamp's window to turning it on." code={`
+%%{init: {"sequence": {"actorMargin": 260}}}%%
+sequenceDiagram
+  participant P as Page
+  participant S as Swift
+  P->>S: {"t":"hello"}
+  S->>P: {"t":"tell","values":{"isOn":false}}
+  Note over P: You press the switch
+  P->>S: {"t":"invoke","id":1,"name":"toggle","args":{}}
+  S->>P: {"t":"tell","values":{"isOn":true}}
+  S->>P: {"id":1,"ok":null}
+`} />
+
+- **`hello`** is how every page starts. Swift answers with the whole state, so a page that's loaded again is never lost.
+- **`tell`** has the properties that changed. It's what `@Tell` sends.
+- **`invoke`** is a call to an `@Invocable` method. Its number comes back with the answer.
+
+There's also `ask`, for `@Ask`, which goes from Swift to the page and waits for an `answer`.
+
+Everything that goes to the page travels in a single line, in order. That's why, after an `await`, the state is already new: its message left first.
+
+## The page's side
+
+Where does `be` come from? SwiftDuet adds a small script, `be.js`, to every page, before any of yours. It says `hello`, keeps the state, calls your listeners, and gives each call its answer. The module that `sd-cli generate` writes only puts names and types on top of it.
+
+## The server that isn't there
+
+`index.html` asks for `style.css`, and gets it, with no server in sight. The page is at an address that only exists inside your application:
+
+| System | The address |
+|---|---|
+| macOS and Linux | `be://be.localhost` |
+| Windows | `https://be.localhost` |
+
+The web engine gives SwiftDuet each request for that address, and SwiftDuet passes it to the `Page`, as in <Lesson number={31} />. That's also why the paths in your HTML should be relative.
+
+## The code
+
+In SwiftDuet's repository, `Sources/SwiftDuet` has a directory for each part:
+
+| Directory | What it has |
+|---|---|
+| `Application` | What you use: `Desktop`, `Window`, the menus, the dialogs |
+| `Bridge` | The messages, and `be.js` |
+| `Serving` | The pages, and the address above |
+| `Platforms` | What's different on each system |
+
+Only `Platforms` knows that AppKit, Win32 and GTK exist. Everything else is the same code on the three systems, and so is yours.
+
+## Where to go next
+
+That was the last lesson. The [architecture summary](https://github.com/SwiftDuet/SwiftDuet/blob/main/Documentation/ArchitectureSummary.md) explains SwiftDuet's code in two pages, the [sample apps](https://github.com/SwiftDuet/SwiftDuet/blob/main/Documentation/SampleApps.md) are bigger than these examples, and [Create App Assistant](https://github.com/SwiftDuet/CreateAppAssistant) is the quickest way to begin one of your own.
+
+<Callout title="Remember">
+State lives in Swift. The page shows it, and asks for changes. All the rest is there to make that easy.
+</Callout>

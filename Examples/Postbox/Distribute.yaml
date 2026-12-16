@@ -1,0 +1,21 @@
+Base:
+  AppID: org.example.postbox
+  Name: Postbox
+  Version: 1.0.0
+  URLSchemes: [postbox]
+
+"Mac: Base":
+  MacOSAppBundle:
+    InfoPlist:
+      CFBundleDocumentTypes:
+        - CFBundleTypeRole: Viewer
+          LSItemContentTypes: [public.plain-text]
+
+"Windows: Base":
+  WindowsExeFolder:
+    Packaging: copy
+
+"Linux: Base":
+  LinuxElfFolder:
+    DesktopEntry:
+      MimeType: [text/plain]

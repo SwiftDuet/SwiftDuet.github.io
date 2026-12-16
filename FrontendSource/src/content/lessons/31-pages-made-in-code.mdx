@@ -1,0 +1,44 @@
+---
+number: 31
+---
+
+import RequestsDrawing from "../../figures/RequestsDrawing.astro"
+
+A page doesn't have to come from files. Swift can write it, at the moment when it's needed. You've done it with `LiteralPage`, in <Lesson number={2} />, for a page that's a single piece of HTML. But a page usually asks for more things: images, styles, scripts. With a `Page` of your own, you answer each request.
+
+<Figure caption="What the page asks for, and what it gets.">
+  <RequestsDrawing />
+</Figure>
+
+## Answer the requests
+
+This application shows flags, and it doesn't have a single image. It draws them when the page asks:
+
+<Code file="Flags/Sources/Flags/FlagsPage.swift" section="The page" highlight={["struct FlagsPage", "func response(to", "return "]} />
+
+`Page` asks for one method. It receives a request, which has a `path`, and returns a `PageResponse`: the bytes, and what kind of file they are. The first request is for `/`, the page itself.
+
+It's `async`, so you can read from a database, or from a file of yours, without stopping the window.
+
+## Write the answers
+
+They're ordinary text. The HTML names the images, and that's what makes the page ask for them:
+
+<Code file="Flags/Sources/Flags/FlagsPage.swift" section="What it answers" highlight={['map { "<img', '"<rect']} />
+
+Be careful when you put someone's words in HTML: a `<` in a name would become part of the page.
+
+## Use it
+
+<Code file="Flags/Sources/Flags/FlagsWindow.swift" highlight={["FlagsPage()"]} />
+
+It's a page like the others, so the window doesn't notice the difference. `LocalPage` and `CassettePage` are made in the same way, with this same method.
+
+## Good to know
+
+- **If the page should change**, because the state it was made from has changed, call `updatePage()`. It loads again only if the new one is different.
+- **The scripts need a path too.** The security policy of <Lesson number={9} /> blocks the ones in the middle of the HTML, even if it was you who wrote it.
+
+<Callout title="Remember">
+Use `LiteralPage` for a piece of HTML, and a `Page` of your own when each request needs an answer.
+</Callout>

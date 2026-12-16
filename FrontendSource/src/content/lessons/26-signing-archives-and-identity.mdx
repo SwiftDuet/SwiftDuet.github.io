@@ -1,0 +1,52 @@
+---
+number: 26
+---
+
+import ReleaseDrawing from "../../figures/ReleaseDrawing.astro"
+
+In <Lesson number={25} />, you made an application. Before you give it to other people, three things are missing: a single file to download, a signature that macOS trusts, and a version that the application itself knows. They all go in `Distribute.yaml`. This application is a name tag.
+
+## A single file
+
+Each system has its usual archive:
+
+<Code file="NameTag/Distribute.yaml" section="The other systems" highlight={["ZipArchive:", "TapeArchive:"]} />
+
+With an archive, `Distributables` has only that file, with everything inside.
+
+## A signature, on macOS
+
+macOS wants to know who made an application before it opens it. So, on a Mac, `sd-cli bundle` can sign yours:
+
+<Code file="NameTag/Distribute.yaml" section="The Mac" highlight={["Identity:"]} />
+
+The identity `"-"` means that nobody in particular signs. It's enough for your own Mac. For other people's, you need a *Developer ID* certificate, which comes with Apple's developer programme, and Apple's approval, which is called *notarisation*:
+
+<Code file="NameTag/Distribute.yaml" section="The release" highlight={["Identity:", "KeychainProfile:"]} />
+
+`Release` starts from `Mac`, so it makes the same zip, with another signature.
+
+<Figure caption="What happens with the profile Release. You run a single command.">
+  <ReleaseDrawing />
+</Figure>
+
+Your password never goes in the file. Save it once in the keychain, under the name that the profile uses:
+
+<Code language="shell" title="Terminal" code="xcrun notarytool store-credentials Example" />
+
+## An identity
+
+The name and the version are in the profile, and the application can read them from there. Add an empty target, called `SDBundlerMailbox`, and make yours depend on it. `sd-cli bundle` leaves a file in it, `AppIdentity.swift`:
+
+<Code file="NameTag/Sources/NameTag/NameTagWindow.swift" section="The tag" highlight={["AppIdentity.name", "AppIdentity.version"]} />
+
+Keep that file with the rest of your code, because the application needs it to compile. It changes only when the profile does.
+
+## Good to know
+
+- **The version can come from git.** With `Version: "#GitTag"`, it's the last tag, such as `1.2.0`.
+- **A profile that isn't for this system is an error.** Make each distributable on its own system.
+
+<Callout title="Remember">
+Write in the profile who you are and what to pack, and let `sd-cli bundle` do the rest.
+</Callout>

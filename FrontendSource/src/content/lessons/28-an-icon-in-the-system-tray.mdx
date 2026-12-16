@@ -1,0 +1,50 @@
+---
+number: 28
+---
+
+import TrayDrawing from "../../figures/TrayDrawing.astro"
+
+Some applications don't need a window all the time. They live in a small icon, near the clock, and wait there. This one tells you whether you're working or on a coffee break.
+
+<Figure caption="The same icon, where each system puts it.">
+  <TrayDrawing />
+</Figure>
+
+## Describe the icon
+
+A `StatusItem` works as a window does: you make a subclass, and override what you need.
+
+<Code file="CoffeeBreak/Sources/CoffeeBreak/CoffeeStatus.swift" section="The item" highlight={["override var icon", "override var toolTip", "override var menu", "update()"]} />
+
+- **`icon`** is a PNG for every system. `.appleSFSymbol` replaces it on macOS with one of Apple's symbols, which suits the menu bar better.
+- **`toolTip`** is what appears when the pointer rests on it.
+- **`menu`** is a menu like those of <Lesson number={18} />.
+
+As with the menus, when the state changes, you ask SwiftDuet to look again. Here, it's with `update()`.
+
+## Show it
+
+You attach it, as you attach a window:
+
+<Code file="CoffeeBreak/Sources/CoffeeBreak/App.swift" section="The delegate" highlight={["attach(CoffeeStatus())"]} />
+
+An application that's only an icon doesn't need a place in the Dock, and shouldn't end for lack of windows:
+
+<Code file="CoffeeBreak/Sources/CoffeeBreak/App.swift" section="The entry point" highlight={["showsDockIcon", "terminatesAfterLastWindowClosed"]} />
+
+## Give it a window
+
+With a `window`, a click on the icon shows a page, right beside it, and a click elsewhere hides it:
+
+<Code file="CoffeeBreak/Sources/CoffeeBreak/CoffeeStatus.swift" section="The window" />
+
+It's an ordinary `Window`, and `toggleBreak()`, above, changes its `@Tell` property. But you don't attach it: the icon does. The menu is still there, with the secondary button of the mouse.
+
+## Good to know
+
+- **Draw the PNG in white**, because the taskbar is usually dark. For a light one, give another image, with `.png(_:light:)`.
+- **On Linux, it depends on the desktop.** GNOME needs an extension to show these icons. `StatusItem.isAvailable` tells you whether there's a place for yours.
+
+<Callout title="Remember">
+Build the icon, the tool tip and the menu from the state, and call `update()` when it changes.
+</Callout>

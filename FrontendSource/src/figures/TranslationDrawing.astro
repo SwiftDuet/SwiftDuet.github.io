@@ -1,0 +1,21 @@
+---
+// Lesson 35: the Edit menu and a dialog's buttons, before and after the texts are translated.
+const menus = [
+  { x: 0.5, title: "Edit", items: ["Undo", "Cut", "Copy", "Paste"], cancel: "Cancel", name: "StandardTexts()" },
+  { x: 296.5, title: "Editar", items: ["Desfazer", "Cortar", "Copiar", "Colar"], cancel: "Cancelar", name: ".portuguese" },
+]
+---
+<svg class="drawing" viewBox="0 0 520 190" role="img" aria-label="The menu Edit, with Undo, Cut, Copy and Paste, becomes Editar, with Desfazer, Cortar, Copiar and Colar, and the button Cancel becomes Cancelar">
+  {menus.map(menu => (
+    <Fragment>
+      <text class="strong" x={menu.x + 12} y="18">{menu.title}</text>
+      <path class="secondo" d={`M${menu.x} 26.5h112M${menu.x} 29.5h112`} />
+      <rect class="rule" x={menu.x} y="36.500" width="112" height="108" rx="6" />
+      {menu.items.map((item, index) => <text x={menu.x + 12} y={58 + index * 24}>{item}</text>)}
+      <rect class="rule" x={menu.x + 128} y="76.500" width="94" height="28" rx="6" />
+      <text class="middle" x={menu.x + 175} y="95">{menu.cancel}</text>
+      <text class="code middle" x={menu.x + 111} y="178">{menu.name}</text>
+    </Fragment>
+  ))}
+  <path d="M236 90.500h46M276 85.500l6 5-6 5" />
+</svg>

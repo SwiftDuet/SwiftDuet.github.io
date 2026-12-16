@@ -1,0 +1,25 @@
+body {
+  margin: 0;
+  background: midnightblue;
+}
+
+main {
+  position: relative;
+  height: 100vh;
+  border-radius: 50%;
+  background: lightgoldenrodyellow;
+}
+
+i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: palegoldenrod;
+}
+
+button {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  translate: -50%;
+}

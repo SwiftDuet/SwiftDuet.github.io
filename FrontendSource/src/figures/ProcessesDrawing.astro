@@ -1,0 +1,28 @@
+---
+// Lesson 36: three windows with a web process each, and the same three sharing one.
+const colours = ["crimson", "gold", "teal"]
+---
+<svg class="drawing processes" viewBox="0 0 520 190" role="img" aria-label="On the left, three windows, each with a web process of its own. On the right, the same three windows, which share one.">
+  {[0, 280].map((left, group) => (
+    <Fragment>
+      {colours.map((colour, index) => (
+        <Fragment>
+          <rect class="rule" x={left + 0.5 + index * 82} y="8.500" width="72" height="58" rx="5" />
+          <path class="rule" d={`M${left + 0.5 + index * 82} 20.5h72`} />
+          <text class="middle" x={left + 36.5 + index * 82} y="48">{colour}</text>
+          {group === 0 && <path d={`M${36.5 + index * 82} 72v28M${31.5 + index * 82} 94l5 6 5-6`} />}
+          {group === 0 && <rect class="primo" x={0.5 + index * 82} y="106.500" width="72" height="34" rx="5" />}
+          {group === 0 && <text class="middle" x={36.5 + index * 82} y="128">process</text>}
+        </Fragment>
+      ))}
+      {group === 1 && <path d="M316.500 72v14h164V72M398.500 72v28M393.500 94l5 6 5-6" />}
+      {group === 1 && <rect class="primo" x="362.500" y="106.500" width="72" height="34" rx="5" />}
+      {group === 1 && <text class="middle" x="398.500" y="128">process</text>}
+      <text class={`${group === 1 ? "code " : ""}middle`} x={left + 118.5} y="174">{group === 0 ? "One for each window" : "attach(_:in:)"}</text>
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.processes text { font-size: 13px; }
+</style>

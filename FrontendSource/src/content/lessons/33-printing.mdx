@@ -1,0 +1,48 @@
+---
+number: 33
+---
+
+import PrintingDrawing from "../../figures/PrintingDrawing.astro"
+
+Paper isn't a window. It has margins, and no buttons. So you don't print the page that's on the screen: Swift makes a document for the paper, from the same state, and prints that. This window has a recipe to hang in the kitchen.
+
+<Figure caption="One recipe, with a page for the screen and another for the paper.">
+  <PrintingDrawing />
+</Figure>
+
+## Make the document
+
+It's HTML, and its CSS knows about paper:
+
+<Code file="RecipeCard/Sources/RecipeCard/Recipe.swift" section="The card" highlight={["@page"]} />
+
+`@page` gives the size of the paper, and its margins. The rest is as in any page.
+
+## Print it
+
+<Code file="RecipeCard/Sources/RecipeCard/RecipeWindow.swift" section="Printing" highlight={["present(.print("]} />
+
+It's one more dialog, like those of <Lesson number={19} />. `present` shows the system's own, where the user chooses the printer, or a PDF file, and it tells you how it ended: `.printed`, `.cancelled` or `.failed`.
+
+## Print a PDF
+
+If you already have one, there's nothing to make:
+
+export const pdfs = `await present(.print(.pdfFile(url)))     // a file
+await present(.print(.pdf(data)))        // its bytes`
+
+<Code language="swift" title="Other documents" code={pdfs} />
+
+A page can make a PDF too, with a JavaScript library, and send it to Swift: an `@Invocable` method with a parameter of type `Data` receives it, as text in Base64.
+
+## Without asking
+
+For a till or a label printer, the dialog gets in the way. This goes straight to the usual printer:
+
+<Code language="swift" title="Straight to the printer" code={`await present(.print(.pdf(label)).showsDialog(false))`} />
+
+`.orientation(.landscape)` turns the paper, and `.printsBackgrounds(false)` saves ink.
+
+<Callout title="Remember">
+Make a document for the paper, and show it with `present(.print(…))`.
+</Callout>

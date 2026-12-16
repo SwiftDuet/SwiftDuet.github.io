@@ -1,0 +1,53 @@
+---
+number: 34
+---
+
+import OverlayDrawing from "../../figures/OverlayDrawing.astro"
+
+A page can do almost everything. Now and then, though, the system has something that you won't find on the web, such as Apple's maps. You can place it above the page, as an *overlay*, and the two will look like one.
+
+<Figure caption="The page keeps the place, and Swift puts the map there.">
+  <OverlayDrawing />
+</Figure>
+
+## Add the view
+
+This atlas is for macOS, where a native view is an `NSView`:
+
+<Code file="Atlas/Sources/Atlas/AtlasWindow.swift" section="The map" highlight={["addOverlay", "map.frame"]} />
+
+`addOverlay` goes in `didAttach()`, because the window has to exist first. The map isn't seen yet: nobody has told it where to be.
+
+## Give it a place
+
+The page knows, because it's the page that has the layout. It leaves an empty element, and says where it is:
+
+<Code file="Atlas/Sources/Atlas/Frontend/main.js" section="The place of the map" highlight={["getBoundingClientRect", "placeMap"]} />
+
+The `ResizeObserver` calls `measure` at the start, and whenever the element changes size, as when the user resizes the window. You don't have to convert anything: the page and the window count from the same corner.
+
+## Use it
+
+From then on, it's an ordinary object of yours. When the page has a button for each city, Swift moves the map:
+
+<Code file="Atlas/Sources/Atlas/AtlasWindow.swift" section="Travelling" highlight={["map.region"]} />
+
+## On each system
+
+| System | What you add |
+|---|---|
+| macOS | An `NSView`, or a view of SwiftUI inside an `NSHostingView` |
+| Windows | A `Win32Overlay`, which you fill with a control or a window |
+| Linux | A `GTKOverlay`, which you fill with a widget |
+
+Each `addOverlay` exists only on its system, so an application for all of them puts these lines inside `#if os(macOS)`, and the like.
+
+## Good to know
+
+- **It's above everything.** The page can't draw over it, not even a menu or a dialog.
+- **It doesn't scroll with the page.** Put it in a part that stays still.
+- **To take it away**, call `removeOverlays()`.
+
+<Callout title="Remember">
+The page leaves a place and measures it, and Swift puts the native view there.
+</Callout>

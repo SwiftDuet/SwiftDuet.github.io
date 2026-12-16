@@ -1,0 +1,33 @@
+Base:
+  AppID: org.example.nametag
+  Name: Name Tag
+  Version: 1.0.0
+
+# MARK: The Mac
+"Mac: Base":
+  MacOSAppBundle:
+    Signature:
+      Identity: "-"
+    ZipArchive:
+      FileName: NameTag.zip
+
+# MARK: The release
+"Release: Mac":
+  MacOSAppBundle:
+    Signature:
+      Identity: "Developer ID Application: Example (ABCDE12345)"
+    Notarization:
+      KeychainProfile: Example
+
+# MARK: The other systems
+"Windows: Base":
+  WindowsExeFolder:
+    ZipArchive:
+      FileName: NameTag.zip
+
+"Linux: Base":
+  LinuxElfFolder:
+    TapeArchive:
+      FileName: NameTag.tar.xz
+      Compress:
+        Compressor: xz

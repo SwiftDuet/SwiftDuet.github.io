@@ -49,7 +49,7 @@ A plan for learning SwiftDuet in 37 lessons, from the most essential to the most
 | 31 | Pages made in code | Serve HTML with `LiteralPage`, or implement the `Page` protocol to answer each request. |
 | 32 | Windows with a look of their own | Remove the frame, drag with `data-be-drag`, and use transparency and shapes (shapes only on macOS). |
 | 33 | Printing | Print a page or a PDF with `PrintDialog`, with or without showing the dialog. |
-| 34 | Native views above the page | Place AppKit, Win32 or GTK controls over the page with `addOverlay(_:)`. |
-| 35 | Translating the standard texts | Replace the English texts of the menus and dialogs with `StandardTexts`. |
+| 34 | Native overlays | Place AppKit, Win32 or GTK controls over the page with `addOverlay(_:)`. |
+| 35 | Translating menus and dialogs | Replace the English texts of the menus and dialogs with `StandardTexts`. |
 | 36 | Web processes and memory | Share one process between light windows with `WebProcessGroup`, where the platform allows it. |
 | 37 | Inside SwiftDuet | The message protocol, the `be://` server, and how the code is organised by platform. |

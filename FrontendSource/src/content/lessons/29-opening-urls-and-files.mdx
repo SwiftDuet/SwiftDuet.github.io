@@ -1,0 +1,51 @@
+---
+number: 29
+---
+
+import OpeningURLDrawing from "../../figures/OpeningURLDrawing.astro"
+
+The user double-clicks a document, or a link such as `postbox://letter?text=Hello`, and your application opens it. This postbox receives letters in both ways.
+
+<Figure caption="A link of your own, from anywhere, to your delegate.">
+  <OpeningURLDrawing />
+</Figure>
+
+## Receive them
+
+<Code file="Postbox/Sources/Postbox/App.swift" section="The delegate" highlight={["func open(urls"]} />
+
+Files and links come to the same method, because a file has a URL too. If the application wasn't running, it's launched for this, and `open(urls:)` comes before `didFinishLaunching()`. That's why the window may not be attached yet.
+
+<Code file="Postbox/Sources/Postbox/PostboxWindow.swift" section="A letter" highlight={["url.isFileURL", "queryItems"]} />
+
+Anyone can write a link to your application. Treat what's in it as you'd treat a letter from a stranger: show it, but don't obey it.
+
+## Tell the system
+
+`postbox` is the scheme of your links. Choose a name that nobody else has, and write it in the profile, with the types of file that you open:
+
+<Code file="Postbox/Distribute.yaml" highlight={["URLSchemes:", "LSItemContentTypes:", "MimeType:"]} />
+
+macOS and Linux learn them from what `sd-cli bundle` makes. Windows learns the schemes from the application itself, when it runs:
+
+<Code file="Postbox/Sources/Postbox/App.swift" section="The entry point" highlight={["applicationID", "urlSchemes"]} />
+
+Both values come from the `AppIdentity` of <Lesson number={26} />, so you write them only once.
+
+## One postbox, and not two
+
+On Windows and Linux, the system launches the application again for each link. To keep to a single one, say so in the delegate:
+
+<Code file="Postbox/Sources/Postbox/App.swift" section="A single instance" />
+
+Then the new one gives the link to the one that's already running, and leaves. macOS always works like that.
+
+## Try it
+
+With `swift run`, the system doesn't know your links yet. Make the application with `sd-cli bundle`, open it once, and then, on macOS:
+
+<Code language="shell" title="Terminal" code='open "postbox://letter?text=Hello"' />
+
+<Callout title="Remember">
+Declare the schemes and the files in the profile, and receive them all in `open(urls:)`.
+</Callout>

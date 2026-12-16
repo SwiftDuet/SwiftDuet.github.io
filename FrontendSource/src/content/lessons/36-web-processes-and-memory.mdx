@@ -1,0 +1,42 @@
+---
+number: 36
+---
+
+import ProcessesDrawing from "../../figures/ProcessesDrawing.astro"
+
+Each window's page runs in a process of the system's web engine. It's safe, because a page that fails doesn't take the others with it. It also costs memory, some tens of megabytes for each window. Most applications have one or two, and you don't have to think about it. But what if yours has ten small palettes?
+
+<Figure caption="Three tubes of paint, apart and together.">
+  <ProcessesDrawing />
+</Figure>
+
+## Put them in a group
+
+<Code file="PaintTubes/Sources/PaintTubes/App.swift" section="The delegate" highlight={["makeWebProcessGroup()", "in: tubes"]} />
+
+The first window of the group starts a process, and the others share it. Nothing else changes: each window still has its own page, its own state and its own class.
+
+## Where it works
+
+| System | What happens |
+|---|---|
+| Linux | The windows share a process |
+| macOS | They share it only with a trait, `ApplePrivateAPIs` |
+| Windows | Each window keeps a process of its own |
+
+Where they can't share, the application works all the same, with more memory, and a debug build tells you in the log.
+
+On macOS, sharing uses something that Apple keeps private, and the App Store doesn't accept applications that do it. If yours goes elsewhere, turn on the trait in `Package.swift`:
+
+<Code file="PaintTubes/Package.swift" section="The dependency" highlight={["traits:"]} />
+
+## What you give up
+
+The pages share more than memory. If one of them is busy, the others wait, and if the process ends, all of them are loaded again. So choose the windows by what they do:
+
+- **Together**: small, light, and always open at the same time, such as palettes.
+- **Apart**: a document, a chart with a lot to draw, anything that the user can't lose.
+
+<Callout title="Remember">
+Give a group to windows that are many, small and light. Leave the others alone.
+</Callout>

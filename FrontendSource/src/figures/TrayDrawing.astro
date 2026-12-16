@@ -1,0 +1,26 @@
+---
+// Lesson 28: where the icon is on each system, with its menu open.
+const cup = "M0 2h12v5a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5zM12 4h2a2.500 2.500 0 0 1 0 5h-2"
+---
+<svg class="drawing tray" viewBox="0 0 520 176" role="img" aria-label="On macOS, the icon is in the menu bar, at the top of the screen. On Windows, and on most Linux desktops, it's in the bar at the bottom. Its menu opens beside it.">
+  <rect class="rule" x="8.500" y="8.500" width="239" height="132" rx="6" />
+  <path class="rule" d="M8.500 28.500h239" />
+  <g class="secondo" transform="translate(150.500 11.500)"><path d={cup} /></g>
+  <text x="206" y="23">09:41</text>
+  <rect x="140.500" y="34.500" width="96" height="62" rx="5" />
+  <text x="150" y="52">Coffee Break</text><path class="rule" d="M150 61.500h76" /><text x="150" y="82">Quit</text>
+  <text class="strong middle" x="128" y="166">macOS</text>
+
+  <rect class="rule" x="272.500" y="8.500" width="239" height="132" rx="6" />
+  <path class="rule" d="M272.500 116.500h239" />
+  <g class="secondo" transform="translate(420.500 122.500)"><path d={cup} /></g>
+  <text x="470" y="133">09:41</text>
+  <rect x="404.500" y="48.500" width="96" height="62" rx="5" />
+  <text x="414" y="66">Coffee Break</text><path class="rule" d="M414 75.500h76" /><text x="414" y="96">Quit</text>
+  <text class="strong middle" x="392" y="166">Windows and Linux</text>
+</svg>
+
+<style is:global>
+  .drawing.tray text { font-size: 12px; }
+  .drawing.tray .strong { font-size: 14px; }
+</style>

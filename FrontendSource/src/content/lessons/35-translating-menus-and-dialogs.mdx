@@ -1,0 +1,39 @@
+---
+number: 35
+---
+
+import TranslationDrawing from "../../figures/TranslationDrawing.astro"
+
+You write your pages in whatever language you like. But some words aren't yours: the Edit menu, its Copy and Paste, the Cancel of a dialog. SwiftDuet writes those, in English, until you give it others. This application is a Portuguese cake shop.
+
+<Figure caption="The same menu and the same button, with other texts.">
+  <TranslationDrawing />
+</Figure>
+
+## Write the texts
+
+`StandardTexts` has one property for each text. Start from the English ones, and change them:
+
+<Code file="Pastelaria/Sources/Pastelaria/Portuguese.swift" section="The texts" highlight={["var texts = StandardTexts()", "texts.copy", "texts.cancelButton"]} />
+
+The `&` is the one of <Lesson number={18} />: Windows underlines the letter that comes after it. If you forget a text, it stays in English, and nothing breaks. The example has the rest of them, which only macOS shows.
+
+## Use them
+
+Give them to SwiftDuet before `run()`:
+
+<Code file="Pastelaria/Sources/Pastelaria/App.swift" section="The entry point" highlight={["standardTexts"]} />
+
+That's all. The standard menus have their new titles, and so do the dialogs' buttons. This one doesn't say what its second button is called, so it gets `Cancelar`:
+
+<Code file="Pastelaria/Sources/Pastelaria/PastelariaWindow.swift" section="Asking" highlight={["primaryTitle:"]} />
+
+## Good to know
+
+- **If the application speaks several languages**, choose the texts by the user's, which is the first of `Locale.preferredLanguages`.
+- **If the language changes while it runs**, the menus have to be read again: call `updateMenuBar()`, on the window and on `Desktop.shared`.
+- **Some texts come from the system**, such as those of the file dialogs. They're already in the user's language.
+
+<Callout title="Remember">
+Change `StandardTexts` once, before `run()`, and the menus and dialogs follow.
+</Callout>

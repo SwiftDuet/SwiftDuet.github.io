@@ -1,0 +1,23 @@
+---
+// Lesson 26: what sd-cli bundle does, in one go, with a profile that signs, notarises and zips.
+const steps = [
+  { name: "Build", note: "Name Tag.app" },
+  { name: "Sign", note: "with your certificate" },
+  { name: "Notarise", note: "Apple checks it" },
+  { name: "Zip", note: "NameTag.zip" },
+]
+---
+<svg class="drawing release" viewBox="0 0 520 70" role="img" aria-label="sd-cli bundle builds Name Tag.app, signs it with your certificate, sends it to Apple to be notarised, and zips it">
+  {steps.map((step, index) => (
+    <Fragment>
+      <rect class={index === 2 ? "rule" : "secondo"} x={0.5 + index * 134} y="8.500" width="116" height="52" rx="6" />
+      <text class="strong middle" x={58.5 + index * 134} y="31">{step.name}</text>
+      <text class="muted middle" x={58.5 + index * 134} y="49">{step.note}</text>
+      {index < 3 && <path d={`M${120 + index * 134} 34.500h11M${126 + index * 134} 29.500l5 5-5 5`} />}
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.release .muted { font-size: 11px; }
+</style>

@@ -1,0 +1,47 @@
+---
+number: 32
+---
+
+import MoonDrawing from "../../figures/MoonDrawing.astro"
+
+Most windows should look like the others. But a player, a clock or a toy may want a look of its own, without a title bar, or without corners. This window is a moon.
+
+<Figure caption="From an ordinary window to a moon.">
+  <MoonDrawing />
+</Figure>
+
+## Take away the frame
+
+<Code file="Moon/Sources/Moon/MoonWindow.swift" section="The window" highlight={[".frameless(true)"]} />
+
+Now there's only the page. The title bar did two useful things, though, and you have to do them yourself.
+
+## Move it
+
+Nothing is left to drag the window by, so say which part of the page does it, with `data-be-drag`:
+
+<Code file="Moon/Sources/Moon/Frontend/index.html" highlight={["data-be-drag"]} />
+
+The whole moon moves the window. The buttons, links and fields inside it go on working as always.
+
+## Close it
+
+There's no button to close it either. The page has one, which calls a method:
+
+<Code file="Moon/Sources/Moon/MoonWindow.swift" section="Closing" />
+
+In the same way, `minimize()` and `maximize()` do what the other buttons did.
+
+## Cut it
+
+On macOS, a window without a frame can have any shape. You say which one, for each size:
+
+<Code file="Moon/Sources/Moon/MoonWindow.swift" section="The shape" highlight={["addEllipse"]} />
+
+What's outside isn't drawn, and a click there reaches whatever is behind. For rounded corners, there's a shorter way: `.roundedRectangle(cornerRadius: 16)`.
+
+On Windows and Linux, the window stays a rectangle for now. There, you can use `.transparent(true)`, with which you see through the parts that the page doesn't paint. On macOS, that needs a trait, `ApplePrivateAPIs`, which the App Store doesn't accept.
+
+<Callout title="Remember">
+Without a frame, the page has to let the user move the window, with `data-be-drag`, and close it.
+</Callout>
