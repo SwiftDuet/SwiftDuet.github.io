@@ -1,0 +1,52 @@
+---
+number: 8
+---
+
+Two very different things can go wrong when the page calls Swift. The request may make sense, but not be possible now: the machine has no sodas left. Or it may make no sense at all, because there's a mistake in the code. SwiftDuet treats them differently.
+
+## Business errors
+
+These are part of the application's life, so Swift throws them:
+
+<Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The errors" />
+
+<Code file="VendingMachine/Sources/VendingMachine/MachineWindow.swift" section="The machine" />
+
+Notice that `buy` checks everything first, and only then changes the state. In the page, the `Promise` is rejected:
+
+<Code file="VendingMachine/Sources/VendingMachine/Frontend/main.js" section="Buying" />
+
+The error is a `be.BeError`, with two properties:
+
+| Property | What it has | Here |
+|---|---|---|
+| `type` | The name of the Swift type | `"PurchaseError"` |
+| `message` | The case, or the error's own description if it's a `LocalizedError` | `"notEnoughMoney"` |
+
+## Programming errors
+
+These should never happen:
+
+<Code language="js" title="Mistakes" code={`be.invoke("bye")                  // there's no method with that name
+be.invoke("buy", { cans: 2 })     // nor an argument called "cans"`} />
+
+In a debug build, the application stops at once, and says what's wrong. In a release build, it goes on: the mistake is written in the log, and the `Promise` is rejected, with the type `ProtocolError`.
+
+Stopping may seem harsh, but it's on purpose. You find the mistake on your own machine, on the first try, and not in a message from a user.
+
+<Mermaid caption="What can happen to a call." code={`
+flowchart TD
+  call["The page calls buy()"] --> valid["Does the call make sense?"]
+  valid -- No --> mistake["Programming error"]
+  mistake -- Debug --> stop["The application stops"]
+  mistake -- Release --> log["Log, and ProtocolError"]
+  valid -- Yes --> throws["Does buy() throw?"]
+  throws -- Yes --> business["BeError"]
+  throws -- No --> result["The result"]
+`} />
+
+The module that `sd-cli generate` writes, from <Lesson number={6} />, avoids most of these mistakes before they happen.
+
+<Callout title="Remember">
+Throw what can happen to any user. Fix what can only happen by mistake.
+</Callout>

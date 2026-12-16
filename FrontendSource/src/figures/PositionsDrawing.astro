@@ -1,0 +1,27 @@
+---
+// Lesson 10: the positions of a window on the screen.
+const rows = [
+  [".topLeft", ".top", ".topRight"],
+  [".left", ".center", ".right"],
+  [".bottomLeft", ".bottom", ".bottomRight"],
+]
+const windows = rows.flatMap((names, row) => names.map((name, column) => ({
+  name, x: 74.5 + column * 142, y: 42.5 + row * 76,
+})))
+---
+<svg class="drawing positions" viewBox="0 0 520 296" role="img" aria-label="The nine positions on a screen: the corners, the sides and the centre. The sticky note is at the top right.">
+  <rect x="58.500" y="8.500" width="404" height="250" rx="8" />
+  <path class="rule" d="M58.500 26.500h404" />
+  <path d="M236 258.500l-8 28h64l-8-28M214 286.500h92" />
+  {windows.map(window => (
+    <Fragment>
+      <rect class={window.name === ".topRight" ? "secondo" : "rule"} x={window.x} y={window.y} width="88" height="54" rx="4" />
+      {window.name === ".topRight" && <rect class="secondo" x={window.x + 3} y={window.y + 3} width="82" height="48" rx="2" />}
+      <text class={`code middle ${window.name === ".topRight" ? "secondo" : ""}`} x={window.x + 44} y={window.y + 31}>{window.name}</text>
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.positions .code { font-size: 11px; }
+</style>

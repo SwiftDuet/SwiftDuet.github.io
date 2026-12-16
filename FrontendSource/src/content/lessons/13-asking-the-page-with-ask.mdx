@@ -1,0 +1,50 @@
+---
+number: 13
+---
+
+import LetterDrawing from "../../figures/LetterDrawing.astro"
+
+Sometimes Swift needs something that only the page knows. The user closes a window with a letter half written. Swift doesn't have the letter: it's still in a text field. So, before closing, it asks.
+
+## Declare the question
+
+<Code file="Letter/Sources/Letter/LetterWindow.swift" section="The letter" />
+
+`@Ask` goes on a method without a body, which SwiftDuet writes for you. You call it as any other `async` method, and it waits for the answer.
+
+## Answer it
+
+<Code file="Letter/Sources/Letter/Frontend/main.js" section="Answering" />
+
+The page registers one function for each question. It can answer at once, or return a `Promise`: here, it waits for the user to choose.
+
+<Animation title="Closing a window with a letter" steps={[
+  "You close the window, with a letter half written.",
+  "Before it answers, shouldClose() asks the page: canDiscard.",
+  "The page shows a dialog, and you choose to keep the letter.",
+  "The answer goes back to Swift.",
+  "shouldClose() returns false, and the window stays.",
+]}>
+  <LetterDrawing />
+</Animation>
+
+## When there's no answer
+
+The page is another program, so it may not answer. That's why the method throws an `AskError`, and why you have to decide what to do then:
+
+| Error | Why |
+|---|---|
+| `.timeout` | The answer took too long |
+| `.noAnswer` | The page has no function for that question |
+| `.failed` | The function threw an error |
+| `.cancelled` | The page changed, or the window closed, before the answer |
+
+Swift waits 10 seconds, unless you say otherwise: `@Ask(timeout: 30)` waits 30, and `@Ask(timeout: nil)`, as long as it takes. Use `nil` when the answer depends on a person.
+
+## Ask as little as you can
+
+If the page can tell Swift as things happen, with `@Invocable`, that's better: the state is in Swift when you need it, and nobody waits. Keep `@Ask` for what exists only in the page, at that moment.
+
+<Callout title="Remember">
+Ask only what the page alone knows, and always decide what happens if it doesn't answer.
+</Callout>

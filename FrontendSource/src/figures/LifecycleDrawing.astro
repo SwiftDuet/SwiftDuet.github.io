@@ -1,0 +1,39 @@
+---
+// Lesson 11: the life of a window. The steps, from data-step: 1, the object exists; 2, the window exists, hidden; 3, it's
+// on the screen; 4, the user asks to close it; 5, it's gone, and the object stays.
+import Halves from "./Halves.astro"
+const events = ["init()", "didAttach()", "didLoad()", "shouldClose()", "didClose()"]
+---
+<Halves class="lifecycle" label="A window's object, in Swift, and the window on the screen" object="RecorderWindow" property="seconds" lanes={false}>
+  <g slot="swift">
+    <text class="value lifecycle-early" x="20" y="154">0</text>
+    <text class="value lifecycle-late" x="20" y="154">42</text>
+  </g>
+  <g slot="between">
+    {events.map((event, index) => (
+      <g class={`lifecycle-event lifecycle-${index + 1}`}>
+        <rect class="secondo" x="200.500" y="122.500" width="119" height="28" rx="4" />
+        <text class="code middle" x="260" y="141">{event}</text>
+      </g>
+    ))}
+  </g>
+  <g slot="page" class="lifecycle-page">
+    <text class="value middle lifecycle-early" x="442" y="138">0 s</text>
+    <text class="value middle lifecycle-late" x="442" y="138">42 s</text>
+    <rect class="rule" x="408.500" y="164.500" width="67" height="26" rx="6" />
+    <text class="middle" x="442" y="182">Record</text>
+  </g>
+</Halves>
+
+<style is:global>
+  .lifecycle-event, .lifecycle-late, .lifecycle-page, .lifecycle .window { visibility: hidden; }
+  [data-step="1"] .lifecycle-1, [data-step="2"] .lifecycle-2, [data-step="3"] .lifecycle-3, [data-step="4"] .lifecycle-4, [data-step="5"] .lifecycle-5 { visibility: visible; animation: drawing-appear 0.3s both; }
+  [data-step="2"] .lifecycle .window { visibility: visible; stroke-dasharray: 3 4; }
+  :is([data-step="3"], [data-step="4"]) .lifecycle .window { visibility: visible; }
+  [data-step="3"] .lifecycle-page .lifecycle-early, [data-step="4"] .lifecycle-page .lifecycle-late { visibility: visible; }
+  :is([data-step="3"], [data-step="4"]) .lifecycle-page { visibility: visible; }
+  [data-step="4"] .lifecycle-page .lifecycle-early { visibility: hidden; }
+  :is([data-step="4"], [data-step="5"]) .lifecycle-early { visibility: hidden; }
+  :is([data-step="4"], [data-step="5"]) .lifecycle-late:not(.lifecycle-page *) { visibility: visible; }
+  [data-step="4"] .lifecycle .window-close { stroke: var(--primo); stroke-width: 2; }
+</style>

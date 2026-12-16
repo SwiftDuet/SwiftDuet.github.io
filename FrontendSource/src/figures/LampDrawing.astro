@@ -1,0 +1,38 @@
+---
+// Lesson 1: one press of the lamp's switch. The steps, from data-step: 0, the lamp is off; 1, the page asks; 2, Swift
+// changes its state; 3, Swift tells the page; 4, the page shows the lamp on.
+import Halves from "./Halves.astro"
+---
+<Halves label="A lamp on a page, and the state that it shows, isOn, in Swift" object="LampWindow" property="isOn">
+  <g slot="swift">
+    <text class="value lamp-off" x="20" y="154">false</text>
+    <text class="value secondo lamp-on" x="20" y="154">true</text>
+  </g>
+  <g slot="between">
+    <g class="message lamp-ask">
+      <rect class="primo ground" x="302.5" y="96.5" width="64" height="24" rx="4" />
+      <text class="code middle" x="334.5" y="113">toggle</text>
+    </g>
+    <g class="message lamp-tell">
+      <rect class="secondo ground" x="153.5" y="154.5" width="104" height="24" rx="4" />
+      <text class="code middle" x="205.5" y="171">isOn = true</text>
+    </g>
+  </g>
+  <g slot="page">
+    <path class="lamp-rays" d="M442 78.5v7M414.5 88.5l5 5M469.5 88.5l-5 5M405 113.5h7M479 113.5h-7" />
+    <path d="M442 94a20 20 0 0 0-12 36c3 2.4 4 5 4 8h16c0-3 1-5.600 4-8a20 20 0 0 0-12-36zM434 143.500h16M437 148.500h10" />
+    <rect class="lamp-switch" x="408.5" y="176.5" width="67" height="26" rx="6" />
+    <text class="middle" x="442" y="194">Switch</text>
+  </g>
+</Halves>
+
+<style is:global>
+  .lamp-switch { stroke: var(--rule-strong); }
+  [data-step="1"] .lamp-switch { stroke: var(--primo); stroke-width: 2; }
+  .lamp-on, .lamp-rays { visibility: hidden; }
+  :is([data-step="2"], [data-step="3"], [data-step="4"]) .lamp-on { visibility: visible; }
+  :is([data-step="2"], [data-step="3"], [data-step="4"]) .lamp-off { visibility: hidden; }
+  [data-step="4"] .lamp-rays { visibility: visible; }
+  [data-step="1"] .lamp-ask { --way: -149px; animation: drawing-cross 1.6s ease-in-out both; }
+  [data-step="3"] .lamp-tell { --way: 109px; animation: drawing-cross 1.6s ease-in-out both; }
+</style>

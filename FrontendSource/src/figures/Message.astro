@@ -1,0 +1,22 @@
+---
+// A message that crosses between the halves: a text in a box, in the colour of the half that sends it. It starts at that
+// half, and crosses to the other when its styles give it the animation drawing-cross.
+interface Props {
+  text: string
+  from: "swift" | "web"
+  /** The top of the box; by default, over the line of its direction. */
+  y?: number
+  class?: string
+}
+const { text, from, class: className = "" } = Astro.props
+const y = Astro.props.y ?? (from === "web" ? 96.5 : 154.5)
+const width = Math.ceil(text.length * 7.85) + 17
+const left = 153.5
+const right = 366.5 - width
+const x = from === "web" ? right : left
+const way = from === "web" ? left - right : right - left
+---
+<g class={`message ${className}`} style={`--way: ${way}px`}>
+  <rect class={`ground ${from === "web" ? "primo" : "secondo"}`} x={x} y={y} width={width} height="24" rx="4" />
+  <text class="code middle" x={x + width / 2} y={y + 16.5}>{text}</text>
+</g>

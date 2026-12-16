@@ -1,0 +1,37 @@
+---
+import { readExample } from "../repository"
+import CodeLines from "./CodeLines.astro"
+
+interface Props {
+  /** The Swift file of `Examples`, and the `// MARK:` section of it to show. */
+  swift: string
+  swiftSection?: string
+  /** The page's file, in `Examples`, and the section of it to show. */
+  web: string
+  webSection?: string
+  /** What joins them, in a few words. */
+  bridge?: string
+}
+const { swift, swiftSection, web, webSection, bridge } = Astro.props
+const panes = [
+  { voice: "secondo", name: "Swift", file: swift.split("/").at(-1), code: readExample(swift, swiftSection) },
+  { voice: "primo", name: "Web", file: web.split("/").at(-1), code: readExample(web, webSection) },
+]
+---
+<figure class="sd-duet">
+  {panes.map(pane => (
+    <section class={`sd-duet__pane sd-duet__pane--${pane.voice}`} aria-label={`${pane.name}, ${pane.file}`}>
+      <div class="sd-duet__head">
+        <span class="sd-duet__voice">{pane.name}</span>
+        <span class="sd-duet__file">{pane.file}</span>
+      </div>
+      <pre class="sd-duet__code" tabindex="0"><CodeLines code={pane.code} /></pre>
+    </section>
+  ))}
+  {bridge && (
+    <figcaption class="sd-duet__bridge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h15.5M16 4l3.5 3.5L16 11" /><path d="M20 16.5H4.5M8 13l-3.5 3.5L8 20" /></svg>
+      <span>{bridge}</span>
+    </figcaption>
+  )}
+</figure>

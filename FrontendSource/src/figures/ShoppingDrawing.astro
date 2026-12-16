@@ -1,0 +1,35 @@
+---
+// Lesson 5: an invocation, in the order in which things happen. The steps, from data-step: 1, the page calls add; 2, Swift
+// changes the state; 3, the new state reaches the page; 4, the answer arrives.
+import Halves from "./Halves.astro"
+import Message from "./Message.astro"
+---
+<Halves class="shopping" label="A shopping list on a page, and its items, in Swift" object="ShoppingWindow" property="items">
+  <g slot="swift">
+    <text class="value shopping-before" x="20" y="154">[]</text>
+    <text class="value secondo shopping-after" x="20" y="154">["Tea"]</text>
+  </g>
+  <g slot="between">
+    <Message class="shopping-1" from="web" text={'add("Tea")'} />
+    <Message class="shopping-3" from="swift" text={'items: ["Tea"]'} />
+    <Message class="shopping-4" from="swift" text="answer" />
+  </g>
+  <g slot="page">
+    <rect class="rule" x="384.500" y="86.500" width="74" height="24" rx="4" />
+    <text class="shopping-field" x="392" y="103">Tea</text>
+    <rect class="rule" x="464.500" y="86.500" width="36" height="24" rx="4" />
+    <text class="middle" x="482.500" y="103">Add</text>
+    <g class="shopping-line"><circle class="dot" cx="391" cy="136" r="2" /><text x="402" y="141">Tea</text></g>
+  </g>
+</Halves>
+
+<style is:global>
+  .drawing .dot { fill: var(--ink); }
+  .shopping-after, .shopping-line { visibility: hidden; }
+  :is([data-step="2"], [data-step="3"], [data-step="4"]) .shopping-after { visibility: visible; }
+  :is([data-step="2"], [data-step="3"], [data-step="4"]) .shopping-before { visibility: hidden; }
+  [data-step="1"] .shopping-1, [data-step="3"] .shopping-3, [data-step="4"] .shopping-4 { animation: drawing-cross 1.5s ease-in-out both; }
+  [data-step="3"] .shopping-line { visibility: visible; animation: drawing-appear 0.1s 1.5s both; }
+  [data-step="4"] .shopping-line { visibility: visible; }
+  [data-step="4"] .shopping-field { animation: drawing-vanish 0.1s 1.5s both; }
+</style>

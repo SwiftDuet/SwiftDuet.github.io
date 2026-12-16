@@ -1,0 +1,37 @@
+---
+// The frame of the drawings in which Swift and the page talk: the window's object on the left, the window that the user
+// sees on the right, and the space that the messages cross between them, from x = 148 to 372.
+interface Props {
+  label: string
+  /** What the left half shows: the class of the window, such as "LampWindow", or a directory. */
+  object: string
+  /** The property that the drawing follows, such as "isOn". */
+  property?: string
+  /** A class for the drawing, for the styles of its steps. */
+  class?: string
+  /** Whether there are lines for the messages to follow. */
+  lanes?: boolean
+}
+const { label, object, property, class: className = "", lanes = true } = Astro.props
+---
+<svg class={`drawing ${className}`} viewBox="0 0 520 226" role="img" aria-label={label}>
+  <text class="secondo strong" x="8" y="18">Swift</text>
+  <path class="secondo" d="M8 28.5h140M8 31.5h140" />
+  <rect class="rule" x="8.5" y="50.5" width="139" height="168" rx="6" />
+  <text class="code" x="20" y="74">{object}</text>
+  <path class="rule" d="M8.5 86.5h139" />
+  {property && <text class="code muted" x="20" y="122">{property}</text>}
+  <slot name="swift" />
+
+  {lanes && <path class="rule" d="M364 108.5H156M162 103.5l-6 5 6 5M156 166.5h208M358 161.5l6 5-6 5" />}
+  <slot name="between" />
+
+  <text class="primo strong" x="372" y="18">Web</text>
+  <path class="primo" d="M372 28.5h140M372 31.5h140" />
+  <g class="rule window">
+    <rect x="372.5" y="50.5" width="139" height="168" rx="8" />
+    <path d="M372.5 72.5h139" />
+    <circle class="window-close" cx="384" cy="61.5" r="3" /><circle cx="395" cy="61.5" r="3" /><circle cx="406" cy="61.5" r="3" />
+  </g>
+  <slot name="page" />
+</svg>

@@ -1,0 +1,60 @@
+---
+import "@fontsource-variable/bodoni-moda/opsz.css"
+import "@fontsource-variable/bodoni-moda/opsz-italic.css"
+import "../design/tokens.css"
+import "../design/bundle.css"
+import "../styles/site.css"
+import SiteFooter from "../components/SiteFooter.astro"
+import SiteHeader from "../components/SiteHeader.astro"
+import { href } from "../site"
+
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:type" content="website">
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+    <link rel="icon" href={href("favicon.svg")} type="image/svg+xml">
+    <link rel="icon" href={href("favicon-32.png")} sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href={href("apple-touch-icon.png")}>
+    <script is:inline>
+      // Before the page is drawn, so that it never appears in the other theme first.
+      (() => {
+        const system = matchMedia("(prefers-color-scheme: dark)")
+        const read = () => { try { return localStorage.getItem("theme") } catch { return null } }
+        const theme = {
+          choice: read() ?? "auto",
+          choose(choice) {
+            theme.choice = choice
+            try { localStorage.setItem("theme", choice) } catch {}
+            apply()
+          },
+        }
+        const apply = () => {
+          const isDark = theme.choice === "auto" ? system.matches : theme.choice === "dark"
+          document.documentElement.dataset.theme = isDark ? "dark" : "light"
+        }
+        system.addEventListener("change", apply)
+        window.theme = theme
+        apply()
+      })()
+    </script>
+  </head>
+  <body class="sd-page">
+    <a class="skip-link sd-button" href="#content">Skip to the content</a>
+    <SiteHeader />
+    <slot />
+    <SiteFooter />
+  </body>
+</html>

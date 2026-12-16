@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  display: grid;
+  place-content: center;
+  height: 100vh;
+  margin: 0;
+}
+
+output {
+  font-size: 72px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+}

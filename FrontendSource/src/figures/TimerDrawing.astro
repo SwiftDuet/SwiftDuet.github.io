@@ -1,0 +1,51 @@
+---
+// Lesson 4: how the tea timer's state reaches the page. The steps, from data-step: 0, the page is empty; 1, it says
+// hello; 2, Swift answers with the state; 3, a second passes; 4, the page is loaded again; 5, it says hello and gets the
+// state again.
+import Halves from "./Halves.astro"
+---
+<Halves label="A timer on a page, and the state that it shows, secondsLeft, in Swift" object="TimerWindow" property="secondsLeft">
+  <g slot="swift">
+    <text class="value timer-180" x="20" y="154">180</text>
+    <text class="value timer-179 secondo" x="20" y="154">179</text>
+  </g>
+  <g slot="between">
+    <g class="message timer-hello">
+      <rect class="primo ground" x="308.5" y="96.5" width="58" height="24" rx="4" />
+      <text class="code middle" x="337.5" y="113">hello</text>
+    </g>
+    <g class="message timer-tell">
+      <rect class="secondo ground" x="153.5" y="154.5" width="136" height="24" rx="4" />
+      <text class="code middle timer-180" x="221.5" y="171">secondsLeft: 180</text>
+      <text class="code middle timer-179" x="221.5" y="171">secondsLeft: 179</text>
+    </g>
+  </g>
+  <g slot="page">
+    <text class="value middle timer-empty" x="442" y="154">–:––</text>
+    <text class="value middle timer-first" x="442" y="154">3:00</text>
+    <text class="value middle timer-second" x="442" y="154">2:59</text>
+  </g>
+</Halves>
+
+<style is:global>
+  .timer-179, .timer-first, .timer-second { visibility: hidden; }
+  :is([data-step="3"], [data-step="4"], [data-step="5"]) .timer-179 { visibility: visible; }
+  :is([data-step="3"], [data-step="4"], [data-step="5"]) .timer-180 { visibility: hidden; }
+
+  /* The messages */
+  [data-step="1"] .timer-hello, [data-step="5"] .timer-hello { --way: -155px; }
+  .timer-tell { --way: 77px; }
+  [data-step="1"] .timer-hello { animation: drawing-cross 1.4s ease-in-out both; }
+  :is([data-step="2"], [data-step="3"]) .timer-tell { animation: drawing-cross 1.4s ease-in-out both; }
+  [data-step="5"] .timer-hello { animation: drawing-cross 1.2s ease-in-out both, drawing-vanish 0.1s 1.2s forwards; }
+  [data-step="5"] .timer-tell { animation: drawing-cross 1.2s 1.2s ease-in-out both; }
+
+  /* The page shows each value when its message arrives */
+  [data-step="2"] .timer-first { visibility: visible; animation: drawing-appear 0.1s 1.4s both; }
+  [data-step="2"] .timer-empty { animation: drawing-vanish 0.1s 1.4s both; }
+  [data-step="3"] .timer-first { visibility: visible; animation: drawing-vanish 0.1s 1.4s both; }
+  [data-step="3"] .timer-second { visibility: visible; animation: drawing-appear 0.1s 1.4s both; }
+  [data-step="3"] .timer-empty { visibility: hidden; }
+  [data-step="5"] .timer-second { visibility: visible; animation: drawing-appear 0.1s 2.4s both; }
+  [data-step="5"] .timer-empty { animation: drawing-vanish 0.1s 2.4s both; }
+</style>

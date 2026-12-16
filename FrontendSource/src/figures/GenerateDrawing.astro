@@ -1,0 +1,26 @@
+---
+// Lesson 6: from the window's Swift file to the page's script, through the module that sd-cli generate writes.
+const files = [
+  { x: 84, name: "ThermostatWindow.swift", voice: "secondo", note: "You write it" },
+  { x: 260, name: "ThermostatWindow.js", voice: "primo", note: "sd-cli writes it" },
+  { x: 436, name: "main.js", voice: "primo", note: "You write it" },
+]
+---
+<svg class="drawing generate" viewBox="0 0 520 150" role="img" aria-label="sd-cli generate reads ThermostatWindow.swift and writes ThermostatWindow.js, which main.js imports">
+  {files.map(file => (
+    <Fragment>
+      <path class={file.voice} d={`M${file.x - 34.5} 8.5h52l17 17v62h-69zM${file.x + 17.5} 8.5v17h17`} />
+      <path class="rule" d={`M${file.x - 22} 38.5h38M${file.x - 22} 50.5h44M${file.x - 22} 62.5h30`} />
+      <text class="code middle" x={file.x} y="112">{file.name}</text>
+      <text class="muted middle" x={file.x} y="134">{file.note}</text>
+    </Fragment>
+  ))}
+  <path d="M130 56.5h82M206 51.500l6 5-6 5M306 56.5h82M382 51.500l6 5-6 5" />
+  <text class="code middle" x="171" y="46">generate</text>
+  <text class="code middle" x="347" y="46">import</text>
+</svg>
+
+<style is:global>
+  .drawing.generate .code { font-size: 12px; }
+  .drawing.generate .muted { font-size: 13px; }
+</style>

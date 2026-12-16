@@ -1,0 +1,7 @@
+---
+interface Props {
+  size?: number
+}
+const { size = 24 } = Astro.props
+---
+<span class="sd-wordmark" role="img" aria-label="SwiftDuet" style={`font-size: ${size}px`}><span class="sd-wordmark__swift" aria-hidden="true">Swift</span><span class="sd-wordmark__duet" aria-hidden="true">Duet</span></span>

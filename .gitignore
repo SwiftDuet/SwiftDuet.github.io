@@ -1,0 +1,11 @@
+# SwiftPM, in the examples
+.build/
+.swiftpm/
+Package.resolved
+
+# The site
+node_modules/
+FrontendSource/.astro/
+FrontendSource/dist/
+
+.DS_Store

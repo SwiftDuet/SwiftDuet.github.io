@@ -1,0 +1,18 @@
+---
+interface Props {
+  tone?: "note" | "warning"
+  title: string
+}
+const { tone = "note", title } = Astro.props
+---
+<div class={`sd-callout sd-callout--${tone}`} role="note">
+  <span class="sd-callout__icon">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {tone === "warning"
+        ? <Fragment><path d="M8 2.25l6.25 11H1.75z" /><path d="M8 6.5v3M8 11.5v.01" /></Fragment>
+        : <Fragment><circle cx="8" cy="8" r="6.25" /><path d="M8 7.5v3.75M8 5v.01" /></Fragment>}
+    </svg>
+  </span>
+  <p class="sd-callout__title">{title}</p>
+  <div class="sd-callout__body"><slot /></div>
+</div>

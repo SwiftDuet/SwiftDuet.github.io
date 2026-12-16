@@ -1,0 +1,50 @@
+---
+number: 6
+---
+
+import GenerateDrawing from "../../figures/GenerateDrawing.astro"
+
+So far, the page has called things by their names, as text. If you misspell one, your editor can't tell:
+
+<Code language="js" title="Two mistakes" code={`be.listen("taget", show)        // never called: it's "target"
+be.invoke("setTarget", 21)      // fails: the arguments go in an object`} />
+
+SwiftDuet comes with a tool, `sd-cli`, that reads your Swift code and writes a JavaScript module with the right names and types. This thermostat uses it.
+
+## Say where the module goes
+
+<Code file="Thermostat/Sources/Thermostat/ThermostatWindow.swift" section="The thermostat" />
+
+Give `@Exposed` the path of the file to write. It's relative to the Swift file.
+
+## Generate it
+
+<Code language="shell" title="Terminal" code="swift run sd-cli generate Sources -e js" />
+
+<Figure caption="One file that you write, one that sd-cli writes, and one that joins them.">
+  <GenerateDrawing />
+</Figure>
+
+There's nothing to install: `sd-cli` comes with SwiftDuet, and Swift builds it the first time.
+
+`-e js` asks for JavaScript. Without it, you get TypeScript, for a frontend that has a build of its own, such as Vite's.
+
+## Use it
+
+<Code file="Thermostat/Sources/Thermostat/Frontend/main.js" />
+
+The module has an object with the name of your class. In it, `listen`, `state` and `ready` work as they do in `be`, and each `@Invocable` method is a function that takes its arguments in order.
+
+Your editor can now suggest the names, and show the comments that you wrote in Swift with `///`. In TypeScript, a wrong name or a wrong type doesn't compile.
+
+## Keep it up to date
+
+Generate the module again when you change the window. With `-w`, `sd-cli` keeps running, and does it whenever you save:
+
+<Code language="shell" title="Terminal" code="swift run sd-cli generate Sources -e js -w" />
+
+Keep the module with the rest of your code, but don't edit it: the next time, your changes would be lost.
+
+<Callout title="Remember">
+Write the names once, in Swift, and let `sd-cli generate` take them to the page.
+</Callout>

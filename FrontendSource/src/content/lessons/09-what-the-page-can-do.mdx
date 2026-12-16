@@ -1,0 +1,53 @@
+---
+number: 9
+---
+
+import SecurityDrawing from "../../figures/SecurityDrawing.astro"
+
+Any script that runs in your page can call your Swift methods. So SwiftDuet is careful with two things: which scripts run, and where the page can go. This window shows notices, with a link to a site.
+
+<Figure caption="Scripts come only from your files, and links to other sites open in the browser.">
+  <SecurityDrawing />
+</Figure>
+
+## Which scripts run
+
+Only those in the files of your application:
+
+<Code language="html" title="index.html" code={`<!-- Runs -->
+<script type="module" src="main.js"></script>
+
+<!-- Blocked: code in the middle of the HTML -->
+<script>start()</script>
+<button onclick="start()">Start</button>
+
+<!-- Blocked: a script from another server -->
+<script src="https://example.com/library.js"></script>`} />
+
+Code in the middle of the HTML is how most attacks get in, so the browser's own rule against it, the `Content-Security-Policy`, is on from the start. Put that code in a file instead:
+
+<Code file="NoticeBoard/Sources/NoticeBoard/Frontend/main.js" />
+
+If you need a library, keep a copy of it with your files. And if a button does nothing at all, look for an `onclick` in the HTML.
+
+## Where the page can go
+
+| The user follows a link to | What happens |
+|---|---|
+| Another page of your application | It opens in the window |
+| Another site, or an email address | It opens in the browser, or in the mail application |
+| Anything else, such as `file:` | Nothing |
+
+Your window never turns into a browser by accident. The same goes for `target="_blank"` and `window.open()`: they don't make new windows, because only Swift does.
+
+## A stricter policy
+
+Images, styles and `fetch` can still reach other servers. If your page doesn't need that, say so, in the window's `init`:
+
+<Code file="NoticeBoard/Sources/NoticeBoard/NoticeWindow.swift" section="The window" />
+
+With `default-src 'self'`, everything that the page loads has to come from your application. You can loosen the policy too, but remember that each script you let in can call your methods.
+
+<Callout title="Remember">
+Keep all the JavaScript in files of your own. Links to other sites open in the browser, with nothing for you to do.
+</Callout>

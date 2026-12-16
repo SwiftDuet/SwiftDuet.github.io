@@ -1,0 +1,51 @@
+---
+// The lessons of the plan, down the left of each lesson. On a narrow screen, it folds into a "Lessons" disclosure.
+import { inlineHTML, type Group } from "../plan"
+
+interface Props {
+  plan: Group[]
+  current: number
+}
+const { plan, current } = Astro.props
+---
+<details class="lessons-nav" open>
+  <summary class="lessons-nav__summary">Lessons</summary>
+  <nav class="sd-docsnav" aria-label="Lessons">
+    {plan.map(group => (
+      <div class="sd-docsnav__section">
+        <h2 class="sd-docsnav__heading">{group.name}</h2>
+        <ul class="sd-docsnav__list">
+          {group.lessons.map(lesson => (
+            <li>
+              {lesson.href
+                ? (
+                  <a class="sd-docsnav__link" href={lesson.href} aria-current={lesson.number === current ? "page" : undefined}>
+                    <span class="lessons-nav__number">{lesson.number}</span>
+                    <span class="sd-docsnav__label" set:html={inlineHTML(lesson.title)} />
+                  </a>
+                )
+                : (
+                  <span class="sd-docsnav__link lessons-nav__unwritten">
+                    <span class="lessons-nav__number">{lesson.number}</span>
+                    <span class="sd-docsnav__label" set:html={inlineHTML(lesson.title)} />
+                  </span>
+                )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+</details>
+<script is:inline>
+  // Open beside the lesson, with the link to it in sight; folded above it.
+  (() => {
+    const nav = document.querySelector(".lessons-nav")
+    const isWide = matchMedia("(min-width: 881px)")
+    const fold = () => { nav.open = isWide.matches }
+    isWide.addEventListener("change", fold)
+    fold()
+    const link = nav.querySelector("[aria-current]")
+    if (link && link.offsetTop > nav.clientHeight - 48) nav.scrollTop = link.offsetTop - nav.clientHeight / 2
+  })()
+</script>

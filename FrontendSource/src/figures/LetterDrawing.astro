@@ -1,0 +1,39 @@
+---
+// Lesson 13: a question from Swift to the page. The steps, from data-step: 1, the user closes the window; 2, Swift asks;
+// 3, the page asks the user; 4, the answer goes back; 5, the window stays.
+import Halves from "./Halves.astro"
+import Message from "./Message.astro"
+---
+<Halves class="letter" label="A window with a letter, and the question that Swift asks it before it closes" object="LetterWindow" property="shouldClose()">
+  <g slot="swift">
+    <text class="value letter-waiting" x="20" y="154">…</text>
+    <text class="value secondo letter-answered" x="20" y="154">false</text>
+  </g>
+  <g slot="between">
+    <Message class="letter-2" from="swift" text="canDiscard" />
+    <Message class="letter-4" from="web" text="false" />
+  </g>
+  <g slot="page">
+    <path class="rule" d="M386 92.500h40M386 108.500h108M386 124.500h96M386 140.500h112M386 156.500h60" />
+    <g class="letter-dialog">
+      <rect class="ground" x="380.500" y="100.500" width="123" height="76" rx="6" />
+      <text class="middle" x="442" y="124">Discard it?</text>
+      <rect class="letter-keep" x="386.500" y="140.500" width="52" height="24" rx="4" />
+      <text class="middle" x="412.500" y="157">Keep</text>
+      <rect class="rule" x="443.500" y="140.500" width="54" height="24" rx="4" />
+      <text class="middle letter-small" x="470.500" y="157">Discard</text>
+    </g>
+  </g>
+</Halves>
+
+<style is:global>
+  .drawing .letter-small { font-size: 13px; }
+  .letter-keep { stroke: var(--rule-strong); }
+  [data-step="3"] .letter-keep { stroke: var(--primo); stroke-width: 2; }
+  .letter-waiting, .letter-answered, .letter-dialog { visibility: hidden; }
+  [data-step="1"] .letter .window-close { stroke: var(--primo); stroke-width: 2; }
+  :is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .letter-waiting { visibility: visible; }
+  [data-step="3"] .letter-dialog { visibility: visible; }
+  [data-step="5"] .letter-answered { visibility: visible; }
+  [data-step="2"] .letter-2, [data-step="4"] .letter-4 { animation: drawing-cross 1.5s ease-in-out both; }
+</style>

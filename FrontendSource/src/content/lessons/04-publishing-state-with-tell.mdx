@@ -1,0 +1,54 @@
+---
+number: 4
+---
+
+import TimerDrawing from "../../figures/TimerDrawing.astro"
+
+A tea timer counts down in Swift. Nobody touches the page, and yet it has to change every second. That's what `@Tell` is for.
+
+## Publish a property
+
+<Code file="TeaTimer/Sources/TeaTimer/TimerWindow.swift" section="The timer" />
+
+Two words do the work. `@Exposed` says that this window talks to its page, and `@Tell` publishes the property. From then on, every time you assign a new value, SwiftDuet sends it to the page. There's nothing else to call.
+
+## Follow it in the page
+
+SwiftDuet gives every page an object called `be`, which is its side of the conversation.
+
+<Code file="TeaTimer/Sources/TeaTimer/Frontend/main.js" />
+
+`be.listen` calls your function with the value that the property has now, and again on every change. So the code that draws the first value is the code that draws all the others.
+
+## How the state arrives
+
+<Animation title="The tea timer, from the start" steps={[
+  "The page starts, and says hello.",
+  "Swift answers with all the state, and the page shows it.",
+  "A second passes. Swift assigns a new value, which goes to the page.",
+  "The page is loaded again. It has forgotten everything, but Swift hasn't.",
+  "It says hello, and gets the state as it is now.",
+]}>
+  <TimerDrawing />
+</Animation>
+
+You don't write any of this. SwiftDuet says hello for the page, and that's why loading it again is always safe.
+
+## Read it once
+
+When you need a value at one moment, and not its changes, read it from `be.state`. It's empty until the state arrives, so wait for `be.ready` first.
+
+<Code language="js" title="In the page" code={`await be.ready
+console.log(be.state.secondsLeft)   // 180
+
+be.state.secondsLeft = 10           // TypeError: the page can't write it`} />
+
+## Good to know
+
+- **The type must be `Encodable` and `Equatable`**, as numbers, text and Booleans are. Your own types can be too, as you'll see in <Lesson number={7} />.
+- **The same value isn't sent twice.** If each assignment matters, even a repeated one, use `@Tell(emit: .always)`.
+- **Each assignment is a message.** If two values must change together, put them in one structure, and assign it once.
+
+<Callout title="Remember">
+Assign in Swift, and listen in the page. To change the value, the page has to ask, with `@Invocable`.
+</Callout>

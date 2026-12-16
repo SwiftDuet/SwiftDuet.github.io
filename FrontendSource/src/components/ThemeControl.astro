@@ -1,0 +1,48 @@
+---
+// The theme of the site: the system's, Paper (light) or Stage (dark). Layout.astro applies the choice before the page
+// is drawn; this control changes it and keeps it.
+const options = [
+  { value: "auto", label: "Auto" },
+  { value: "light", label: "Paper" },
+  { value: "dark", label: "Stage" },
+]
+---
+<theme-control hidden>
+  <div class="sd-segmented sd-segmented--sm" role="radiogroup" aria-label="Theme">
+    {options.map(option => (
+      <button type="button" role="radio" class="sd-segmented__item" aria-checked="false" tabindex="-1" data-value={option.value}>{option.label}</button>
+    ))}
+  </div>
+</theme-control>
+
+<script>
+  class ThemeControl extends HTMLElement {
+    connectedCallback() {
+      const items = [...this.querySelectorAll<HTMLButtonElement>("[role=radio]")]
+      const show = () => {
+        for (const item of items) {
+          const isChosen = item.dataset.value === window.theme.choice
+          item.setAttribute("aria-checked", String(isChosen))
+          item.tabIndex = isChosen ? 0 : -1
+        }
+      }
+      const choose = (item: HTMLButtonElement) => {
+        window.theme.choose(item.dataset.value!)
+        show()
+        item.focus()
+      }
+      for (const [index, item] of items.entries()) {
+        item.addEventListener("click", () => choose(item))
+        item.addEventListener("keydown", event => {
+          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+          if (step === undefined) return
+          event.preventDefault()
+          choose(items[(index + step + items.length) % items.length])
+        })
+      }
+      show()
+      this.hidden = false
+    }
+  }
+  customElements.define("theme-control", ThemeControl)
+</script>

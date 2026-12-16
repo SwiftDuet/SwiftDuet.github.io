@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  height: 100vh;
+  margin: 0;
+}
+
+img {
+  height: 200px;
+}
+
+p {
+  margin: 0;
+  font: italic 24px Georgia, serif;
+}

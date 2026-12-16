@@ -1,0 +1,53 @@
+---
+number: 10
+---
+
+import PositionsDrawing from "../../figures/PositionsDrawing.astro"
+
+A sticky note is small, waits in a corner, and stays above the other windows. You say all of that when you create the window:
+
+<Code file="StickyNote/Sources/StickyNote/NoteWindow.swift" section="The window" />
+
+## The size
+
+`size` is the size of the page, without the title bar. Leave it out, and the window takes the size of its page when it first loads.
+
+`minimumSize` and `maximumSize` limit how far the user can resize it, and your code too.
+
+## The position
+
+<Figure caption="The positions on the screen. The note is at .topRight.">
+  <PositionsDrawing />
+</Figure>
+
+You can also place a window next to another, as in `.beside(main, .rightTop)`. If you say nothing, the first window goes to the centre, and each of the next a little down and to the right of the last.
+
+On Linux, the desktop chooses where windows go, and the position is ignored.
+
+## The configuration
+
+It starts from a ready-made kind of window, `.normal`, and each modifier changes one thing:
+
+| Modifier | What it does |
+|---|---|
+| `.minimumSize(_:)`, `.maximumSize(_:)` | Limits the size |
+| `.resizable(false)` | The user can't resize it |
+| `.minimizable(false)` | It has no button to minimise it |
+| `.closable(false)` | The user can't close it, but your code can |
+| `.floating(true)` | It stays above ordinary windows |
+| `.frameless(true)` | It has no title bar: only the page |
+
+A platform that can't do something ignores it. On Linux, for example, windows don't float, and always have the button to minimise them. <Lesson number={23} /> has the differences.
+
+## What you can change later
+
+The title, the size and the position are properties of the window, so you can change them at any time:
+
+<Code language="swift" title="" code={`title = "Shopping"
+size = Size(width: 320, height: 400)`} />
+
+The configuration can't change: it stays with the window for life.
+
+<Callout title="Remember">
+Say where the window starts with `size` and `position`, and how it behaves with `configuration`.
+</Callout>

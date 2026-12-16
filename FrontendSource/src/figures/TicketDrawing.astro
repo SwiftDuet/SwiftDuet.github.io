@@ -1,0 +1,24 @@
+---
+// Lesson 7: what each part of a ticket is, in Swift and in the page.
+const rows = [
+  { text: "The Paper Boats", swift: "String", web: "string", y: 72 },
+  { text: "8 May 2027, 20:00", swift: "Date", web: "string", y: 104 },
+  { text: "Floor", swift: "Zone", web: '"floor"', y: 136 },
+  { text: "€35.00", swift: "Int", web: "number", y: 168 },
+]
+---
+<svg class="drawing" viewBox="0 0 520 200" role="img" aria-label="The parts of a ticket. The artist is a String in Swift and a string in JavaScript; the date, a Date and a string; the zone, an enum and a string; the price, an Int and a number.">
+  <text class="secondo strong" x="30" y="24">Swift</text>
+  <path class="secondo" d="M30 33.500h96M30 36.500h96" />
+  <text class="primo strong" x="394" y="24">Web</text>
+  <path class="primo" d="M394 33.500h96M394 36.500h96" />
+  <path d="M176.500 46.500h167a6 6 0 0 1 6 6v54a9 9 0 0 0 0 18v54a6 6 0 0 1-6 6h-167a6 6 0 0 1-6-6v-54a9 9 0 0 0 0-18v-54a6 6 0 0 1 6-6z" />
+  {rows.map(row => (
+    <Fragment>
+      <text class="middle" x="260" y={row.y}>{row.text}</text>
+      <text class="code" x="30" y={row.y}>{row.swift}</text>
+      <text class="code" x="394" y={row.y}>{row.web}</text>
+      <path class="rule" d={`M${40 + row.swift.length * 7.85} ${row.y - 4.5}H158M362 ${row.y - 4.5}h24`} />
+    </Fragment>
+  ))}
+</svg>

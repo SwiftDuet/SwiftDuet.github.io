@@ -1,0 +1,88 @@
+---
+// A drawing that moves only when the reader asks: step by step, or all the steps with Play. Each step has a sentence
+// that says what happens, and the drawing shows the step in the element's data-step, from 0, before the first. Without
+// JavaScript, the page shows the last step and all the sentences.
+import { typographic } from "../plan"
+
+interface Props {
+  title: string
+  steps: string[]
+}
+const { title, steps } = Astro.props
+---
+<step-animation class="animation" data-step={steps.length} data-last={steps.length}>
+  <div class="animation__head">
+    <span class="animation__title">{title}</span>
+    <span class="animation__controls" hidden>
+      <button type="button" class="sd-codeblock__copy" data-next>Next step</button>
+      <button type="button" class="sd-codeblock__copy" data-play>Play</button>
+    </span>
+  </div>
+  <div class="animation__stage"><slot /></div>
+  <ol class="animation__steps">
+    {steps.map(step => <li>{typographic(step)}</li>)}
+  </ol>
+</step-animation>
+
+<script>
+  /** The time that each step stays before the next, in milliseconds, when all of them play. */
+  const stepTime = 2600
+
+  class StepAnimation extends HTMLElement {
+    #last = 0
+    #timer = 0
+    #play!: HTMLButtonElement
+    #next!: HTMLButtonElement
+
+    connectedCallback() {
+      this.#last = Number(this.dataset.last)
+      this.#play = this.querySelector("[data-play]")!
+      this.#next = this.querySelector("[data-next]")!
+      this.#play.addEventListener("click", () => this.#timer === 0 ? this.#start() : this.#stop())
+      this.#next.addEventListener("click", () => {
+        this.#stop()
+        this.#show(this.#step === this.#last ? 0 : this.#step + 1)
+      })
+      this.querySelector<HTMLElement>(".animation__controls")!.hidden = false
+      this.#show(0)
+    }
+
+    disconnectedCallback() {
+      clearInterval(this.#timer)
+    }
+
+    get #step() {
+      return Number(this.dataset.step)
+    }
+
+    #start() {
+      this.#show(this.#step === this.#last ? 1 : this.#step + 1)
+      this.#timer = window.setInterval(() => {
+        if (this.#step < this.#last) this.#show(this.#step + 1)
+        if (this.#step === this.#last) this.#stop()
+      }, stepTime)
+      this.#label()
+    }
+
+    #stop() {
+      clearInterval(this.#timer)
+      this.#timer = 0
+      this.#label()
+    }
+
+    #show(step: number) {
+      this.dataset.step = String(step)
+      for (const [index, item] of this.querySelectorAll(".animation__steps > li").entries()) {
+        if (index + 1 === step) item.setAttribute("aria-current", "step")
+        else item.removeAttribute("aria-current")
+      }
+      this.#label()
+    }
+
+    #label() {
+      this.#play.textContent = this.#timer !== 0 ? "Pause" : this.#step === this.#last ? "Play again" : "Play"
+      this.#next.textContent = this.#step === this.#last ? "Back to the start" : "Next step"
+    }
+  }
+  customElements.define("step-animation", StepAnimation)
+</script>

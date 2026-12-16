@@ -1,0 +1,23 @@
+---
+// Lesson 2: the window that the first application opens, and which half makes each part.
+---
+<svg class="drawing hello-window" viewBox="0 0 440 190" role="img" aria-label="A window titled Hello. Swift makes the window; HTML draws what is inside it.">
+  <rect class="secondo" x="8.5" y="8.5" width="350" height="172" rx="10" />
+  <path class="secondo" d="M8.500 36.500h350" />
+  <g class="secondo"><circle cx="24" cy="22.500" r="4.500" /><circle cx="39" cy="22.500" r="4.500" /><circle cx="54" cy="22.500" r="4.500" /></g>
+  <text class="middle strong" x="183" y="27">Hello</text>
+  <g class="hello-page">
+    <text class="hello-title" x="20" y="78">Hello!</text>
+    <text x="20" y="112">The window is Swift. This text is HTML.</text>
+  </g>
+  <path class="secondo" d="M358.500 22.500h34" />
+  <text class="secondo strong" x="400" y="27">Swift</text>
+  <path class="primo" d="M300 107.500h92" />
+  <text class="primo strong" x="400" y="112">Web</text>
+</svg>
+
+<style is:global>
+  .hello-window { max-width: 508px; }
+  .drawing .hello-page text { font-family: "Times New Roman", Times, serif; font-size: 16px; }
+  .drawing .hello-page .hello-title { font-size: 30px; font-weight: 700; }
+</style>

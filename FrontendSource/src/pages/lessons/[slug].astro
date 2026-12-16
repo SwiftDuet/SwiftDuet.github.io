@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from "astro:content"
+import Animation from "../../components/Animation.astro"
+import Callout from "../../components/Callout.astro"
+import Code from "../../components/Code.astro"
+import Duet from "../../components/Duet.astro"
+import Figure from "../../components/Figure.astro"
+import Lesson from "../../components/Lesson.astro"
+import LessonsNav from "../../components/LessonsNav.astro"
+import Mermaid from "../../components/Mermaid.astro"
+import Layout from "../../layouts/Layout.astro"
+import { inlineHTML, plainText, readPlan } from "../../plan"
+
+export async function getStaticPaths() {
+  const lessons = (await readPlan()).flatMap(group => group.lessons)
+  return (await getCollection("lessons")).map(entry => {
+    const lesson = lessons.find(lesson => lesson.number === entry.data.number)
+    if (lesson === undefined) throw new Error(`LearningPlan.md has no lesson ${entry.data.number}`)
+    return { params: { slug: lesson.slug }, props: { entry, lesson } }
+  })
+}
+
+// What the lessons can use without importing it.
+const components = { Animation, Callout, Code, Duet, Figure, Lesson, Mermaid }
+
+const { entry, lesson } = Astro.props
+const { Content } = await render(entry)
+const plan = await readPlan()
+const written = plan.flatMap(group => group.lessons).filter(lesson => lesson.href !== null)
+const index = written.findIndex(other => other.number === lesson.number)
+const previous = written[index - 1]
+const next = written[index + 1]
+---
+<Layout title={`${plainText(lesson.title)} · Learn SwiftDuet`} description={plainText(lesson.summary)}>
+  <div class="lesson-page">
+    <LessonsNav plan={plan} current={lesson.number} />
+    <main id="content" class="lesson">
+      <article class="sd-prose">
+        <p class="lesson__number">Lesson {lesson.number}</p>
+        <h1 set:html={inlineHTML(lesson.title)} />
+        <p class="sd-prose__lead" set:html={inlineHTML(lesson.summary)} />
+        <Content components={components} />
+      </article>
+      <nav class="lesson__pager" aria-label="Next and previous lessons">
+        {previous && (
+          <a class="lesson__pager-link" rel="prev" href={previous.href}>
+            <span class="lesson__pager-label">Previous</span>
+            <span class="lesson__pager-title" set:html={`${previous.number}. ${inlineHTML(previous.title)}`} />
+          </a>
+        )}
+        {next && (
+          <a class="lesson__pager-link lesson__pager-link--next" rel="next" href={next.href}>
+            <span class="lesson__pager-label">Next</span>
+            <span class="lesson__pager-title" set:html={`${next.number}. ${inlineHTML(next.title)}`} />
+          </a>
+        )}
+      </nav>
+    </main>
+  </div>
+</Layout>

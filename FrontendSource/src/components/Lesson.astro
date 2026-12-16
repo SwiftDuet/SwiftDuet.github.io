@@ -1,0 +1,12 @@
+---
+// A reference to another lesson in running text, such as "lesson 4": a link, if it's written.
+import { plainText, readPlan } from "../plan"
+
+interface Props {
+  number: number
+}
+const { number } = Astro.props
+const lesson = (await readPlan()).flatMap(group => group.lessons).find(lesson => lesson.number === number)
+if (lesson === undefined) throw new Error(`LearningPlan.md has no lesson ${number}`)
+---
+{lesson.href ? <a href={lesson.href} title={plainText(lesson.title)}>lesson {number}</a> : <span title={plainText(lesson.title)}>lesson {number}</span>}

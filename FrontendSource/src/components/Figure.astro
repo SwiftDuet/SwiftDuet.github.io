@@ -1,0 +1,13 @@
+---
+// A drawing with a caption.
+import { typographic } from "../plan"
+
+interface Props {
+  caption: string
+}
+const { caption } = Astro.props
+---
+<figure class="figure">
+  <div class="figure__stage"><slot /></div>
+  <figcaption class="figure__caption">{typographic(caption)}</figcaption>
+</figure>

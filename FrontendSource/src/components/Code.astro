@@ -1,0 +1,44 @@
+---
+import { readExample } from "../repository"
+import CodeLines from "./CodeLines.astro"
+
+interface Props {
+  /** A file of `Examples`, such as `Hello/Package.swift`. */
+  file?: string
+  /** The `// MARK:` section of the file to show; the whole file by default. */
+  section?: string
+  /** The code itself, when it isn't in `Examples`. */
+  code?: string
+  /** "swift", "js", "html", "json", "shell" or "text"; the file's extension by default. */
+  language?: string
+  /** The name above the code; the file's name by default. */
+  title?: string
+}
+const names: Record<string, string> = { swift: "Swift", js: "JavaScript", html: "HTML", json: "JSON", shell: "Shell", text: "" }
+const { file, section, title = file?.split("/").at(-1) ?? "" } = Astro.props
+const language = Astro.props.language ?? file?.split(".").at(-1) ?? ""
+const code = file === undefined ? (Astro.props.code ?? "").trim() : readExample(file, section)
+---
+<figure class="sd-codeblock" data-code={code}>
+  <div class="sd-codeblock__head">
+    <span class="sd-codeblock__title">{title}</span>
+    {names[language] !== "" && <span class="sd-codeblock__lang">{names[language] ?? language}</span>}
+    <button type="button" class="sd-codeblock__copy" aria-live="polite" hidden>Copy</button>
+  </div>
+  <pre class="sd-codeblock__code" tabindex="0"><CodeLines code={code} language={language} /></pre>
+</figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>(".sd-codeblock[data-code]")) {
+    const button = figure.querySelector<HTMLButtonElement>(".sd-codeblock__copy")
+    if (button === null || !navigator.clipboard) continue
+    let timer = 0
+    button.hidden = false
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(figure.dataset.code!)
+      button.textContent = "Copied"
+      clearTimeout(timer)
+      timer = window.setTimeout(() => { button.textContent = "Copy" }, 2000)
+    })
+  }
+</script>

@@ -1,0 +1,48 @@
+---
+number: 11
+---
+
+import LifecycleDrawing from "../../figures/LifecycleDrawing.astro"
+
+A window is an object of yours, and it exists before there's anything on the screen, and after. SwiftDuet tells it what's happening, by calling methods that you can override.
+
+## From the beginning to the end
+
+This window is a recorder, which counts the seconds while it records.
+
+<Animation title="The life of a window" steps={[
+  "RecorderWindow() makes the object. There's nothing on the screen yet.",
+  "attach makes the real window, still hidden, and starts to load its page.",
+  "The page has loaded, and the window appears.",
+  "The user wants to close it. SwiftDuet asks if it can.",
+  "The window is gone. The object still has its state.",
+]}>
+  <LifecycleDrawing />
+</Animation>
+
+## What to do at each point
+
+| Method | When | A good place to |
+|---|---|---|
+| `init` | You create the object | Set the title, the size and the initial state |
+| `didAttach()` | The window exists, hidden | Start what it needs: timers, connections, files |
+| `didLoad()` | The page has loaded | Change when the window appears |
+| `shouldClose()` | The user wants to close it | Protect work that isn't saved |
+| `didClose()` | The window is gone | Stop what you started |
+
+The recorder uses three of them:
+
+<Code file="Recorder/Sources/Recorder/RecorderWindow.swift" section="The lifecycle" />
+
+## Good to know
+
+- **`didLoad()` is what shows the window.** If you override it, call `super.didLoad()`, or the window stays hidden. It's called again if the page is loaded again.
+- **Quitting asks too.** Before the application ends, SwiftDuet asks each window `shouldClose()`. A single `false`, and it goes on.
+- **`close()` doesn't ask.** When your own code closes the window, it closes.
+- **A window can come back.** Attach the same object again, and it returns with the state that it had.
+
+There are also methods for when the window moves, changes size, or gains focus. They all start with `did`, and the [documentation](https://swiftduet.github.io/SwiftDuet/) lists them.
+
+<Callout title="Remember">
+Start things in `didAttach()`, and stop them in `didClose()`. In between, `shouldClose()` has the last word.
+</Callout>

@@ -1,0 +1,17 @@
+---
+// The lines of a piece of code: comments are muted, and commands have a prompt that isn't copied.
+interface Props {
+  code: string
+  language?: string
+}
+const { code, language } = Astro.props
+const isShell = language === "shell"
+const lines = code.split("\n").map(text => ({
+  text: text + "\n",
+  isComment: /^\s*(\/\/|#|<!--)/.test(text),
+  isCommand: isShell && text.trim() !== "" && !text.trimStart().startsWith("#"),
+}))
+---
+<code>{lines.map(line => line.isComment
+  ? <span class="sd-code-comment">{line.text}</span>
+  : <Fragment>{line.isCommand && <span class="sd-code-prompt" aria-hidden="true">$ </span>}{line.text}</Fragment>)}</code>

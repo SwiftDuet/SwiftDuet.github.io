@@ -1,0 +1,160 @@
+/* SwiftDuet design system — generated from tokens.json */
+:root, [data-theme="light"] {
+  --paper: #f6f3ec; /* The one ground of the site: every page, code block, input and popover. Nothing sits on a coloured or tinted fill. */
+  --rule: #d9d2c5; /* Hairlines that structure: one around code blocks and the Duet, under the header, above each feature, the five staff lines. Decorative only; never the sole edge of a control. */
+  --rule-strong: #8a8274; /* Lines that must be seen: the edge of text fields, secondary buttons, neutral badges and key caps. At least 3:1 on paper in both themes. */
+  --ink: #1d1a16; /* Body text, headings and icons on paper. */
+  --ink-muted: #5d564b; /* Secondary text on paper: the hero lead, feature descriptions, hints, captions, the footer note, DocsNav headings (5.8:1 or more in both themes). */
+  --primo: #0b6b65; /* The web voice, and the one colour for action, as text and as lines: links, the double line of a primary button, the double underline of the current page, the focus ring, the Web side of a Duet. On paper. */
+  --primo-hover: #085a55; /* Links and the lines and text of primary buttons on hover or press. */
+  --secondo: #9a4215; /* The Swift voice, as text and as lines: the Swift side of a Duet, the secondo badge, the outer line of a two-voice double line, the Swift half of the coloured wordmark. Never a link or a button. On paper. */
+  --success: #2f6a1c; /* Added, done, supported: the lines and text of success badges and callouts. Always beside a word or icon. */
+  --warning: #835400; /* Deprecated, needs attention: the lines and text of warning badges and callouts. */
+  --danger: #b0173e; /* Breaking, removed, failed: the lines and text of danger badges and callouts, and of a field's error. */
+  --focus-ring: var(--primo); /* Keyboard focus: a solid 2px ring, 2px clear of the element. 5.7:1 or more on paper in both themes. The only line thicker than a hairline. */
+  --vignette-cassette: #6e4524; /* The Cassette vignette's lines (brown). Illustration only: never text, a link or a status. */
+  --vignette-bridge: #6b3fa0; /* The Bridge vignette's lines (purple). Illustration only: never text, a link or a status. */
+  --vignette-bundle: #b3261e; /* The Bundler vignette's lines (red). Illustration only, and not danger: never text, a link or a status. */
+}
+[data-theme="dark"] {
+  --paper: #16140f;
+  --rule: #39342b;
+  --rule-strong: #7d7466;
+  --ink: #f2ede3;
+  --ink-muted: #aea594;
+  --primo: #5ccabf;
+  --primo-hover: #7dd8ce;
+  --secondo: #eea06d;
+  --success: #93d277;
+  --warning: #f2bd55;
+  --danger: #ff8a9e;
+  --focus-ring: var(--primo);
+  --vignette-cassette: #d4a77c;
+  --vignette-bridge: #c4a6ec;
+  --vignette-bundle: #ff8f80;
+}
+:root {
+  --space-1: 4px; /* Between an icon and its label; between a stacked label and its field; between keys in a KeyHint. */
+  --space-2: 8px; /* Inside badges and segmented controls; between related controls in a row. */
+  --space-3: 12px; /* Button horizontal padding; between a side label and its control; staff line pitch on the cover. */
+  --space-4: 16px; /* Panel and callout padding; between fields in a form. */
+  --space-5: 24px; /* Page side margins (the gutter of header, hero, footer); space around a figure in Prose. */
+  --space-6: 32px; /* Between sections of a window or page. */
+  --space-7: 48px; /* Page margins in documentation; above a display heading. */
+  --space-8: 64px; /* Padding above and below the hero. */
+  --space-9: 96px; /* Between the sections of the home page; above the footer. */
+  --radius-sm: 4px; /* Badges, key caps, segments. */
+  --radius-md: 6px; /* Buttons, text fields, segmented controls, header and DocsNav links. */
+  --radius-lg: 10px; /* Code blocks, the Duet, callouts, popovers: the inner lines of a double or triple line follow it. */
+  --line-width: 1px; /* Every line of the system: borders, rules, underlines, staff lines. The focus ring is the one exception. */
+  --line-gap: 2px; /* The space between the lines of a double or triple line, and of a double underline's two strokes. */
+  --control-sm: 28px; /* Small buttons and segmented controls: the header's action, CodeBlock's Copy button. */
+  --control-md: 36px; /* Default height of buttons, text fields and segmented controls. */
+  --control-lg: 44px; /* The hero's actions and the one call to action of a page. */
+  --header-height: 64px; /* The SiteHeader. */
+  --docs-nav-width: 248px; /* The DocsNav column beside documentation pages. */
+  --content-width: 720px; /* The reading column: Prose, page titles, documentation. */
+  --wide-width: 1120px; /* The widest content: header, hero, FeatureList, footer, a Duet that breaks out of the reading column. */
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, "Noto Serif Display", Georgia, serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Cantarell, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --text-display-xl: 500 64px/64px var(--font-display); /* The hero headline on the home page (40px on screens under 880px wide). */
+  --text-display-lg: 500 40px/44px var(--font-display); /* Page titles in documentation and on every other page of the site. */
+  --text-display-md: 500 28px/34px var(--font-display); /* Section headings in documentation and on the home page. */
+  --text-ui-title: 600 20px/26px var(--font-ui); /* Feature titles, small block titles, h3 in documentation. */
+  --text-ui-headline: 600 15px/20px var(--font-ui); /* Footer column titles, table headings, emphasised labels. */
+  --text-ui-body: 400 15px/22px var(--font-ui); /* Interface text on the site: header and footer links, buttons, DocsNav, short descriptions. */
+  --text-ui-label: 600 12px/16px var(--font-ui); /* Form labels, DocsNav section headings, badges, CodeBlock headers. */
+  --text-ui-caption: 400 13px/18px var(--font-ui); /* Captions under figures, hints under fields, the footer note. In ink-muted. */
+  --text-lead: 400 20px/30px var(--font-ui); /* The paragraph under the hero headline and under a page title. In ink-muted; at most two sentences. */
+  --text-reading-body: 400 17px/28px var(--font-ui); /* Documentation and every page of running text (the Prose component), at most 68 characters a line (content-width). */
+  --text-code-block: 400 13px/20px var(--font-mono); /* Code blocks, the Duet panes, commands. */
+  --text-code-inline: 400 0.92em/1 var(--font-mono); /* Identifiers and commands inside a sentence: the mono face alone, no box, no tint. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 64px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 72;
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variation-settings: 'opsz' 40;
+}
+.display-md {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variation-settings: 'opsz' 28;
+}
+.ui-title {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ui-headline {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ui-body {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui-label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ui-caption {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.lead {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.reading-body {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0;
+}

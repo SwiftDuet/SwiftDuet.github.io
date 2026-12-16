@@ -1,0 +1,74 @@
+---
+number: 2
+---
+
+import HelloWindow from "../../figures/HelloWindow.astro"
+
+This is the smallest application that you can make with SwiftDuet: one window that says hello. You need Swift 6.4 or later, on macOS, Windows or Linux. On Linux, install GTK and WebKitGTK first; on Ubuntu, for example:
+
+<Code language="shell" title="Only on Linux" code="sudo apt install pkg-config libgtk-4-dev libwebkitgtk-6.0-dev" />
+
+If you'd rather start from a complete project, [Create App Assistant](https://github.com/SwiftDuet/CreateAppAssistant) writes one for you. Here you write the pieces by hand, to see what each one does.
+
+## Create the package
+
+<Code language="shell" title="Terminal" code={`mkdir Hello
+cd Hello
+swift package init --type executable`} />
+
+Replace what's in `Package.swift` with this, which adds SwiftDuet:
+
+<Code file="Hello/Package.swift" />
+
+Then delete the `Tests` directory, and rename `Sources/Hello/Hello.swift` to `App.swift`. The whole application goes in that file, in three pieces, after one line: `import SwiftDuet`.
+
+## The window
+
+<Code file="Hello/Sources/Hello/App.swift" section="The window" />
+
+A window is a class of yours, a subclass of `Window`. Its `page` says what it shows: here, two lines of HTML written in the code. In <Lesson number={3} />, the page gets files of its own.
+
+## The delegate
+
+<Code file="Hello/Sources/Hello/App.swift" section="The delegate" />
+
+SwiftDuet tells the delegate what happens to the application. It calls `didFinishLaunching()` once, when everything is ready, so that's the place to open the first window.
+
+Until then, `HelloWindow()` is only a Swift object. `attach` makes the real window, and loads its page.
+
+## The entry point
+
+<Code file="Hello/Sources/Hello/App.swift" section="The entry point" />
+
+`Desktop.shared` is the application. `run()` starts it, and never returns: the process ends when the application does.
+
+## Run it
+
+<Code language="shell" title="Terminal" code="swift run" />
+
+<Figure caption="The window is native. What's inside it is a web page.">
+  <HelloWindow />
+</Figure>
+
+Close the window, and the application ends, because it was the last one.
+
+## What happened
+
+<Mermaid caption="From run() to a window on the screen." code={`
+sequenceDiagram
+  participant M as main()
+  participant D as Desktop
+  participant A as AppDelegate
+  M->>D: run()
+  D->>A: didFinishLaunching()
+  A->>D: attach(window)
+  Note over D: Makes the window, still hidden
+  Note over D: Loads the page
+  Note over D: Shows the window
+`} />
+
+The window stays hidden until its page has loaded, so nobody ever sees it blank.
+
+<Callout title="Remember">
+`run()` starts the application, `didFinishLaunching()` is your turn to act, and `attach` turns an object into a window.
+</Callout>

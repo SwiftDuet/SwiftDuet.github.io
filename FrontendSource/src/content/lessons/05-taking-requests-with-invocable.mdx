@@ -1,0 +1,50 @@
+---
+number: 5
+---
+
+import ShoppingDrawing from "../../figures/ShoppingDrawing.astro"
+
+The page can't change the state, but it's where the user clicks and types. So it asks, and Swift does the work. Here, it asks to add a line to a shopping list.
+
+## Let the page call a method
+
+<Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="The list" />
+
+With `@Invocable`, the page can call the method. It can't reach anything else in the class.
+
+## Call it
+
+<Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Asking for changes" />
+
+`be.invoke` takes the name of the method, and an object with its arguments. Each one has the name of the parameter's label or, if the label is `_`, of the parameter itself: here, `item`.
+
+It returns a `Promise`, which gives you what the method returned.
+
+The page doesn't write the new line on the screen by itself. It follows the state, as always:
+
+<Code file="ShoppingList/Sources/ShoppingList/Frontend/main.js" section="Showing the list" />
+
+## First the state, then the answer
+
+<Animation title="Adding tea to the list" steps={[
+  "You press Add, and the page calls add.",
+  "Swift adds the tea to its items.",
+  "The new state goes to the page, which shows it.",
+  "Only then comes the answer. The await ends, and the page clears the field.",
+]}>
+  <ShoppingDrawing />
+</Animation>
+
+SwiftDuet always keeps this order. So, after an `await`, the page already has the new state.
+
+## Work that takes time
+
+An `@Invocable` method can't be `async`: it has to answer at once. When the work is slow, start a `Task`, and tell the page how it's going:
+
+<Code file="ShoppingList/Sources/ShoppingList/ShoppingWindow.swift" section="Sending it" />
+
+The page listens to `isSending`, and turns off its button in the meantime.
+
+<Callout title="Remember">
+`@Tell` goes from Swift to the page, and `@Invocable`, from the page to Swift. Most windows need nothing else.
+</Callout>

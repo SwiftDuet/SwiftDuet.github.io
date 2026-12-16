@@ -1,0 +1,68 @@
+---
+number: 7
+---
+
+import TicketDrawing from "../../figures/TicketDrawing.astro"
+
+Swift and JavaScript don't have the same types, so what crosses between them travels as JSON. Most of the time, you won't notice. This ticket for a concert shows when you will.
+
+## A structure
+
+<Code file="ConcertTicket/Sources/ConcertTicket/Ticket.swift" />
+
+It's `Codable`, so it can cross, and `Equatable`, so `@Tell` knows when it changes. This is what travels:
+
+export const json = `{
+  "artist": "The Paper Boats",
+  "date": "2027-05-08T20:00:00.000Z",
+  "extras": ["Programme"],
+  "price": 3500,
+  "zone": "floor"
+}`
+
+<Code language="json" title="On the way" code={json} />
+
+<Figure caption="The same ticket, seen from each side.">
+  <TicketDrawing />
+</Figure>
+
+## What each type becomes
+
+| Swift | JavaScript |
+|---|---|
+| `String`, `URL`, `UUID` | string |
+| `Int`, `Double` | number |
+| `Bool` | boolean |
+| `Date` | string, such as `"2027-05-08T20:00:00.000Z"` |
+| `[T]` | array |
+| `[String: T]`, `struct` | object |
+| `enum` with a `String` raw value | string |
+| `T?` | `null`, or `undefined` in a structure |
+
+## In the page
+
+<Code file="ConcertTicket/Sources/ConcertTicket/Frontend/main.js" section="Showing the ticket" />
+
+Three things to notice:
+
+- **A date arrives as text.** Make a `Date` of it.
+- **A `nil` in a structure is left out.** That's why the page compares `seat` with `undefined`.
+- **Money is in cents.** JavaScript's numbers can't hold every decimal exactly, but whole numbers are safe.
+
+## In the other direction
+
+<Code file="ConcertTicket/Sources/ConcertTicket/TicketWindow.swift" section="The window" />
+
+The page sends `"balcony"`, and Swift receives `.balcony`. The method changes a copy of the ticket, and assigns it once, so the page never sees a ticket for the balcony without a seat.
+
+## What doesn't cross
+
+- Types that aren't `Codable`, tuples and functions.
+- Enums without a raw value, or with associated values. Use a structure.
+- `NaN` and infinity, which don't exist in JSON.
+
+`sd-cli generate` tells you when it finds a type that it can't write.
+
+<Callout title="Remember">
+Use simple `Codable` structures. Dates arrive as text, and money goes in cents.
+</Callout>

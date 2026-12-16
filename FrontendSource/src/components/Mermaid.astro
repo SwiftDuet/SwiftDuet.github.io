@@ -1,0 +1,33 @@
+---
+// A Mermaid diagram, drawn in the browser so that its text is measured in the reader's own font. Mermaid is only loaded
+// by the pages that have a diagram. Without JavaScript, the page shows the diagram's source.
+interface Props {
+  code: string
+  caption: string
+}
+const { code, caption } = Astro.props
+---
+<figure class="figure">
+  <div class="figure__stage diagram" data-diagram><pre class="diagram__source">{code.trim()}</pre></div>
+  <figcaption class="figure__caption">{caption}</figcaption>
+</figure>
+
+<script>
+  const diagrams = document.querySelectorAll<HTMLElement>("[data-diagram]")
+  if (diagrams.length > 0) {
+    const { default: mermaid } = await import("mermaid")
+    const fontFamily = getComputedStyle(document.body).fontFamily
+    // The colours come from site.css, so that they follow the theme.
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      themeVariables: { fontFamily, fontSize: "15px" },
+      flowchart: { wrappingWidth: 260, nodeSpacing: 28, rankSpacing: 40, padding: 10 },
+      sequence: { mirrorActors: false, actorMargin: 64, messageMargin: 40, boxMargin: 8, width: 160, height: 44 },
+    })
+    for (const [index, diagram] of diagrams.entries()) {
+      const { svg } = await mermaid.render(`diagram-${index}`, diagram.textContent!.trim())
+      diagram.innerHTML = svg
+    }
+  }
+</script>

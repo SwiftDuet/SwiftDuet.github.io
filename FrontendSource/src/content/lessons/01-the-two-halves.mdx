@@ -1,0 +1,46 @@
+---
+number: 1
+---
+
+import LampDrawing from "../../figures/LampDrawing.astro"
+
+An application made with SwiftDuet has two halves, and each is good at something different.
+
+| Swift, the backend | The page, the frontend |
+|---|---|
+| Opens the windows | Draws what's inside them |
+| Keeps the state | Shows the state |
+| Decides what happens | Asks for things to happen |
+
+The page runs in the system's own web engine, in another process. So the two halves share no variables: they send each other messages.
+
+## One press of a switch
+
+This window shows a lamp. Follow what happens when you press its switch.
+
+<Animation title="Turning on the lamp" steps={[
+  "You press the switch. The page doesn't light the lamp: it asks Swift to.",
+  "Swift receives the request, and changes its state.",
+  "Swift tells the page the new state.",
+  "The page draws what it was told: a lamp that's on.",
+]}>
+  <LampDrawing />
+</Animation>
+
+The page never decides that the lamp is on. If Swift had refused, because the bulb was broken, the lamp would have stayed off, and the page would still be right.
+
+## The same lamp, in code
+
+<Duet swift="Lamp/Sources/Lamp/LampWindow.swift" swiftSection="The lamp" web="Lamp/Sources/Lamp/Frontend/main.js" webSection="The page's half" bridge="The state goes one way, and the requests go the other" />
+
+`@Tell` publishes a property to the page, and `@Invocable` lets the page call a method. You'll write your own in <Lesson number={4} /> and <Lesson number={5} />. For now, look for what's missing: the page has no variable that says whether the lamp is on.
+
+## What you gain
+
+- **One source of truth.** There's only one copy of the state to get right, and it's in Swift.
+- **A page that can come and go.** If it's loaded again, Swift sends it the state, and nothing is lost.
+- **Any frontend you like.** Plain HTML, React or Svelte: it only has to show the state and ask for changes.
+
+<Callout title="Remember">
+State lives in Swift. The page shows it, and asks for changes.
+</Callout>

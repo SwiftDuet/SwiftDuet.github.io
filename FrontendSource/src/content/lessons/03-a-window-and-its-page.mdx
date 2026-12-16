@@ -1,0 +1,68 @@
+---
+number: 3
+---
+
+import PostcardDrawing from "../../figures/PostcardDrawing.astro"
+
+In <Lesson number={2} />, the page was two lines of HTML in the middle of the Swift code. A real page has files of its own. This one is a postcard, made of three.
+
+## The files of the page
+
+Put them in a directory of the target, such as `Frontend`:
+
+export const tree = `Sources/Postcard/
+    App.swift
+    PostcardWindow.swift
+    Frontend/
+        index.html
+        lighthouse.svg
+        style.css`
+
+<Code language="text" title="The target" code={tree} />
+
+`index.html` is ordinary HTML, and names the other files by their relative paths:
+
+<Code file="Postcard/Sources/Postcard/Frontend/index.html" />
+
+Then ask Swift to take the directory with the application, in `Package.swift`:
+
+export const manifest = `.executableTarget(
+    name: "Postcard",
+    dependencies: [
+        .product(name: "SwiftDuet", package: "SwiftDuet"),
+    ],
+    resources: [.copy("Frontend")]
+),`
+
+<Code language="swift" title="Package.swift" code={manifest} />
+
+## The window
+
+<Code file="Postcard/Sources/Postcard/PostcardWindow.swift" section="The window" />
+
+`LocalPage` is a page whose files are in a directory: the one that has the index file. The window starts there. `Bundle.module` knows where Swift put the directory:
+
+<Code file="Postcard/Sources/Postcard/PostcardWindow.swift" section="The index file" />
+
+## How the files reach the page
+
+<Animation title="Loading the postcard" steps={[
+  "The window asks for its first file, index.html.",
+  "SwiftDuet reads it from the directory, and sends it.",
+  "index.html needs two more files, so the page asks for them.",
+  "Now the page is complete, and the window appears.",
+]}>
+  <PostcardDrawing />
+</Animation>
+
+It works as it does on the web, but there's no server: SwiftDuet answers the requests inside your application, and nothing goes through the network.
+
+## Good to know
+
+- **Use relative paths**, such as `style.css` or `images/logo.svg`. The page's address isn't the same on every platform.
+- **The whole directory is served**, with its subdirectories, and nothing outside it.
+- **The size is the page's**, without the title bar. If you don't give one, the window takes the size of its page when it first loads.
+
+<Callout title="Remember">
+A window says what it shows in `page`. `LocalPage` shows an index file, and the files beside it.
+</Callout>

@@ -1,0 +1,35 @@
+---
+// Lesson 3: how the files of a page reach its window. The steps, from data-step: 1, the window asks for the index file;
+// 2, it arrives; 3, the page asks for the others; 4, they arrive, and the window appears.
+import Halves from "./Halves.astro"
+import Message from "./Message.astro"
+---
+<Halves class="postcard" label="A directory with the files of a page, and the window that asks for them" object="Frontend/">
+  <g slot="swift">
+    <text class="code" x="20" y="112">index.html</text>
+    <text class="code" x="20" y="136">lighthouse.svg</text>
+    <text class="code" x="20" y="160">style.css</text>
+  </g>
+  <g slot="between">
+    <Message class="postcard-1" from="web" text="index.html" />
+    <Message class="postcard-2" from="swift" text="index.html" />
+    <Message class="postcard-3" from="web" text="style.css" />
+    <Message class="postcard-3" from="web" text="lighthouse.svg" y={68.5} />
+    <Message class="postcard-4" from="swift" text="style.css" />
+    <Message class="postcard-4" from="swift" text="lighthouse.svg" y={182.5} />
+  </g>
+  <g slot="page" class="postcard-page">
+    <path d="M432 168l4-60h12l4 60zM434.500 128h15M433 148h18M433 108h18M437 108V98h10v10M434 98l8-7 8 7z" />
+    <path d="M430 102l-34-8M430 104l-34 8M454 102l34-8M454 104l34 8M392 174q7-5 14 0t14 0 14 0 14 0 14 0 14 0 14 0" />
+    <text class="middle" x="442" y="202">Wish you were here.</text>
+  </g>
+</Halves>
+
+<style is:global>
+  .postcard .postcard-page text { font: italic 13px Georgia, serif; }
+  .postcard .postcard-page { visibility: hidden; }
+  .postcard .window { stroke-dasharray: 3 4; }
+  [data-step="1"] .postcard-1, [data-step="2"] .postcard-2, [data-step="3"] .postcard-3, [data-step="4"] .postcard-4 { animation: drawing-cross 1.5s ease-in-out both; }
+  [data-step="4"] .postcard .postcard-page { visibility: visible; animation: drawing-appear 0.2s 1.5s both; }
+  [data-step="4"] .postcard .window { stroke-dasharray: none; }
+</style>

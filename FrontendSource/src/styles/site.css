@@ -1,0 +1,150 @@
+/* What the site adds to SwiftDuet's design system (src/design): the pages' layout, the drawings and the diagrams.
+   Every value is one of the system's tokens, or is derived from one. */
+
+:root { --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, "Noto Serif Display", Georgia, serif; }
+html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
+
+.skip-link { position: absolute; left: var(--space-5); top: -100px; z-index: 20; background: var(--paper); }
+.skip-link:focus { top: var(--space-3); }
+
+.footer-theme { margin-top: var(--space-4); }
+.sd-footer { margin-top: var(--space-9); }
+@media (max-width: 640px) {
+  .sd-site-header__inner { gap: var(--space-4); padding: 0 var(--space-4); }
+  .sd-site-header__end { display: none; }
+}
+
+/* ---- Home ------------------------------------------------------------------------------------------------------- */
+.home__emblem { display: flex; justify-content: center; }
+.home__emblem .sd-emblem, .home__emblem .sd-emblem__art { width: 100%; max-width: 480px; }
+.home__plan { box-sizing: border-box; max-width: calc(var(--content-width) + 2 * var(--space-5)); margin: 0 auto; padding: 0 var(--space-5); }
+.home__note { margin: 0 0 var(--space-8); font: var(--text-reading-body); }
+.home__plan .sd-staff { margin: var(--space-8) 0; }
+.home__group h2 { margin: 0; }
+.home__description { margin: var(--space-1) 0 var(--space-5); color: var(--ink-muted); font: var(--text-reading-body); }
+.home__lessons { list-style: none; margin: 0; padding: 0; }
+.home__lesson {
+  display: grid; grid-template-columns: var(--space-6) 1fr; column-gap: var(--space-3);
+  padding: var(--space-4) 0; border-top: var(--line-width) solid var(--rule);
+}
+.home__number { font-size: 17px; line-height: 26px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.home__title { margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.home__title > span { color: var(--ink-muted); }
+.home__title .sd-code-inline { color: inherit; }
+.home__summary { margin: var(--space-1) 0 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
+.home__summary .sd-code-inline { color: inherit; }
+
+/* ---- Lesson ------------------------------------------------------------------------------------------------------ */
+.lesson-page {
+  box-sizing: border-box; display: grid; grid-template-columns: var(--docs-nav-width) minmax(0, 1fr);
+  max-width: var(--wide-width); margin: 0 auto; padding: 0 var(--space-5);
+}
+.lessons-nav { position: sticky; top: var(--header-height); align-self: start; height: calc(100vh - var(--header-height)); overflow-y: auto; border-right: var(--line-width) solid var(--rule); }
+.lessons-nav__summary { display: none; }
+.lessons-nav .sd-docsnav { padding-left: 0; }
+.lessons-nav .sd-docsnav__heading, .lessons-nav .sd-docsnav__link { padding-left: 2px; }
+.lessons-nav .sd-docsnav__link { align-items: baseline; }
+.lessons-nav .sd-docsnav__label .sd-code-inline { color: inherit; }
+.lessons-nav__number { flex: none; width: 20px; color: var(--ink-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lessons-nav__unwritten { color: var(--ink-muted); }
+.lessons-nav .lessons-nav__unwritten:hover .sd-docsnav__label { text-decoration: none; }
+
+.lesson { min-width: 0; padding: var(--space-7) 0 0 var(--space-7); }
+.lesson .sd-prose__lead { margin-bottom: var(--space-5); }
+.lesson .sd-prose__lead code { color: inherit; }
+.lesson__number { margin: 0 0 var(--space-2) !important; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-muted); }
+.lesson h1 code, .lesson h2 code { font-size: 0.82em; }
+.lesson .sd-prose a code { color: inherit; }
+.lesson .sd-prose :is(h2, h3) { text-wrap: balance; }
+.lesson__pager {
+  display: flex; justify-content: space-between; gap: var(--space-5); max-width: var(--content-width);
+  margin-top: var(--space-7); padding-top: var(--space-5); border-top: var(--line-width) solid var(--rule);
+}
+.lesson__pager-link { color: var(--primo); text-decoration: none; }
+.lesson__pager-title { text-decoration: underline; text-decoration-thickness: var(--line-width); text-underline-offset: 4px; }
+.lesson__pager-link:hover { color: var(--primo-hover); }
+.lesson__pager-link:hover .lesson__pager-title { text-decoration-style: double; }
+.lesson__pager-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 2px; }
+.lesson__pager-link--next { margin-left: auto; text-align: right; }
+.lesson__pager-label { display: block; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.lesson__pager-link .sd-code-inline { color: inherit; }
+
+.lesson .sd-callout p { margin: 0; }
+
+.lesson .sd-prose table { width: 100%; margin: 0 0 var(--space-5); border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.lesson .sd-prose :is(th, td) { padding: var(--space-2) var(--space-4) var(--space-2) 0; border-bottom: var(--line-width) solid var(--rule); text-align: left; vertical-align: top; }
+.lesson .sd-prose th { font-weight: 600; border-bottom-color: var(--rule-strong); }
+
+@media (max-width: 880px) {
+  .lesson-page { display: block; }
+  .lessons-nav { position: static; height: auto; border-right: 0; border-bottom: var(--line-width) solid var(--rule); }
+  .lessons-nav__summary { display: list-item; padding: var(--space-3) 0; font-weight: 600; cursor: pointer; }
+  .lessons-nav__summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .lessons-nav .sd-docsnav { width: auto; padding: 0 0 var(--space-5); }
+  .lesson { padding: var(--space-6) 0 0; }
+}
+
+/* ---- Drawings: lines in the voices' colours, with the system's text ------------------------------------------------ */
+.figure, .animation { display: block; margin: var(--space-5) 0; border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); }
+.figure__stage, .animation__stage { padding: var(--space-5) var(--space-4); overflow-x: auto; }
+.figure__caption { padding: var(--space-2) var(--space-4); border-top: var(--line-width) solid var(--rule); font: var(--text-ui-caption); color: var(--ink-muted); }
+
+.drawing { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.drawing text { fill: var(--ink); stroke: none; font-family: var(--font-ui); font-size: 14px; }
+.drawing .code { font-family: var(--font-mono); font-size: 13px; }
+.drawing .value { font-family: var(--font-mono); font-size: 26px; }
+.drawing .muted { fill: var(--ink-muted); }
+.drawing .strong { font-weight: 600; }
+.drawing .middle { text-anchor: middle; }
+.drawing .rule { stroke: var(--rule-strong); }
+.drawing .secondo { stroke: var(--secondo); }
+.drawing .primo { stroke: var(--primo); }
+.drawing text.secondo { fill: var(--secondo); stroke: none; }
+.drawing text.primo { fill: var(--primo); stroke: none; }
+.drawing .ground { fill: var(--paper); }
+
+/* ---- Animations: they move only when the reader asks ----------------------------------------------------------------- */
+.animation__head {
+  display: flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-1) 0 var(--space-4);
+  border-bottom: var(--line-width) solid var(--rule);
+}
+.animation__title { flex: 1; font-size: 12px; line-height: 16px; font-weight: 600; }
+.animation__steps { margin: 0 !important; padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + 20px) !important; border-top: var(--line-width) solid var(--rule); font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+.animation__steps > li[aria-current="step"] { color: var(--ink); font-weight: 600; }
+
+@keyframes drawing-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawing-vanish { from { opacity: 1; } to { opacity: 0; } }
+/* A message crosses from one half to the other: --way is how far, in the drawing's units. */
+@keyframes drawing-cross {
+  from { opacity: 0; transform: translateX(0); }
+  15% { opacity: 1; transform: translateX(0); }
+  to { opacity: 1; transform: translateX(var(--way)); }
+}
+.drawing .message { opacity: 0; }
+
+/* ---- Diagrams: Mermaid's shapes, in the system's lines ---------------------------------------------------------------- */
+.diagram svg { display: block; min-width: 480px; max-width: 640px !important; margin: 0 auto; }
+.diagram__source { margin: 0; font: var(--text-code-block); color: var(--ink-muted); }
+.diagram svg * { filter: none !important; }
+.diagram .actor { fill: var(--paper) !important; stroke: var(--rule-strong) !important; stroke-width: 1px !important; }
+.diagram text.actor, .diagram text.actor > tspan { fill: var(--ink) !important; stroke: none !important; font-family: var(--font-mono) !important; }
+.diagram .actor-line { stroke: var(--rule-strong) !important; stroke-width: 1px !important; }
+.diagram .messageText { fill: var(--ink) !important; stroke: none !important; font-family: var(--font-mono) !important; }
+.diagram :is(.messageLine0, .messageLine1) { stroke: var(--ink) !important; stroke-width: 1px !important; }
+.diagram marker path { fill: var(--ink) !important; stroke: var(--ink) !important; }
+.diagram .note { fill: var(--paper) !important; stroke: var(--rule) !important; }
+.diagram :is(.noteText, .noteText > tspan) { fill: var(--ink-muted) !important; stroke: none !important; }
+.diagram .node :is(rect, polygon, path) { fill: var(--paper) !important; stroke: var(--rule-strong) !important; stroke-width: 1px !important; }
+.diagram .flowchart-link { stroke: var(--ink) !important; stroke-width: 1px !important; }
+.diagram :is(.nodeLabel, .edgeLabel, .edgeLabel p, .label text) { color: var(--ink) !important; fill: var(--ink) !important; }
+.diagram :is(.edgeLabel, .edgeLabel p, .labelBkg) { background: var(--paper) !important; }
+.diagram .nodeLabel p, .diagram .edgeLabel p { margin: 0; font-size: 14px; line-height: 20px; }
+
+@media (max-width: 640px) {
+  .lesson .sd-prose table { display: block; overflow-x: auto; }
+  .figure, .animation { margin-left: calc(-1 * var(--space-5)); margin-right: calc(-1 * var(--space-5)); border-left: 0; border-right: 0; border-radius: 0; }
+  .figure__stage, .animation__stage { padding: var(--space-4) var(--space-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawing * { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
