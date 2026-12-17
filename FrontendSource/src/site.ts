@@ -2,7 +2,7 @@
 export const tagline = "Native desktop apps with Swift for your logic and web technologies for your UI."
 
 /** The version of SwiftDuet that the site is written for, which the examples depend on. */
-export const swiftDuetVersion = "1.0.0"
+export const swiftDuetVersion = "1.0.1"
 
 /** The application that the home page offers to try, by its repository on GitHub. */
 export const sample = { name: "DuetPaint", repository: "SwiftDuet/DuetPaint" }

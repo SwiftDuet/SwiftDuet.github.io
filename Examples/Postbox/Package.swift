@@ -6,7 +6,7 @@ let package = Package(
     name: "Postbox",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.0.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.0.1"),
     ],
     targets: [
         // sd-cli bundle writes AppIdentity.swift here
