@@ -82,7 +82,6 @@
 }
 [data-motion="stage"] .overture__opening { position: absolute; inset: 0; justify-content: center; padding: 0 var(--space-5) var(--space-5); }
 [data-motion="stage"] .overture__emblem { width: clamp(400px, (100vh - 392px) * 1.983, 820px); transform-origin: 0 0; will-change: transform; }
-@media (max-width: 1140px) { [data-motion="stage"] .overture__emblem { width: clamp(300px, (100vh - 456px) * 1.983, 820px); } }
 [data-motion="stage"] .overture__title { opacity: calc(1 - var(--leave)); }
 [data-motion="stage"] .overture__duet { position: absolute; left: var(--margin); bottom: var(--floor); width: var(--inner); }
 [data-motion="stage"] .overture__duet { clip-path: inset(0 calc(50% * (1 - var(--frame)))); }
