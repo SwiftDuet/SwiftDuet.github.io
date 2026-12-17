@@ -1,11 +1,11 @@
 ---
 // Lesson 15: the same page, from Vite's development server while you work, and from the application's files at the end.
 const ways = [
-  { y: 8, command: "npm run dev", home: "Vite’s server", note: "while you work", page: "ExternalPage" },
-  { y: 108, command: "npm run build", home: "Frontend/", note: "in the final build", page: "LocalPage" },
+  { y: 8, command: "npm run dev", home: "Vite dev server", note: "in development", page: "ExternalPage" },
+  { y: 108, command: "npm run build", home: "Frontend/", note: "in production", page: "LocalPage" },
 ]
 ---
-<svg class="drawing homes" viewBox="0 0 520 178" role="img" aria-label="npm run dev serves FrontendSource from Vite's server, which ExternalPage shows while you work. npm run build writes it to the Frontend directory, which LocalPage shows in the final build.">
+<svg class="drawing homes" viewBox="0 0 520 178" role="img" aria-label="npm run dev serves FrontendSource through the Vite dev server for ExternalPage during development. npm run build outputs static files to Frontend/ for LocalPage in production.">
   <rect class="primo" x="0.500" y="68.500" width="138" height="54" rx="6" />
   <text class="code middle" x="69.500" y="100">FrontendSource/</text>
   {ways.map((way, index) => (

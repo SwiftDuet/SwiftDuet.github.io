@@ -81,7 +81,7 @@ const { title, steps } = Astro.props
 
     #label() {
       this.#play.textContent = this.#timer !== 0 ? "Pause" : this.#step === this.#last ? "Play Again" : "Play"
-      this.#next.textContent = this.#step === this.#last ? "Back to the Start" : "Next Step"
+      this.#next.textContent = this.#step === this.#last ? "Start Over" : "Next Step"
     }
   }
   customElements.define("step-animation", StepAnimation)

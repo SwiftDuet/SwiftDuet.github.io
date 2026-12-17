@@ -10,8 +10,8 @@ const types = module.slice(module.indexOf("export type"), module.indexOf("\ncons
 ---
 <section class="tool">
   <div class="tool__head">
-    <h2 class="display-lg">One tool for the rest</h2>
-    <p class="reading-body">SwiftDuet comes with <code class="sd-code-inline">sd-cli</code>. <code class="sd-code-inline">swift run</code> builds it from the version of SwiftDuet that your package uses, so there’s nothing to install.</p>
+    <h2 class="display-lg">One tool from code to release</h2>
+    <p class="reading-body">SwiftDuet includes <code class="sd-code-inline">sd-cli</code>. Run it with <code class="sd-code-inline">swift run</code> so it always matches your package’s SwiftDuet version, with nothing to install.</p>
   </div>
 
   <div class="tool__row" data-draw>
@@ -24,8 +24,8 @@ const types = module.slice(module.indexOf("export type"), module.indexOf("\ncons
         <g class="tool__carried"><path d="M11.5 36.5h38" style="--wait: 0; --rise: -13.5px" /><path d="M11.5 48.5h50" style="--wait: 1; --rise: -25.5px" /><path d="M11.5 60.5h30" style="--wait: 2; --rise: -37.5px" /><path d="M11.5 72.5h46" style="--wait: 3; --rise: -49.5px" /><path d="M11.5 84.5h22" style="--wait: 4; --rise: -61.5px" /></g>
         <text class="code" x="0" y="122">VendingMachine.swift</text>
         <text class="code" x="200" y="122">VendingMachine.ts</text></svg>
-      <h3 class="ui-title">The types, on both sides</h3>
-      <p><code class="sd-code-inline">sd-cli generate</code> reads the Swift declarations and writes the TypeScript, or the JavaScript, that the page imports. Your editor catches a misspelt name as you type.</p>
+      <h3 class="ui-title">Typed bindings on both sides</h3>
+      <p><code class="sd-code-inline">sd-cli generate</code> reads your Swift declarations and generates TypeScript or JavaScript bindings for the page, catching typos and type mismatches in your editor.</p>
       <p class="tool__command"><span class="sd-code-prompt" aria-hidden="true">$ </span>swift run sd-cli generate Sources</p>
     </div>
     <Code title="VendingMachine.ts" language="ts" code={types} />
@@ -38,8 +38,8 @@ const types = module.slice(module.indexOf("export type"), module.indexOf("\ncons
         <g class="tool__tape">
         <svg x="20" y="8.5" width="132" height="96" viewBox="2 8 44 32"><path pathLength="1" d="M7 10h34a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" /><rect pathLength="1" x="8.5" y="13.5" width="31" height="14" rx="1.5" /><path pathLength="1" d="M11 16.5h26" /><rect pathLength="1" x="15" y="19" width="18" height="6" rx="3" /><circle pathLength="1" cx="19" cy="22" r="1.6" /><circle pathLength="1" cx="29" cy="22" r="1.6" /><path pathLength="1" d="M21.5 22h5" /><path pathLength="1" d="M12 38l2.5-5.5h19L36 38" /><circle pathLength="1" cx="19.5" cy="35" r="1" /><circle pathLength="1" cx="28.5" cy="35" r="1" /><circle pathLength="1" cx="7" cy="13" r=".6" /><circle pathLength="1" cx="41" cy="13" r=".6" /><circle pathLength="1" cx="7" cy="35" r=".6" /><circle pathLength="1" cx="41" cy="35" r=".6" /></svg></g>
         <text class="code" x="0" y="128">VendingMachine</text></svg>
-      <h3 class="ui-title">The whole page, in one file</h3>
-      <p><code class="sd-code-inline">sd-cli cassette</code> packs the files of the frontend into a single compressed one, a cassette. The executable can carry it inside, so there are no loose files to lose.</p>
+      <h3 class="ui-title">Your entire frontend in one file</h3>
+      <p><code class="sd-code-inline">sd-cli cassette</code> bundles your frontend into a single compressed cassette archive. Embed it directly inside your executable so you never have to ship loose web files.</p>
       <p class="tool__command"><span class="sd-code-prompt" aria-hidden="true">$ </span>swift run sd-cli cassette pack Sources/Frontend <span class="tool__option">-o</span> Sources/FrontendCassette/Main.cassette <span class="tool__option">--c-source</span></p>
     </div>
     <Code title="VendingMachine.swift" language="swift" code={readExampleTo("SodaMachine/Sources/SodaMachine/VendingMachine.swift", "var page")} highlight={["CassettePage()"]} />
@@ -54,8 +54,8 @@ const types = module.slice(module.indexOf("export type"), module.indexOf("\ncons
         <mask id="tool-bundle-3" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff" /><path d="M9 24.5l-5 6.5 15 7.5 5-6.5z M39 24.5l5 6.5-15 7.5-5-6.5z" fill="#000" stroke="none" /></mask></defs><path pathLength="1" d="M9 24.5L24 17 20 10.5 5.5 18z M24 17l15 7.5 3.5-6.5L28 10.5z M24 17v7" mask="url(#tool-bundle-1)" />
         <g mask="url(#tool-bundle-2)">
         <path class="tool__down" d="M24 1.5v21M18.5 17l5.5 5.5 5.5-5.5" /></g><path pathLength="1" d="M9 24.5L24 32v14L9 38.5z M24 32l15-7.5v14L24 46z" mask="url(#tool-bundle-3)" /><path pathLength="1" d="M9 24.5l-5 6.5 15 7.5 5-6.5z M39 24.5l5 6.5-15 7.5-5-6.5z" /></svg>
-      <h3 class="ui-title">Ready for other people’s computers</h3>
-      <p><code class="sd-code-inline">sd-cli bundle</code> makes what you distribute: an application bundle on macOS, and a folder or a single executable on Windows and Linux, with the licences that it needs.</p>
+      <h3 class="ui-title">Ready to ship on every platform</h3>
+      <p><code class="sd-code-inline">sd-cli bundle</code> builds distributable apps: a <code class="sd-code-inline">.app</code> bundle on macOS, or a folder or single executable on Windows and Linux, with required licenses included.</p>
       <p class="tool__command"><span class="sd-code-prompt" aria-hidden="true">$ </span>swift run sd-cli bundle -p Mac -o Distributables</p>
     </div>
     <Code file="SodaMachine/Distribute.yaml" section="The application, and the Mac" />

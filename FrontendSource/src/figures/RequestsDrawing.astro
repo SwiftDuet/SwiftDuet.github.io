@@ -2,14 +2,14 @@
 // Lesson 31: the page asks for the document and for each image, and Swift makes each answer.
 const requests = [
   { path: "/", answer: "HTML", y: 62 },
-  { path: "/france.svg", answer: "a drawing", y: 106 },
+  { path: "/france.svg", answer: "SVG image", y: 106 },
   { path: "/nowhere.svg", answer: ".notFound", y: 150 },
 ]
 ---
-<svg class="drawing requests" viewBox="0 0 520 184" role="img" aria-label="The page asks for the root, and gets HTML; for france.svg, and gets a drawing; and for nowhere.svg, which isn't found">
-  <text class="primo strong" x="0" y="18">Web asks</text>
+<svg class="drawing requests" viewBox="0 0 520 184" role="img" aria-label="The page requests /, receiving HTML; /france.svg, receiving an SVG image; and /nowhere.svg, receiving .notFound">
+  <text class="primo strong" x="0" y="18">Web requests</text>
   <path class="primo" d="M0 28.500h140M0 31.500h140" />
-  <text class="secondo strong" x="300" y="18">Swift answers</text>
+  <text class="secondo strong" x="300" y="18">Swift responds</text>
   <path class="secondo" d="M300 28.500h140M300 31.500h140" />
   {requests.map((request, index) => (
     <Fragment>

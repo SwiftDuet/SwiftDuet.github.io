@@ -3,11 +3,11 @@
 const steps = [
   { name: "Build", note: "Name Tag.app" },
   { name: "Sign", note: "with your certificate" },
-  { name: "Notarise", note: "Apple checks it" },
+  { name: "Notarize", note: "Apple verifies" },
   { name: "Zip", note: "NameTag.zip" },
 ]
 ---
-<svg class="drawing release" viewBox="0 0 520 70" role="img" aria-label="sd-cli bundle builds Name Tag.app, signs it with your certificate, sends it to Apple to be notarised, and zips it">
+<svg class="drawing release" viewBox="0 0 520 70" role="img" aria-label="sd-cli bundle builds Name Tag.app, signs it with your certificate, submits it to Apple for notarization, and archives it as a zip">
   {steps.map((step, index) => (
     <Fragment>
       <rect class={index === 2 ? "rule" : "secondo"} x={0.5 + index * 134} y="8.500" width="116" height="52" rx="6" />

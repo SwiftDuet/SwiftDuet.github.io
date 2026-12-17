@@ -36,17 +36,17 @@ const codeOf = (index: number, moment: string) => panes[index].lines.filter(line
 const ways = [
   {
     name: "@Tell", way: "tell", voice: "secondo",
-    text: "Swift publishes. A coin goes in, the credit changes, and the page shows it.",
+    text: "Swift pushes state to the page. When a coin updates credit, the UI reflects it.",
     code: [{ voice: "secondo", text: codeOf(0, "tell")[0] }, { voice: "primo", text: codeOf(1, "tell")[0] }],
   },
   {
     name: "@Invocable", way: "invoke", voice: "primo",
-    text: "The page requests. Someone presses Cola, and Swift takes the order, or refuses it.",
+    text: "The page calls Swift methods. Click Cola, and Swift processes or rejects the order.",
     code: [{ voice: "primo", text: codeOf(1, "request").at(-1)! }, { voice: "secondo", text: codeOf(0, "order")[0].replace(/ \{$/, "") }],
   },
   {
     name: "@Ask", way: "ask", voice: "duet",
-    text: "Swift asks, and waits. Only the page can find out if the customer wants a receipt.",
+    text: "Swift queries the page and awaits a reply, like asking if the user wants a receipt.",
     code: [{ voice: "secondo", text: codeOf(0, "ask")[0] }, { voice: "primo", text: codeOf(1, "ask").join(" ") }],
   },
 ]
@@ -72,7 +72,7 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
         <h1 class="display-xl"><span>Swift and the web,</span> <span><em>in duet</em></span></h1>
         <p class="lead">{tagline}</p>
         <div class="landing__actions">
-          <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create Your First Application</a>
+          <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create Your First App</a>
           <a class="sd-button sd-button--secondary sd-button--lg" href={href("Learn/")}>Start the Lessons</a>
           <SampleDownload />
         </div>
@@ -82,11 +82,11 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
 
     <div class="overture__reason overture__reason--swift">
       <h2 class="display-md">Why Swift</h2>
-      <p>Software can now be made without writing the code, but someone still has to understand it. Swift invites people to read it, catches mistakes as it compiles, and runs as native code.</p>
+      <p>Swift is easy to read, catches bugs at compile time, and compiles to fast native code. Whether written by hand or with AI, your app logic stays clear and safe.</p>
     </div>
     <div class="overture__reason overture__reason--web">
       <h2 class="display-md">Why the web</h2>
-      <p>Nothing is better at a rich document, or at giving an application the look of its brand. The engine comes with the system, and many engineers and designers already know it well.</p>
+      <p>HTML and CSS excel at rich layouts and custom design. Every OS already includes a web engine, and engineers and designers already know how to build with it.</p>
     </div>
 
     <figure class="sd-duet overture__duet">
@@ -101,7 +101,7 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
       ))}
       <figcaption class="sd-duet__bridge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h15.5M16 4l3.5 3.5L16 11" /><path d="M20 16.5H4.5M8 13l-3.5 3.5L8 20" /></svg>
-        <span><code>sd-cli generate</code> reads the Swift and writes VendingMachine.ts, so the two sides share their types</span>
+        <span><code>sd-cli generate</code> writes <code>VendingMachine.ts</code> from your Swift code so both sides stay type-safe</span>
       </figcaption>
     </figure>
 
@@ -136,7 +136,7 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
             })}
           </svg>
         </div>
-        <svg class="drawing machine overture__window" viewBox="0 0 540 336" role="img" aria-label="The window of the vending machine: three sodas, their buttons, the credit and the tray">
+        <svg class="drawing machine overture__window" viewBox="0 0 540 336" role="img" aria-label="Vending machine window showing three sodas, selection buttons, a credit display, and a pickup tray">
           <g class="machine__frame secondo">
             <rect pathLength="1" x=".5" y=".5" width="539" height="335" rx="10" /><path pathLength="1" d="M.5 28.5h539" />
             <circle cx="18" cy="14.5" r="5" /><circle cx="36" cy="14.5" r="5" /><circle cx="54" cy="14.5" r="5" /><text class="strong middle" x="270" y="19">Vending machine</text>

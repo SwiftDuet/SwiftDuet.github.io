@@ -1,12 +1,12 @@
 ---
 // Lesson 16: the three things that can run sd-cli generate.
 const ways = [
-  { y: 8.5, when: "You save", way: "--watch" },
-  { y: 68.5, when: "You build", way: "the build-tool plugin" },
-  { y: 128.5, when: "You ask", way: "the command plugin" },
+  { y: 8.5, when: "On save", way: "--watch" },
+  { y: 68.5, when: "On build", way: "build-tool plugin" },
+  { y: 128.5, when: "On demand", way: "command plugin" },
 ]
 ---
-<svg class="drawing triggers" viewBox="0 0 520 188" role="img" aria-label="Saving a file, building the package or asking with a command all run sd-cli generate, which writes DiceWindow.js">
+<svg class="drawing triggers" viewBox="0 0 520 188" role="img" aria-label="Saving a file (--watch), building the package (build-tool plugin), or running the command plugin all invoke sd-cli generate to write DiceWindow.js">
   {ways.map(way => (
     <Fragment>
       <rect class="secondo" x="8.5" y={way.y} width="164" height="50" rx="6" />

@@ -6,9 +6,9 @@
 import { sample } from "../site"
 
 const systems = [
-  { id: "Mac", name: "macOS", needs: "14 or later, on Apple silicon or Intel" },
-  { id: "Windows", name: "Windows", needs: "10 or 11, on x64" },
-  { id: "Linux", name: "Linux", needs: "On x64, with GTK 4 and WebKitGTK" },
+  { id: "Mac", name: "macOS", needs: "14 or later (Apple Silicon or Intel)" },
+  { id: "Windows", name: "Windows", needs: "10 or 11 (x64)" },
+  { id: "Linux", name: "Linux", needs: "x64, requires GTK 4 and WebKitGTK" },
 ]
 ---
 <sample-download class="sample" data-repository={sample.repository}>
@@ -17,7 +17,7 @@ const systems = [
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4" /></svg>
   </button>
   <div id="sample-systems" class="sd-popover sample__systems" popover>
-    <p class="sample__about">{sample.name}, a paint program made with SwiftDuet</p>
+    <p class="sample__about">{sample.name}, a sample paint app built with SwiftDuet</p>
     <ul>
       {systems.map(system => (
         <li>
@@ -27,7 +27,7 @@ const systems = [
         </li>
       ))}
     </ul>
-    <p class="sample__note">It isn’t signed for Windows, which may block it the first time you open it.</p>
+    <p class="sample__note">The Windows build is unsigned, so Windows may block it on first launch.</p>
   </div>
 </sample-download>
 

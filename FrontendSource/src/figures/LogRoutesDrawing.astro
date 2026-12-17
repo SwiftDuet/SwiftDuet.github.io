@@ -2,12 +2,12 @@
 // Lesson 24: where the messages go: to the system's log on macOS; on Windows and Linux, to the terminal or, with the trait
 // WithAppleSwiftLog, to swift-log, whose handler the application chooses.
 const places = [
-  { y: 8.5, system: "macOS", place: "The system’s log" },
-  { y: 70.5, system: "Windows and Linux", place: "The terminal" },
-  { y: 132.5, system: "With the trait", place: "Wherever you want" },
+  { y: 8.5, system: "macOS", place: "System log" },
+  { y: 70.5, system: "Windows and Linux", place: "Terminal" },
+  { y: 132.5, system: "With the trait", place: "Custom handler" },
 ]
 ---
-<svg class="drawing routes" viewBox="0 0 520 182" role="img" aria-label="SDLogger writes to the system's log on macOS, and to the terminal on Windows and Linux. With the trait WithAppleSwiftLog, it gives the messages of Windows and Linux to swift-log, which sends them wherever you want.">
+<svg class="drawing routes" viewBox="0 0 520 182" role="img" aria-label="SDLogger writes to the system log on macOS and to the terminal on Windows and Linux. With the WithAppleSwiftLog trait, Windows and Linux logs route through swift-log to a custom handler.">
   <rect class="secondo" x="0.500" y="70.500" width="92" height="40" rx="6" />
   <text class="code middle" x="46.500" y="95">SDLogger</text>
   <path d="M98 90.500h24M122 28.500v124M122 28.500h22M138 23.500l6 5-6 5M122 90.500h22M138 85.500l6 5-6 5M122 152.500h22M138 147.500l6 5-6 5" />

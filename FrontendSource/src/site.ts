@@ -1,5 +1,5 @@
 /** What SwiftDuet is, in a sentence. */
-export const tagline = "Multi-platform applications, with UIs based on Web technologies for the Swift programmer."
+export const tagline = "Native desktop apps with Swift for your logic and web technologies for your UI."
 
 /** The version of SwiftDuet that the site is written for, which the examples depend on. */
 export const swiftDuetVersion = "1.0.0"

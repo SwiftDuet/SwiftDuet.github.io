@@ -10,7 +10,7 @@ const { section } = Astro.props
 ---
 <header class="sd-site-header">
   <div class="sd-site-header__inner">
-    <a class="sd-site-header__home" href={href()} aria-label="SwiftDuet, home"><Wordmark /></a>
+    <a class="sd-site-header__home" href={href()} aria-label="SwiftDuet home"><Wordmark /></a>
     <nav class="sd-site-header__nav" aria-label="Main">
       <ul class="sd-site-header__links">
         <li><a class="sd-site-header__link" href={href("Learn/")} aria-current={section === "learn" ? "page" : undefined}>Learn</a></li>
@@ -20,7 +20,7 @@ const { section } = Astro.props
       </ul>
     </nav>
     <div class="sd-site-header__end">
-      <span class="sd-badge sd-badge--neutral" title={`This site is written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
+      <span class="sd-badge sd-badge--neutral" title={`Written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
       {section === "home" && <a class="sd-button sd-button--secondary sd-button--sm" href="#start">Get Started</a>}
     </div>
   </div>

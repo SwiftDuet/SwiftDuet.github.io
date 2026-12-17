@@ -2,11 +2,11 @@
 // Lesson 22: the three kinds of thing that the clipboard can have, and how to write and read each.
 const kinds = [
   { name: "Text", write: "setText(_:)", read: "text()", icon: "M0 4h24M0 12h24M0 20h15" },
-  { name: "A picture", write: "setPNGImage(_:)", read: "pngImage()", icon: "M0 1h24v21H0zM2 19l7-8 5 5 3-3 5 6" },
+  { name: "PNG image", write: "setPNGImage(_:)", read: "pngImage()", icon: "M0 1h24v21H0zM2 19l7-8 5 5 3-3 5 6" },
   { name: "Files", write: "setFileURLs(_:)", read: "fileURLs()", icon: "M3 0h12l6 6v17H3zM15 0v6h6" },
 ]
 ---
-<svg class="drawing clipboard" viewBox="0 0 520 206" role="img" aria-label="The clipboard can have text, a picture or files. Each has a method to write it and another to read it.">
+<svg class="drawing clipboard" viewBox="0 0 520 206" role="img" aria-label="The clipboard supports text, PNG images, and file URLs, each with paired write and read methods.">
   <rect class="rule" x="200.500" y="30.500" width="119" height="168" rx="8" />
   <path class="ground" d="M236.500 38.500v-12a3 3 0 0 1 3-3h10a11 11 0 0 1 21 0h10a3 3 0 0 1 3 3v12z" />
   <text class="strong middle" x="93" y="22">Write</text>

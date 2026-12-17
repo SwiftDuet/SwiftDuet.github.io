@@ -1,12 +1,12 @@
 ---
 // Lesson 32: the same window with a frame, without one, and cut to a shape.
 const windows = [
-  { name: "As usual", note: "" },
+  { name: "Standard", note: "" },
   { name: ".frameless(true)", note: "" },
   { name: "shape(for:)", note: "" },
 ]
 ---
-<svg class="drawing moon" viewBox="0 0 520 176" role="img" aria-label="Three windows: with a title bar, without it, and cut to a circle">
+<svg class="drawing moon" viewBox="0 0 520 176" role="img" aria-label="Three windows: a standard window with a title bar, a frameless window, and a circular window">
   <g transform="translate(12 0)">
     <rect x="0.500" y="8.500" width="131" height="131" rx="8" /><path d="M0.500 26.500h131" />
     <circle cx="10" cy="17.500" r="2.500" /><circle cx="19" cy="17.500" r="2.500" /><circle cx="28" cy="17.500" r="2.500" />
@@ -20,7 +20,7 @@ const windows = [
     <rect class="rule" x="0.500" y="8.500" width="131" height="131" stroke-dasharray="3 4" />
     <circle cx="66" cy="74" r="65" /><circle class="rule" cx="46" cy="54" r="11" /><circle class="rule" cx="88" cy="96" r="15" /><circle class="rule" cx="86" cy="46" r="6" />
   </g>
-  <text class="middle" x="78" y="166">As usual</text>
+  <text class="middle" x="78" y="166">Standard</text>
   <text class="code middle" x="260" y="166">.frameless(true)</text>
   <text class="code middle" x="442" y="166">shape(for:)</text>
 </svg>

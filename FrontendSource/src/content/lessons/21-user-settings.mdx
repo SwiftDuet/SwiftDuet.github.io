@@ -13,7 +13,7 @@ Configure `Desktop.shared.userSettings` once in `main()`, before attaching any w
 <Code file="NightLight/Sources/NightLight/App.swift" section="The entry point" highlight={[{ from: "Desktop.shared.userSettings", to: "linux:" }, { from: "linux:", to: ")" }]} />
 
 <Figure caption="One Swift API mapped to each operating system's native preferences store.">
-  <PlacesDrawing code={'userSettings["brightness"]'} places={["User defaults", "The registry", "A JSON file"]} />
+  <PlacesDrawing code={'userSettings["brightness"]'} places={["UserDefaults", "Windows Registry", "JSON file"]} />
 </Figure>
 
 ## Reading and writing preferences
