@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vending machine</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="can" viewBox="0 0 54 94">
+      <ellipse cx="27" cy="6" rx="20" ry="4.5" />
+      <path d="M7 6l-5 9v64l5 8q20 7 40 0l5-8V15l-5-9M2 15q25 7.5 50 0M2 79q25 7.5 50 0M23 5.5h7" />
+    </symbol>
+  </svg>
+  <main>
+    <button id="cola" type="button">
+      <svg viewBox="0 0 54 94" aria-hidden="true"><use href="#can" /><path d="M2 45q12.500-9 25 0t25 0M2 54q12.500-9 25 0t25 0" /></svg>
+      Cola
+    </button>
+    <button id="lemon" type="button">
+      <svg viewBox="0 0 54 94" aria-hidden="true"><use href="#can" /><path d="M12 48q4-10 15-10 10 0 14 8l3 2-3 2q-4 8-14 8-11 0-15-10z" /></svg>
+      Lemon
+    </button>
+    <button id="orange" type="button">
+      <svg viewBox="0 0 54 94" aria-hidden="true"><use href="#can" /><circle cx="27" cy="48" r="11" /><path d="M27 37v22M17.500 42.500l19 11M17.500 53.500l19-11" /></svg>
+      Orange
+    </button>
+  </main>
+  <aside>
+    <output id="credit" aria-label="Credit"></output>
+    <p id="message" role="status"></p>
+  </aside>
+  <dialog id="question">
+    <p></p>
+    <button id="no" type="button">No</button>
+    <button id="yes" type="button">Yes</button>
+  </dialog>
+</body>
+</html>

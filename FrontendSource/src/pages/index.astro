@@ -1,59 +1,32 @@
 ---
-import emblem from "../design/emblem.svg?raw"
+// The home page. The scroll plays it: see src/landing/motion.ts.
 import Layout from "../layouts/Layout.astro"
-import { inlineHTML, readPlan } from "../plan"
-import { links } from "../site"
-
-const plan = await readPlan()
-const lessons = plan.flatMap(group => group.lessons)
-const first = lessons.find(lesson => lesson.href !== null)
+import Finale from "../landing/Finale.astro"
+import Overture from "../landing/Overture.astro"
+import Systems from "../landing/Systems.astro"
+import Tool from "../landing/Tool.astro"
+import { tagline } from "../site"
+import "../landing/landing.css"
 ---
-<Layout title="Learn SwiftDuet" description={`Learn to build desktop applications with SwiftDuet in ${lessons.length} focused lessons.`}>
-  <main id="content">
-    <section class="sd-hero">
-      <div class="sd-hero__inner">
-        <div class="sd-hero__text">
-          <h1 class="sd-hero__title">Learn SwiftDuet, <em>part by part</em></h1>
-          <p class="sd-hero__lead">Build native desktop applications with Swift for your application logic and web technologies for your interface. Each lesson focuses on a single concept, backed by a complete runnable example.</p>
-          <div class="sd-hero__actions">
-            {first && <a class="sd-button sd-button--primary sd-button--lg" href={first.href}>Start with lesson {first.number}</a>}
-            <a class="sd-button sd-button--secondary sd-button--lg" href={links.documentation}>Read the documentation</a>
-          </div>
-        </div>
-        <div class="sd-hero__aside home__emblem">
-          <span class="sd-emblem" role="img" aria-label="SwiftDuet's emblem: two swans swimming together">
-            <span class="sd-emblem__art" set:html={emblem} />
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <div class="home__plan">
-      <p class="home__note">These lessons assume you know Swift and can read basic HTML and JavaScript. They move from core concepts to specialized platform features, so you can read straight through or jump directly to what you need.{plan.some(group => group.lessons.some(lesson => !lesson.href)) && " Unlinked lessons are still in progress."}</p>
-      {plan.map((group, index) => (
-        <Fragment>
-          {index > 0 && <div class="sd-staff" role="separator"></div>}
-          <section class="home__group" aria-labelledby={`group-${index}`}>
-            <h2 id={`group-${index}`} class="display-md">{group.name}</h2>
-            <p class="home__description">{group.description}</p>
-            <ol class="home__lessons">
-              {group.lessons.map(lesson => (
-                <li class="home__lesson">
-                  <span class="home__number" aria-hidden="true">{lesson.number}</span>
-                  <div>
-                    <h3 class="home__title">
-                      {lesson.href
-                        ? <a class="sd-link" href={lesson.href} set:html={inlineHTML(lesson.title)} />
-                        : <span set:html={inlineHTML(lesson.title)} />}
-                    </h3>
-                    <p class="home__summary" set:html={inlineHTML(lesson.summary)} />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </Fragment>
-      ))}
-    </div>
+<Layout title="SwiftDuet" description={tagline} section="home">
+  <main id="content" class="landing">
+    <script is:inline>
+      // Before the page is drawn, so that it never appears laid out in another way first.
+      window.chooseMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "still"
+        : matchMedia("(min-width: 1100px) and (min-height: 680px)").matches ? "stage" : "flow"
+      document.getElementById("content").dataset.motion = chooseMotion()
+    </script>
+    <Overture />
+    <div class="landing__staff" data-draw><div class="sd-staff" role="separator"></div></div>
+    <Systems />
+    <div class="landing__staff" data-draw><div class="sd-staff" role="separator"></div></div>
+    <Tool />
+    <Finale />
   </main>
 </Layout>
+
+<script>
+  import { startLanding } from "../landing/motion"
+
+  startLanding(document.querySelector<HTMLElement>(".landing")!)
+</script>

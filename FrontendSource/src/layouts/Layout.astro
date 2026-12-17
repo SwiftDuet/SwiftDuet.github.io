@@ -11,8 +11,10 @@ import { href } from "../site"
 interface Props {
   title: string
   description: string
+  /** The section of the site that the page belongs to, which the header marks. */
+  section?: "home" | "learn"
 }
-const { title, description } = Astro.props
+const { title, description, section } = Astro.props
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -53,7 +55,7 @@ const { title, description } = Astro.props
   </head>
   <body class="sd-page">
     <a class="skip-link sd-button" href="#content">Skip to the content</a>
-    <SiteHeader />
+    <SiteHeader section={section} />
     <slot />
     <SiteFooter />
   </body>

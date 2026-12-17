@@ -1,0 +1,13 @@
+---
+// A can of soda, 65 × 115, with what its label shows.
+interface Props {
+  x: number
+  y: number
+  label: string
+}
+const { x, y, label } = Astro.props
+---
+<g transform={`translate(${x} ${y}) scale(1.25)`}>
+  <path class="ground" d="M-20 5l-5 9v64l5 8q20 7 40 0l5-8V14l-5-9" /><ellipse class="ground" cx="0" cy="5" rx="20" ry="4.5" />
+  <path d="M-25 14q25 7.5 50 0M-25 78q25 7.5 50 0M-4 4.5h7" /><path d={label} />
+</g>

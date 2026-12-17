@@ -1,4 +1,7 @@
-/** The version of SwiftDuet that the lessons are written for, which the examples depend on. */
+/** What SwiftDuet is, in a sentence. */
+export const tagline = "Multi-platform applications, with UIs based on Web technologies for the Swift programmer."
+
+/** The version of SwiftDuet that the site is written for, which the examples depend on. */
 export const swiftDuetVersion = "1.0.0"
 
 /** The addresses outside this site. */
@@ -8,10 +11,11 @@ export const links = {
   gitHub: "https://github.com/SwiftDuet/SwiftDuet",
   releases: "https://github.com/SwiftDuet/SwiftDuet/releases",
   assistant: "https://github.com/SwiftDuet/CreateAppAssistant",
-  source: "https://github.com/SwiftDuet/Learn",
+  assistantDownload: "https://github.com/SwiftDuet/CreateAppAssistant/releases/latest",
+  source: "https://github.com/SwiftDuet/SwiftDuet.github.io",
 }
 
-/** The address of a page of this site, such as `href("lessons/the-two-halves/")`, under the path where it's published. */
+/** The address of a page of this site, such as `href("Learn/lessons/the-two-halves/")`, under the path where it's published. */
 export function href(path = ""): string {
   return `${import.meta.env.BASE_URL.replace(/\/$/, "")}/${path}`
 }

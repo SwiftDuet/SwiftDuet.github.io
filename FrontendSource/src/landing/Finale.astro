@@ -1,0 +1,35 @@
+---
+// The end of the home page: the lines of a stave are the emblem's water again, over the ways to start.
+import Code from "../components/Code.astro"
+import emblem from "../design/emblem.svg?raw"
+import { href, links, swiftDuetVersion } from "../site"
+import { closingWater, readWater, voices } from "./water"
+
+const water = closingWater(readWater(emblem))
+const paths = water.draw(1)
+const dependency = `// In the dependencies of the package
+.package(
+    url: "https://github.com/SwiftDuet/SwiftDuet.git",
+    from: "${swiftDuetVersion}"
+),
+
+// In the dependencies of your target
+.product(name: "SwiftDuet", package: "SwiftDuet"),`
+---
+<section id="start" class="finale" data-draw>
+  <svg class="finale__water" viewBox={`0 0 ${water.width} ${water.height.toFixed(2)}`} aria-hidden="true" focusable="false">
+    {voices.map(voice => <path data-voice={voice} d={paths[voice]} />)}
+  </svg>
+  <div class="finale__inner">
+    <div class="finale__text">
+      <h2 class="display-lg">Your first window</h2>
+      <p class="reading-body">Create App Assistant, an application made with SwiftDuet, writes the project for you. Or add SwiftDuet to a package of your own.</p>
+      <div class="landing__actions">
+        <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create your first application</a>
+        <a class="sd-button sd-button--secondary sd-button--lg" href={href("Learn/")}>Start the lessons</a>
+      </div>
+      <p class="ui-caption">Swift 6.4 or later. The applications run on macOS 12, on Windows 10, and on Linux with GTK 4.14 and WebKitGTK 2.40, or later.</p>
+    </div>
+    <Code title="Package.swift" language="swift" code={dependency} />
+  </div>
+</section>

@@ -1,0 +1,43 @@
+---
+// The same window on the three systems, with what draws it on each. systems.ts changes one frame for the next; without
+// it, the three windows are side by side.
+import MachinePage from "./MachinePage.astro"
+
+const systems = [
+  { id: "macos", name: "macOS", window: "AppKit", engine: "WebKit" },
+  { id: "windows", name: "Windows", window: "Win32", engine: "WebView2, based on Chromium" },
+  { id: "linux", name: "Linux", window: "GTK 4", engine: "WebKitGTK" },
+]
+---
+<section class="systems">
+  <div class="systems__stage">
+    <div class="systems__text">
+      <h2 class="display-lg">Native on each system</h2>
+      <p class="reading-body">Both the window and the engine that draws the page are native to the system. The same code runs on the three, and when one of them has something that the others don’t, SwiftDuet offers that too.</p>
+      <table class="systems__table">
+        <thead><tr><th scope="col">System</th><th scope="col">Window</th><th scope="col">Web engine</th></tr></thead>
+        <tbody>
+          {systems.map(system => <tr data-row={system.id}><th scope="row">{system.name}</th><td>{system.window}</td><td>{system.engine}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <div class="systems__track">
+      <div class="systems__windows">
+        {systems.map(system => (
+          <figure class="system" data-system={system.id}>
+            <svg class="drawing machine" viewBox="0 0 540 356" role="img" aria-label={`The window of the vending machine on ${system.name}`}>
+              <g class="machine__frame secondo">
+                {system.id === "macos" && <Fragment><rect x=".5" y="20.5" width="539" height="335" rx="10" /><path d="M.5 48.5h539" /><circle cx="18" cy="34.5" r="5" /><circle cx="36" cy="34.5" r="5" /><circle cx="54" cy="34.5" r="5" /><text class="strong middle" x="270" y="39">Vending machine</text></Fragment>}
+                {system.id === "windows" && <Fragment><rect x=".5" y="16.5" width="539" height="339" rx="7" /><path d="M.5 48.5h539M14.5 30.5h12M420 32.5h10M512.5 27.5l10 10M522.5 27.5l-10 10" /><rect x="14.5" y="26.5" width="12" height="12" rx="2" /><rect x="466.5" y="27.5" width="10" height="10" /><text x="36" y="37">Vending machine</text></Fragment>}
+                {system.id === "linux" && <Fragment><rect x=".5" y=".5" width="539" height="355" rx="14" /><path d="M.5 48.5h539M510 20.5l8 8M518 20.5l-8 8" /><circle cx="514" cy="24.5" r="12" /><text class="strong middle" x="270" y="29">Vending machine</text></Fragment>}
+              </g>
+              <g transform="translate(0 48)"><MachinePage /></g>
+            </svg>
+            <figcaption>{system.name}</figcaption>
+          </figure>
+        ))}
+        <span class="systems__edge systems__edge--windows" aria-hidden="true"></span><span class="systems__edge systems__edge--linux" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>

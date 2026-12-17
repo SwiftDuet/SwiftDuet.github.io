@@ -9,7 +9,7 @@ export function readRepositoryFile(path: string): string {
 /**
  * Reads a file of `Examples`, or the part of it under one of its `// MARK:` comments, without the comment and the
  * indentation. So the code that the site shows is the code that compiles. A section that ends inside a declaration is
- * closed, with `// …` in the place of what it leaves out.
+ * closed.
  */
 export function readExample(file: string, section?: string): string {
   const text = readRepositoryFile(join("Examples", file))
@@ -26,7 +26,19 @@ export function readExample(file: string, section?: string): string {
 
   const indentations = body.filter(line => line.trim() !== "").map(line => line.length - line.trimStart().length)
   const indentation = Math.min(...indentations)
-  const code = body.map(line => line.slice(indentation)).join("\n").trim()
+  return closed(body.map(line => line.slice(indentation)).join("\n").trim())
+}
+
+/** Reads a file of `Examples` from its start to the first line that has `last`, without its `// MARK:` comments, closed as `readExample` does. */
+export function readExampleTo(file: string, last: string): string {
+  const lines = readRepositoryFile(join("Examples", file)).replace(/^\/\/ MARK: .+\n\n/gm, "").split("\n")
+  const end = lines.findIndex(line => line.includes(last))
+  if (end < 0) throw new Error(`Examples/${file} has no line with "${last}"`)
+  return closed(lines.slice(0, end + 1).join("\n"))
+}
+
+/** A piece of code that ends inside a declaration, closed, with `// …` in the place of what it leaves out. */
+function closed(code: string): string {
   const depth = code.split("{").length - code.split("}").length
   if (depth <= 0) return code
   const closings = Array.from({ length: depth }, (_, index) => " ".repeat(4 * (depth - 1 - index)) + "}")

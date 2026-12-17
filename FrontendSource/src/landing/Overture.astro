@@ -1,0 +1,153 @@
+---
+// The opening of the home page: the emblem, why Swift and why the web, the two sides of a vending machine in code, and
+// the machine at work. overture.ts plays it; without it, everything is here, one part under the other.
+import emblem from "../design/emblem.svg?raw"
+import { highlightedLines, readExample, type Highlight } from "../repository"
+import { href, links, tagline } from "../site"
+import MachinePage from "./MachinePage.astro"
+
+/** The lines of a piece of code, each with the moment of the conversation when it's at work. */
+function linesOf(code: string, moments: Record<string, Highlight>) {
+  const lines = code.split("\n").map(text => ({ text: `${text}\n`, moment: undefined as string | undefined }))
+  for (const [moment, highlight] of Object.entries(moments)) {
+    for (const index of highlightedLines(code, [highlight])) lines[index].moment = moment
+  }
+  return lines
+}
+
+const panes = [
+  {
+    voice: "secondo", name: "Swift", file: "VendingMachine.swift",
+    lines: linesOf(readExample("SodaMachine/Sources/SodaMachine/VendingMachine.swift", "The machine"), {
+      tell: "@Tell", ask: "@Ask", order: { from: "@Invocable", to: "credit -=" }, receipt: "offerReceipt",
+    }),
+  },
+  {
+    voice: "primo", name: "Web", file: "main.ts",
+    lines: linesOf(readExample("SodaMachine/FrontendSource/src/main.ts", "The page's half"), {
+      tell: "listen(", request: { from: "cola.onclick", to: "VendingMachine.buy" }, ask: { from: "VendingMachine.answer", to: "askCustomer" },
+    }),
+  },
+]
+const codeOf = (index: number, moment: string) => panes[index].lines.filter(line => line.moment === moment).map(line => line.text.trim())
+
+/** The three ways in which the two sides talk, with the lines of each that a narrow window shows beside them. */
+const ways = [
+  {
+    name: "@Tell", way: "tell", voice: "secondo",
+    text: "Swift publishes. A coin goes in, the credit changes, and the page shows it.",
+    code: [{ voice: "secondo", text: codeOf(0, "tell")[0] }, { voice: "primo", text: codeOf(1, "tell")[0] }],
+  },
+  {
+    name: "@Invocable", way: "invoke", voice: "primo",
+    text: "The page requests. Someone presses Cola, and Swift takes the order, or refuses it.",
+    code: [{ voice: "primo", text: codeOf(1, "request").at(-1)! }, { voice: "secondo", text: codeOf(0, "order")[0].replace(/ \{$/, "") }],
+  },
+  {
+    name: "@Ask", way: "ask", voice: "duet",
+    text: "Swift asks, and waits. Only the page can find out if the customer wants a receipt.",
+    code: [{ voice: "secondo", text: codeOf(0, "ask")[0] }, { voice: "primo", text: codeOf(1, "ask").join(" ") }],
+  },
+]
+
+/** The messages that cross from one side to the other, with the voice of the one that sends each. */
+const messages = [
+  { name: "first", voice: "secondo", text: "credit: 1 →" },
+  { name: "second", voice: "secondo", text: "credit: 2 →" },
+  { name: "buy", voice: "primo", text: "← buy(\"cola\")" },
+  { name: "paid", voice: "secondo", text: "credit: 0 →" },
+  { name: "asks", voice: "secondo", text: "wantsReceipt() →" },
+  { name: "yes", voice: "primo", text: "← true" },
+]
+const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
+---
+<section class="overture">
+  <div class="overture__stage">
+    <div class="overture__opening">
+      <div class="overture__emblem">
+        <span class="sd-emblem" role="img" aria-label="SwiftDuet's emblem: two swans swimming together"><span class="sd-emblem__art" set:html={emblem} /></span>
+      </div>
+      <div class="overture__title">
+        <h1 class="display-xl"><span>Write it in Swift.</span> <span><em>Draw it</em> with the web.</span></h1>
+        <p class="lead">{tagline}</p>
+        <div class="landing__actions">
+          <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create your first application</a>
+          <a class="sd-button sd-button--secondary sd-button--lg" href={href("Learn/")}>Start the lessons</a>
+        </div>
+      </div>
+    </div>
+    <p class="overture__hint ui-caption" aria-hidden="true">Scroll to begin</p>
+
+    <div class="overture__reason overture__reason--swift">
+      <h2 class="display-md">Why Swift</h2>
+      <p>Software can now be made without writing the code, but someone still has to understand it. Swift invites people to read it, catches mistakes as it compiles, and runs as native code.</p>
+    </div>
+    <div class="overture__reason overture__reason--web">
+      <h2 class="display-md">Why the web</h2>
+      <p>Nothing is better at a rich document, or at giving an application the look of its brand. The engine comes with the system, and many engineers and designers already know it well.</p>
+    </div>
+
+    <figure class="sd-duet overture__duet">
+      {panes.map(pane => (
+        <section class={`sd-duet__pane sd-duet__pane--${pane.voice}`} aria-label={`${pane.name}, ${pane.file}`}>
+          <div class="sd-duet__head">
+            <span class="sd-duet__voice">{pane.name}</span>
+            <span class="sd-duet__file">{pane.file}</span>
+          </div>
+          <pre class="sd-duet__code" tabindex="0"><code>{pane.lines.map(line => <span class="overture__line" data-moment={line.moment}>{line.text}</span>)}</code></pre>
+        </section>
+      ))}
+      <figcaption class="sd-duet__bridge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h15.5M16 4l3.5 3.5L16 11" /><path d="M20 16.5H4.5M8 13l-3.5 3.5L8 20" /></svg>
+        <span><code>sd-cli generate</code> reads the Swift and writes VendingMachine.ts, so the two sides share their types</span>
+      </figcaption>
+    </figure>
+
+    <div class="overture__conversation">
+      <div class="overture__talk">
+        <h2 class="display-md">Three ways to talk</h2>
+        <ol class="talk">
+          {ways.map(way => (
+            <li class={`talk__way sd-features__item sd-features__item--${way.voice}`} data-way={way.way}>
+              <h3><code>{way.name}</code></h3>
+              <p>{way.text}</p>
+              <div class="talk__code">{way.code.map(line => <code class={`talk__line talk__line--${line.voice}`}>{line.text}</code>)}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="overture__scene">
+        <div class="overture__lane" aria-hidden="true">
+          {["first", "second"].map(coin => (
+            <svg class={`drawing lane__coin lane__coin--${coin}`} viewBox="0 0 44 44"><circle class="ground" cx="22" cy="22" r="21" /><circle cx="22" cy="22" r="17.5" /><text class="strong middle" x="22" y="27">€1</text></svg>
+          ))}
+          <svg class="drawing lane__receipt" viewBox="0 0 96 128">
+            <path class="ground" d="M.5 128V6l6-5.5 6 5.5 6-5.5 6 5.5 6-5.5 6 5.5 6-5.5 6 5.5 6-5.5 6 5.5 6-5.5 6 5.5 6-5.5 6 5.5 6-5.5 5 5.5V128" />
+            {receipt.map(([name, amount], index) => {
+              const isTotal = index === receipt.length - 1, y = 32 + index * 18 + (isTotal ? 30 : 0)
+              return (
+                <Fragment>
+                  {isTotal && <path d={`M10 ${y - 19.5}h76`} />}
+                  <text class={isTotal ? "strong" : undefined} x="10" y={y}>{name}</text><text class:list={["lane__amount", isTotal && "strong"]} x="86" y={y}>{amount}</text>
+                </Fragment>
+              )
+            })}
+          </svg>
+        </div>
+        <svg class="drawing machine overture__window" viewBox="0 0 540 336" role="img" aria-label="The window of the vending machine: three sodas, their buttons, the credit and the tray">
+          <g class="machine__frame secondo">
+            <rect pathLength="1" x=".5" y=".5" width="539" height="335" rx="10" /><path pathLength="1" d="M.5 28.5h539" />
+            <circle cx="18" cy="14.5" r="5" /><circle cx="36" cy="14.5" r="5" /><circle cx="54" cy="14.5" r="5" /><text class="strong middle" x="270" y="19">Vending machine</text>
+          </g>
+          <g transform="translate(0 28)"><MachinePage plays /></g>
+        </svg>
+        <div class="overture__messages" aria-hidden="true">
+          <span class="overture__side overture__side--swift">Swift</span><span class="overture__side overture__side--web">Web</span>
+          {messages.map(message => <span class={`sd-badge sd-badge--${message.voice} message`} data-message={message.name}>{message.text}</span>)}
+        </div>
+      </div>
+    </div>
+
+    <svg class="overture__water" aria-hidden="true" focusable="false"><path data-voice="secondo" /><path data-voice="primo" /></svg>
+  </div>
+</section>

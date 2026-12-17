@@ -6,4 +6,6 @@ interface Window {
     /** Applies a choice and keeps it for the next visit. */
     choose(choice: string): void
   }
+  /** The way in which the home page moves in this window, which index.astro defines before the page is drawn. */
+  chooseMotion(): "stage" | "flow" | "still"
 }

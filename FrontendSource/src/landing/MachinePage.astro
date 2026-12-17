@@ -1,0 +1,53 @@
+---
+// The page of the vending machine, 540 × 308, without the window around it: three sodas, their buttons, the credit, and
+// the tray. `plays` adds the parts that the opening of the home page moves; without them, a cola has just been sold.
+import Can from "./Can.astro"
+
+interface Props {
+  plays?: boolean
+}
+const { plays = false } = Astro.props
+const sodas = [
+  { name: "Cola", x: 74.5, label: "M-25 44q12.5-9 25 0t25 0M-25 53q12.5-9 25 0t25 0" },
+  { name: "Lemon", x: 184.5, label: "M-15 47q4-10 15-10 10 0 14 8l3 2-3 2q-4 8-14 8-11 0-15-10zM-8 45q3-4 8-4.5" },
+  { name: "Orange", x: 294.5, label: "M11 47a11 11 0 0 1-22 0 11 11 0 0 1 22 0M0 36v22M-9.5 41.5l19 11M-9.5 52.5l19-11" },
+]
+const cola = sodas[0]
+/** What the display shows along the conversation, by the state in the stage's data-credit. */
+const credits = plays ? { 0: "€0", 1: "€1", 2: "€2", paid: "€0" } : { paid: "€0" }
+---
+<g class="machine__page primo">
+  <rect x="20.5" y="20.5" width="328" height="172" rx="4" /><path d="M20.5 168.5h328M20.5 171.5h328" />
+  {sodas.map(soda => (
+    <Fragment>
+      <Can x={soda.x} y={52} label={soda.label} />
+      <rect x={soda.x - 46} y="208.5" width="92" height="36" rx="6" />
+      <text class="machine__button middle" x={soda.x} y="231.5">{soda.name}</text>
+    </Fragment>
+  ))}
+  <text class="muted" x="28.5" y="276">Every soda, €2</text>
+  <text class="muted" x="376.5" y="32">Credit</text><rect x="376.5" y="40.5" width="143" height="60" rx="6" />
+  {Object.entries(credits).map(([state, text]) => <text class="machine__credit middle" data-credit={state} x="448" y="80">{text}</text>)}
+  <rect x="376.5" y="128.5" width="143" height="160" rx="4" /><path d="M376.5 140.5h143" />
+  {!plays && <Can x={448} y={168} label={cola.label} />}
+  {plays && (
+    <Fragment>
+      <defs>
+        <clipPath id="machine-glass"><rect x="21" y="21" width="327" height="147" /></clipPath>
+        <clipPath id="machine-tray"><rect x="377" y="141" width="142" height="147" /></clipPath>
+      </defs>
+      <rect class="machine__press machine__press--cola" x="31.5" y="211.5" width="86" height="30" rx="4" />
+      <g clip-path="url(#machine-glass)"><g class="machine__falls"><Can x={cola.x} y={52} label={cola.label} /></g></g>
+      <g clip-path="url(#machine-tray)"><g class="machine__lands"><Can x={448} y={168} label={cola.label} /></g></g>
+      <g class="machine__question">
+        <rect class="ground rule" x="100.5" y="82.5" width="340" height="132" rx="10" /><rect class="machine__inner" x="103.5" y="85.5" width="334" height="126" rx="8" />
+        <text class="machine__ask strong middle" x="270.5" y="126">Do you want a receipt?</text>
+        <rect x="170.5" y="152.5" width="92" height="36" rx="6" /><text class="machine__button middle" x="216.5" y="175.5">No</text>
+        <rect x="278.5" y="152.5" width="92" height="36" rx="6" /><rect x="281.5" y="155.5" width="86" height="30" rx="4" />
+        <rect class="machine__press machine__press--yes" x="284.5" y="158.5" width="80" height="24" rx="2" />
+        <text class="machine__button middle" x="324.5" y="175.5">Yes</text>
+      </g>
+      <path class="machine__pointer ground" d="M0 0v18l4.8-4.4 3 7 3-1.3-3-6.9 6.4-.2z" />
+    </Fragment>
+  )}
+</g>

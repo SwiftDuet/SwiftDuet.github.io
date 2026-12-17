@@ -45,7 +45,7 @@ export async function readPlan(): Promise<Group[]> {
         title: row[2],
         summary: row[3],
         slug,
-        href: written.has(number) ? href(`lessons/${slug}/`) : null,
+        href: written.has(number) ? href(`Learn/lessons/${slug}/`) : null,
       })
     }
   }

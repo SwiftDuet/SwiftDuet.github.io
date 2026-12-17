@@ -1,0 +1,20 @@
+# MARK: The application, and the Mac
+Base:
+  AppID: org.example.vendingmachine
+  Name: Vending Machine
+  Version: 1.0.0
+  Icon: Artwork/Icon/Icon.png
+
+"Mac: Base":
+  MacOSAppBundle:
+    Category: public.app-category.business
+
+# MARK: The other systems
+"Windows: Base":
+  WindowsExeFolder:
+    Packaging: copy
+
+"Linux: Base":
+  LinuxElfFolder:
+    Packaging: copy
+    Categories: [Office]

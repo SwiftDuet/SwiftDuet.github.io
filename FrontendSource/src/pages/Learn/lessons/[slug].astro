@@ -1,15 +1,15 @@
 ---
 import { getCollection, render } from "astro:content"
-import Animation from "../../components/Animation.astro"
-import Callout from "../../components/Callout.astro"
-import Code from "../../components/Code.astro"
-import Duet from "../../components/Duet.astro"
-import Figure from "../../components/Figure.astro"
-import Lesson from "../../components/Lesson.astro"
-import LessonsNav from "../../components/LessonsNav.astro"
-import Mermaid from "../../components/Mermaid.astro"
-import Layout from "../../layouts/Layout.astro"
-import { inlineHTML, plainText, readPlan } from "../../plan"
+import Animation from "../../../components/Animation.astro"
+import Callout from "../../../components/Callout.astro"
+import Code from "../../../components/Code.astro"
+import Duet from "../../../components/Duet.astro"
+import Figure from "../../../components/Figure.astro"
+import Lesson from "../../../components/Lesson.astro"
+import LessonsNav from "../../../components/LessonsNav.astro"
+import Mermaid from "../../../components/Mermaid.astro"
+import Layout from "../../../layouts/Layout.astro"
+import { inlineHTML, plainText, readPlan } from "../../../plan"
 
 export async function getStaticPaths() {
   const lessons = (await readPlan()).flatMap(group => group.lessons)
@@ -31,7 +31,7 @@ const index = written.findIndex(other => other.number === lesson.number)
 const previous = written[index - 1]
 const next = written[index + 1]
 ---
-<Layout title={`${plainText(lesson.title)} · Learn SwiftDuet`} description={plainText(lesson.summary)}>
+<Layout title={`${plainText(lesson.title)} · Learn SwiftDuet`} description={plainText(lesson.summary)} section="learn">
   <div class="lesson-page">
     <LessonsNav plan={plan} current={lesson.number} />
     <main id="content" class="lesson">

@@ -1,7 +1,7 @@
-# Makes the site, from FrontendSource, and publishes it on GitHub Pages, at https://swiftduet.github.io/Learn/, on each
-# push to main that changes it. It can be run by hand too.
+# Makes the site, from FrontendSource, and publishes it on GitHub Pages, at https://swiftduet.github.io/, on each push to
+# main that changes it. It can be run by hand too.
 #
-# In the repository's settings, the source of Pages must be "GitHub Actions".
+# The repository must be called SwiftDuet.github.io, and in its settings, the source of Pages must be "GitHub Actions".
 
 name: Site
 

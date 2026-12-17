@@ -1,20 +1,27 @@
 ---
 import { href, links, swiftDuetVersion } from "../site"
 import Wordmark from "./Wordmark.astro"
+
+interface Props {
+  /** The section of the site that the page belongs to. */
+  section?: "home" | "learn"
+}
+const { section } = Astro.props
 ---
 <header class="sd-site-header">
   <div class="sd-site-header__inner">
-    <a class="sd-site-header__home" href={href()} aria-label="Learn SwiftDuet, home"><Wordmark /></a>
+    <a class="sd-site-header__home" href={href()} aria-label="SwiftDuet, home"><Wordmark /></a>
     <nav class="sd-site-header__nav" aria-label="Main">
       <ul class="sd-site-header__links">
-        <li><a class="sd-site-header__link" href={href()} aria-current="page">Learn</a></li>
+        <li><a class="sd-site-header__link" href={href("Learn/")} aria-current={section === "learn" ? "page" : undefined}>Learn</a></li>
         <li><a class="sd-site-header__link" href={links.documentation}>Documentation</a></li>
         <li><a class="sd-site-header__link" href={links.samples}>Samples</a></li>
         <li><a class="sd-site-header__link" href={links.gitHub}>GitHub</a></li>
       </ul>
     </nav>
     <div class="sd-site-header__end">
-      <span class="sd-badge sd-badge--neutral" title={`The lessons are written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
+      <span class="sd-badge sd-badge--neutral" title={`This site is written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
+      {section === "home" && <a class="sd-button sd-button--secondary sd-button--sm" href="#start">Get started</a>}
     </div>
   </div>
 </header>

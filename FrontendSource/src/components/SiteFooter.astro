@@ -1,5 +1,5 @@
 ---
-import { href, links } from "../site"
+import { href, links, tagline } from "../site"
 import ThemeControl from "./ThemeControl.astro"
 import Wordmark from "./Wordmark.astro"
 
@@ -7,8 +7,8 @@ const columns = [
   {
     title: "Start",
     links: [
-      { label: "All lessons", href: href() },
       { label: "Create App Assistant", href: links.assistant },
+      { label: "Lessons", href: href("Learn/") },
       { label: "Sample apps", href: links.samples },
     ],
   },
@@ -23,7 +23,7 @@ const columns = [
     title: "Source",
     links: [
       { label: "SwiftDuet", href: links.gitHub },
-      { label: "These lessons", href: links.source },
+      { label: "This site", href: links.source },
     ],
   },
 ]
@@ -32,7 +32,7 @@ const columns = [
   <div class="sd-footer__inner">
     <div class="sd-footer__brand">
       <Wordmark />
-      <p class="sd-footer__tagline">Native desktop applications with a Swift backend and a web frontend.</p>
+      <p class="sd-footer__tagline">{tagline}</p>
       <div class="footer-theme"><ThemeControl /></div>
     </div>
     {columns.map(column => (

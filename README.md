@@ -1,6 +1,8 @@
-# Learn
+# SwiftDuet's website
 
-The lessons for learning [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet), published at <https://swiftduet.github.io/Learn/>.
+The website of [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet), published at <https://swiftduet.github.io/>: the home page, and the lessons for learning SwiftDuet, at <https://swiftduet.github.io/Learn/>.
+
+GitHub publishes it at that address only if the repository is called `SwiftDuet.github.io`.
 
 ## Structure
 
@@ -8,8 +10,9 @@ The lessons for learning [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet), pu
 README.md
 LICENSE
 LearningPlan.md               the lessons, in order: the site takes their titles and summaries from here
-Examples/                     the applications of the lessons, each a package
+Examples/                     the applications of the lessons, and SodaMachine, the one of the home page, each a package
 FrontendSource/               the site's project: Astro and MDX
+  src/landing/                the home page: its parts, their drawings, their styles and their motion
   src/content/lessons/        the lessons
   src/figures/                their drawings, in SVG
   src/components/             what the lessons can use: Code, Duet, Animation, Figure, Moments, Mermaid, Callout, Lesson
@@ -20,7 +23,7 @@ Scripts/                      see Scripts/README.md
 
 ## Running an example
 
-Run `swift run` in its directory. Two of them need a step before it. `FortuneCookie`, the example of the cassettes, needs its page packed:
+Run `swift run` in its directory. Three of them need a step before it. `FortuneCookie`, the example of the cassettes, needs its page packed:
 
 ```bash
 swift run sd-cli cassette pack Sources/Frontend -o Sources/FrontendCassette/Main.cassette --c-source
@@ -36,7 +39,15 @@ npm install
 npm run build
 ```
 
-`Atlas` is only for macOS. `SnowGlobe`, `NameTag` and `Postbox` have a `Distribute.yaml`, with which `swift run sd-cli bundle -p Mac -o Distributables` makes the application; the links of `Postbox` work only in that one.
+`SodaMachine`, the example of the home page, needs both: first build its page, as that of `NightSky`, and then pack it, as that of `FortuneCookie`.
+
+`Atlas` is only for macOS. `SnowGlobe`, `NameTag`, `Postbox` and `SodaMachine` have a `Distribute.yaml`, with which `swift run sd-cli bundle -p Mac -o Distributables` makes the application; the links of `Postbox` work only in that one.
+
+## The home page
+
+The scroll drives its motion, and nothing moves by itself. `src/landing/motion.ts` explains how, and the three ways in which the page moves: for wide windows, for narrow or short ones, and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, say when each thing happens, in screens of scrolling.
+
+Its code comes from `Examples/SodaMachine`, and its styles count on two limits: no more than 60 characters a line, and 12 lines, in the part of `VendingMachine.swift` that it shows.
 
 ## Writing a lesson
 

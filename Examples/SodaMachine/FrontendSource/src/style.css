@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+  --line: light-dark(#0b6b65, #5ccabf);
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 24px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100vh;
+  margin: 0;
+  padding: 24px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+button {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+}
+
+main button svg {
+  display: block;
+  width: 72px;
+  height: 126px;
+  margin: 0 auto 12px;
+  fill: none;
+  stroke: var(--line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+output {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 28px ui-monospace, monospace;
+  text-align: center;
+}
+
+aside p {
+  min-height: 3em;
+  margin: 12px 0 0;
+}
+
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: center;
+}
+
+dialog button {
+  min-width: 84px;
+}
