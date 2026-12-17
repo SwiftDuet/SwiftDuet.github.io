@@ -4,15 +4,17 @@ number: 13
 
 import LetterDrawing from "../../figures/LetterDrawing.astro"
 
-Usually Swift owns all state and pushes it to the page. Occasionally, though, Swift needs a piece of ephemeral information that lives only in the DOM at that exact moment—for instance, whether a user with an unsaved draft in a `<textarea>` wants to discard it before closing the window. That is what `@Ask` is for.
+Most communication in SwiftDuet runs one way at a time: Swift publishes state with `@Tell`, and the page sends requests with `@Invocable`. Sometimes, however, Swift needs to initiate a round trip to the page—to read transient DOM state, show an in-page prompt, or ask the frontend to perform a browser-side action (such as muting a `<video>` or exporting a `<canvas>`) and report back. That is what `@Ask` is for.
 
-## Declare an `@Ask` query in Swift
+To see the full round trip, start with a letter-writing window whose draft lives in a `<textarea>`. Before closing, Swift asks the page whether the user is willing to discard it.
+
+## Declare an `@Ask` method in Swift
 
 Add `@Ask` to an `async` method declaration with no body. The SwiftDuet macro synthesizes the implementation for you:
 
 <Code file="Letter/Sources/Letter/LetterWindow.swift" section="The letter" highlight={["canDiscard()"]} />
 
-Because `@Ask` queries cross into another process and may wait on JavaScript, every `@Ask` method is `async` and throws `AskError`.
+Every `@Ask` method must be `async throws(AskError)` because the request crosses into the webview process and waits on JavaScript. It must also return a `Decodable` value—`Void` is not allowed, because `@Ask` is always a request–response call, never a blind one-way command. Just like `@Invocable`, an `@Ask` method can also accept `Encodable` parameters to pass data along with the request.
 
 ## Register the handler in JavaScript
 
@@ -32,23 +34,54 @@ Step through the complete round trip when the user clicks the window's close but
   <LetterDrawing />
 </Animation>
 
+## Beyond confirmation dialogs
+
+In-page prompts are only one reason for Swift to reach into the page. Because `@Ask` methods can pass arguments and return typed results, the same mechanism handles any capability that lives exclusively in the browser:
+
+- **Driving browser-managed elements:** Ask the page to mute or pause a `<video>` or `<audio>` element (for instance, from a native menu item or when the window hides), focus an input field, or scroll to a section.
+- **Reading ephemeral DOM state:** Fetch the user's current text selection (`window.getSelection()`) or scroll offset on demand, instead of streaming every cursor movement into Swift via `@Invocable`.
+- **Producing output with web APIs:** Ask a `<canvas>` to export its rendered drawing as PNG bytes (`Data`) or measure rendered layout geometry.
+- **In-page prompts:** Open an HTML `<dialog>`—as `LetterWindow` does above—and wait for the user's choice.
+
+For example, when Swift wants to mute or unmute a `<video>` element in response to a menu action or window event, it passes the target state as an argument and receives the player's actual state back as confirmation:
+
+export const muteSwift = `@Ask func setVideoMuted(_ muted: Bool) async throws(AskError) -> Bool
+
+// Called from a menu item or when the window hides
+let isMuted = (try? await setVideoMuted(true)) ?? false`
+
+<Code language="swift" title="PlayerWindow.swift" code={muteSwift} highlight={["setVideoMuted(_ muted: Bool)"]} />
+
+export const muteJS = `PlayerWindow.answer("setVideoMuted", muted => {
+  video.muted = muted
+  return video.muted
+})`
+
+<Code language="js" title="main.js" code={muteJS} highlight={["PlayerWindow.answer"]} />
+
+Because `sd-cli generate` (<Lesson number={6} />) exposes Swift parameters as positional JavaScript arguments, the handler receives `muted` directly, updates the `<video>` element, and returns `video.muted` so Swift knows the change took effect.
+
 ## Handling `AskError` and timeouts
 
-Because the webview runs out of process, a query might never receive a valid answer. Every `@Ask` call can throw one of four `AskError` cases, and your Swift code should decide on a safe fallback:
+Because the webview runs out of process, a request might never receive a valid answer. Any `@Ask` call can fail at runtime with one of these `AskError` cases, and your Swift code should decide on a safe fallback:
 
 | Case | Cause |
 |---|---|
 | `.timeout` | The frontend did not reply within the allowed time limit |
-| `.noAnswer` | No handler was registered in JavaScript for this query |
+| `.noAnswer` | No handler was registered in JavaScript for this request |
 | `.failed` | The JavaScript handler threw an exception or rejected its `Promise` |
 | `.cancelled` | The page navigated, reloaded, or the window closed before replying |
 
-By default, `@Ask` times out after **10 seconds**. You can customize the limit with `@Ask(timeout: 30)` or disable it completely with `@Ask(timeout: nil)`. Always use `timeout: nil` when waiting on human input like a confirmation dialog.
+By default, `@Ask` times out after **10 seconds**. Customize the limit with `@Ask(timeout: 2)` for quick DOM operations like muting a video or reading a text selection, or disable it with `@Ask(timeout: nil)` whenever the handler waits on a person—such as a confirmation dialog.
 
-## Prefer `@Invocable` over `@Ask`
+## Choosing between `@Tell`, `@Invocable`, and `@Ask`
 
-Use `@Ask` sparingly. Whenever data can flow into Swift proactively via `@Invocable` as the user edits, keeping that state in Swift is simpler, faster, and avoids async error handling altogether. Reserve `@Ask` for truly transient browser state or in-page prompts that only exist at the moment you need them.
+`@Ask` is powerful, so it helps to know where it ends and the other two primitives begin:
+
+- **Use `@Tell` for durable state.** If a value belongs to your application's model and should survive page reloads—such as a user's persistent mute preference shared between a menu bar and the page—store it in Swift and publish it with `@Tell`.
+- **Use `@Invocable` for ongoing frontend changes.** Whenever the page can report changes to Swift as they happen, keeping that state in Swift is simpler, faster, and avoids async error handling altogether.
+- **Use `@Ask` for Swift-initiated browser requests.** Reach for `@Ask` when Swift needs something from the live page at a specific moment—whether reading ephemeral DOM state, showing an in-page prompt, exporting web-rendered content, or performing an imperative browser action and confirming the result.
 
 <Callout title="Key takeaway">
-Use `@Ask` only for transient data that lives exclusively in the page, disable the timeout when waiting on a person, and always handle `AskError` gracefully.
+Use `@Ask` when Swift needs an answer or a confirmed browser-side action from the page—from in-page prompts to muting a `<video>` or reading a text selection. Keep durable state in `@Tell`, disable the timeout when waiting on a person, and always handle `AskError` gracefully.
 </Callout>

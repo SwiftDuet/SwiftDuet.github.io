@@ -18,7 +18,7 @@ A progressive 37-lesson curriculum for SwiftDuet, arranged from core fundamental
 | 10 | Configuring a window | Set titles, dimensions, resize limits, initial screen positions, and behavior modifiers with `WindowConfiguration`. |
 | 11 | The lifecycle of a window | Handle `didAttach()`, `didLoad()`, `shouldClose()`, and `didClose()` to manage resources and intercept window closing. |
 | 12 | Cassettes | Bundle frontend assets into a single compressed archive with `sd-cli cassette`, embed it in the executable, and serve it via `CassettePage`. |
-| 13 | Asking the page with `@Ask` | Query the frontend from Swift using async `@Ask` methods, custom timeouts, and `AskError` handling. |
+| 13 | Asking the page with `@Ask` | Request transient state, user decisions, or browser-side actions from the frontend using async `@Ask` methods, custom timeouts, and `AskError` handling. |
 
 ## Secondary: features most applications eventually need
 
