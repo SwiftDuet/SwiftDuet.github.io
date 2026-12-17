@@ -14,7 +14,7 @@ const { title, steps } = Astro.props
   <div class="animation__head">
     <span class="animation__title">{title}</span>
     <span class="animation__controls" hidden>
-      <button type="button" class="sd-codeblock__copy" data-next>Next step</button>
+      <button type="button" class="sd-codeblock__copy" data-next>Next Step</button>
       <button type="button" class="sd-codeblock__copy" data-play>Play</button>
     </span>
   </div>
@@ -80,8 +80,8 @@ const { title, steps } = Astro.props
     }
 
     #label() {
-      this.#play.textContent = this.#timer !== 0 ? "Pause" : this.#step === this.#last ? "Play again" : "Play"
-      this.#next.textContent = this.#step === this.#last ? "Back to the start" : "Next step"
+      this.#play.textContent = this.#timer !== 0 ? "Pause" : this.#step === this.#last ? "Play Again" : "Play"
+      this.#next.textContent = this.#step === this.#last ? "Back to the Start" : "Next Step"
     }
   }
   customElements.define("step-animation", StepAnimation)

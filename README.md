@@ -43,6 +43,8 @@ npm run build
 
 `Atlas` is only for macOS. `SnowGlobe`, `NameTag`, `Postbox` and `SodaMachine` have a `Distribute.yaml`, with which `swift run sd-cli bundle -p Mac -o Distributables` makes the application; the links of `Postbox` work only in that one.
 
+The titles of the buttons have capitals, as in "Start the Lessons", though the design system asks for sentence case. Links and headings keep it.
+
 ## The home page
 
 The scroll drives its motion, and nothing moves by itself but the hint to scroll, in the first screen. `src/landing/motion.ts` explains how, and the three ways in which the page moves: for wide windows, for narrow or short ones, and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, say when each thing happens, in screens of scrolling.
