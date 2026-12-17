@@ -202,14 +202,16 @@
 .tool__text h3 { margin-top: var(--space-5); }
 .tool__text p { margin-top: var(--space-2); font-size: 15px; line-height: 24px; color: var(--ink-muted); text-wrap: pretty; }
 .tool__text .tool__command { margin-top: var(--space-4); font: var(--text-code-block); color: var(--ink); overflow-wrap: anywhere; }
+.tool__option { white-space: nowrap; }
 .drawing.tool__drawing { width: 300px; max-width: 100%; margin: 0; overflow: visible; }
 .drawing.tool__drawing--types { width: 324px; }
 .drawing.tool__drawing--bundle { width: 126px; stroke: var(--vignette-bundle); stroke-width: 0.5; }
 .drawing.tool__drawing text { font-size: 12px; opacity: clamp(0, var(--drawn) * 4 - 3, 1); }
 .tool__bridge { stroke: var(--vignette-bridge); stroke-width: 0.6875; }
-.tool__tape { stroke: var(--vignette-cassette); transform: translateX(calc((1 - clamp(0, var(--drawn) * 2.5 - 1.5, 1)) * 148px)); }
+.tool__tape { stroke: var(--vignette-cassette); transform: translateX(calc((1 - clamp(0, var(--drawn) * 2.5 - 1.2, 1)) * 148px)); }
 .tool__tape svg { stroke-width: 0.5; overflow: visible; }
-.tool__slot { stroke: var(--paper); stroke-width: 3; }
+/* The cassette passes in front of the side of the box as it goes in. */
+.tool__tape svg > path:first-child { fill: var(--paper); }
 .tool__drawing [pathLength] { --line: clamp(0, var(--drawn) * 1.8, 1); stroke-dasharray: 1; stroke-dashoffset: calc((1 - var(--line)) * 1px); }
 .tool__drawing .tool__arrow { --line: clamp(0, var(--drawn) * 3 - 1, 1); }
 .tool__drawing .tool__bridge [pathLength] { --line: clamp(0, var(--drawn) * 2.5 - 0.25, 1); }
