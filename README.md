@@ -45,7 +45,7 @@ npm run build
 
 ## The home page
 
-The scroll drives its motion, and nothing moves by itself. `src/landing/motion.ts` explains how, and the three ways in which the page moves: for wide windows, for narrow or short ones, and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, say when each thing happens, in screens of scrolling.
+The scroll drives its motion, and nothing moves by itself but the hint to scroll, in the first screen. `src/landing/motion.ts` explains how, and the three ways in which the page moves: for wide windows, for narrow or short ones, and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, say when each thing happens, in screens of scrolling.
 
 Its code comes from `Examples/SodaMachine`, and its styles count on two limits: no more than 60 characters a line, and 12 lines, in the part of `VendingMachine.swift` that it shows.
 

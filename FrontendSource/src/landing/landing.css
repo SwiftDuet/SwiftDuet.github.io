@@ -80,9 +80,9 @@
 [data-motion="stage"] .overture__stage {
   position: sticky; top: var(--header-height); display: block; max-width: none; height: calc(100vh - var(--header-height)); padding: 0; overflow: clip;
 }
-[data-motion="stage"] .overture__opening { position: absolute; inset: 0; justify-content: center; padding: 0 var(--space-5) var(--space-5); }
-[data-motion="stage"] .overture__emblem { width: clamp(400px, (100vh - 392px) * 1.983, 820px); transform-origin: 0 0; will-change: transform; }
-[data-motion="stage"] .overture__title { opacity: calc(1 - var(--leave)); }
+[data-motion="stage"] .overture__opening { position: absolute; inset: 0; justify-content: center; padding: 0 var(--space-5) var(--space-8); }
+[data-motion="stage"] .overture__emblem { width: clamp(400px, (100vh - 416px) * 1.983, 820px); transform-origin: 0 0; will-change: transform; }
+[data-motion="stage"] .overture__title { position: relative; z-index: 1; opacity: calc(1 - var(--leave)); }
 [data-motion="stage"] .overture__duet { position: absolute; left: var(--margin); bottom: var(--floor); width: var(--inner); }
 [data-motion="stage"] .overture__duet { clip-path: inset(0 calc(50% * (1 - var(--frame)))); }
 [data-motion="stage"] .overture__duet .sd-duet__code { overflow: hidden; }
@@ -102,9 +102,15 @@
 /* While its water is on its way to the code, the emblem keeps the swans. */
 [data-motion="stage"] .overture__stage[data-water="free"] .sd-emblem__art > svg > path:nth-of-type(-n + 3) { visibility: hidden; }
 
-@media (min-height: 780px) {
-  [data-motion="stage"] .overture__hint { display: block; position: absolute; left: 0; right: 0; bottom: var(--space-5); text-align: center; color: var(--ink-muted); opacity: calc(1 - var(--leave) * 2); }
+/* The one thing that moves by itself: two lines, one of each voice, run down to say that there's more. */
+[data-motion="stage"] .overture__hint {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1); position: absolute; left: 0; right: 0; bottom: 0;
+  color: var(--ink-muted); opacity: calc(1 - var(--leave) * 2); pointer-events: none;
 }
+.overture__hint-lines { display: flex; gap: var(--line-gap); height: 28px; overflow: clip; }
+.overture__hint-lines::before, .overture__hint-lines::after { content: ""; width: var(--line-width); height: 100%; background: var(--secondo); animation: overture-hint 2.4s ease-in-out infinite; }
+.overture__hint-lines::after { background: var(--primo); animation-delay: 0.18s; animation-fill-mode: backwards; }
+@keyframes overture-hint { from { transform: translateY(-101%); } 45%, 60% { transform: none; } to { transform: translateY(101%); } }
 
 /* The conversation takes the place of the swans, above the same code. */
 [data-motion="stage"] :is(.overture__conversation, .overture__scene) { display: contents; }
@@ -138,7 +144,7 @@
 .drawing.lane__receipt text { font-size: 11px; }
 .lane__amount { text-anchor: end; }
 
-[data-motion="stage"] .overture__messages { display: block; position: absolute; left: var(--margin); bottom: var(--floor); width: var(--inner); height: 34px; }
+[data-motion="stage"] .overture__messages { display: block; position: absolute; left: var(--margin); bottom: var(--floor); width: var(--inner); height: 34px; pointer-events: none; }
 [data-motion="stage"] .message { top: 6px; height: 22px; left: calc(var(--at) * 1%); transform: translateX(-50%); opacity: var(--seen); }
 
 /* ---- The three systems: the frame changes, and the page doesn't ---------------------------------------------------- */

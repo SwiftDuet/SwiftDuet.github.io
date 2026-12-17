@@ -1,5 +1,6 @@
 // The motion of the home page. The scroll is its only clock: a scene goes through its beats as the reader scrolls, and
-// back if they scroll up, and the styles read the beats, as custom properties, and draw them. Nothing moves by itself.
+// back if they scroll up, and the styles read the beats, as custom properties, and draw them. Nothing moves by itself but
+// the hint of the first screen, which says that the page scrolls.
 //
 // There are three ways to move, which index.astro chooses before the page is drawn, in data-motion:
 //

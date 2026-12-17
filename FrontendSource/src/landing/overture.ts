@@ -39,7 +39,7 @@ interface Place { x: number; y: number; scale: number }
 
 export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Scene {
   const find = (selector: string) => section.querySelector<HTMLElement>(selector)!
-  const stage = find(".overture__stage"), emblem = find(".overture__emblem"), title = find(".overture__title"), duet = find(".sd-duet")
+  const stage = find(".overture__stage"), emblem = find(".overture__emblem"), title = find(".overture__title"), hint = find(".overture__hint"), duet = find(".sd-duet")
   const ways = [...section.querySelectorAll<HTMLElement>(".talk__way")]
   const lines = [...duet.querySelectorAll<HTMLElement>("[data-moment]")]
   const tags = Object.fromEntries(Object.keys(messages).map(name => [name, find(`[data-message="${name}"]`)]))
@@ -91,7 +91,7 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
     emblem.style.transform = `translate(${(place.x - first.x + away * width * 0.62).toFixed(2)}px, ${(place.y - first.y).toFixed(2)}px) scale(${(place.scale / first.scale).toFixed(5)})`
     emblem.style.opacity = String(1 - part(away, 0.55, 1))
     emblem.style.visibility = away === 1 ? "hidden" : ""
-    title.style.visibility = now.leave === 1 ? "hidden" : ""
+    for (const element of [title, hint]) element.style.visibility = now.leave === 1 ? "hidden" : ""
 
     const isFree = now.water > 0
     stage.dataset.water = isFree ? "free" : "still"
@@ -174,7 +174,7 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
   }
 
   function reset() {
-    for (const element of [stage, emblem, title]) element.removeAttribute("style")
+    for (const element of [stage, emblem, title, hint]) element.removeAttribute("style")
     for (const name of ["credit", "way", "water", "tall"]) delete stage.dataset[name]
     for (const pane of panes) {
       pane.at = undefined
