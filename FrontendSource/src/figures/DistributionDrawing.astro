@@ -1,5 +1,6 @@
 ---
-// Lesson 25: from a package to a distributable for each system.
+// Lesson 25: from a package to a distributable for each system. The box is the design system's vignette of the Bundler,
+// with its masks, which cut away the edges that stand behind others.
 const outputs = [
   { name: "Snow Globe.app", note: "macOS" },
   { name: "SnowGlobe.exe", note: "Windows, with its libraries" },
@@ -11,12 +12,17 @@ const outputs = [
   <text class="code middle" x="78.500" y="69">Package.swift</text>
   <rect class="secondo" x="8.500" y="104.500" width="140" height="40" rx="6" />
   <text class="code middle" x="78.500" y="129">Distribute.yaml</text>
-  <path d="M156 64.500h20v60h-20M176 94.500h28M198 89.500l6 5-6 5" />
-  <g style="stroke: var(--vignette-bundle)">
-    <path d="M212.500 82.500l24 10 24-10-24-10zM212.500 82.500v26l24 10 24-10v-26M236.500 92.500v26M236.500 54v22M231.500 71l5 5 5-5" />
-  </g>
-  <text class="code middle" x="236.500" y="142">bundle</text>
-  <path d="M269 94.500h20M289 30.500v128M289 30.500h22M305 25.500l6 5-6 5M289 94.500h22M305 89.500l6 5-6 5M289 158.500h22M305 153.500l6 5-6 5" />
+  <path d="M154 64.500h10v60h-10M164 94.500h16M174 89.500l6 5-6 5" />
+  <svg x="178" y="46" width="96" height="96" viewBox="0 0 48 48" stroke-width="0.75" style="stroke: var(--vignette-bundle)">
+    <defs>
+      <mask id="sdv-bundle-1" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff" /><path d="M24 1.5v21M18.5 17l5.5 5.5 5.5-5.5" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M9 24.5L24 32v14L9 38.5z M24 32l15-7.5v14L24 46z" fill="#000" stroke="none" /><path d="M9 24.5l-5 6.5 15 7.5 5-6.5z M39 24.5l5 6.5-15 7.5-5-6.5z" fill="#000" stroke="none" /></mask>
+      <mask id="sdv-bundle-2" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff" /><path d="M9 24.5L24 32v14L9 38.5z M24 32l15-7.5v14L24 46z" fill="#000" stroke="none" /><path d="M9 24.5l-5 6.5 15 7.5 5-6.5z M39 24.5l5 6.5-15 7.5-5-6.5z" fill="#000" stroke="none" /></mask>
+      <mask id="sdv-bundle-3" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff" /><path d="M9 24.5l-5 6.5 15 7.5 5-6.5z M39 24.5l5 6.5-15 7.5-5-6.5z" fill="#000" stroke="none" /></mask>
+    </defs>
+    <path d="M9 24.5L24 17 20 10.5 5.5 18z M24 17l15 7.5 3.5-6.5L28 10.5z M24 17v7" mask="url(#sdv-bundle-1)" /><path d="M24 1.5v21M18.5 17l5.5 5.5 5.5-5.5" mask="url(#sdv-bundle-2)" /><path d="M9 24.5L24 32v14L9 38.5z M24 32l15-7.5v14L24 46z" mask="url(#sdv-bundle-3)" /><path d="M9 24.5l-5 6.5 15 7.5 5-6.5z M39 24.5l5 6.5-15 7.5-5-6.5z" />
+  </svg>
+  <text class="code middle" x="226" y="160">bundle</text>
+  <path d="M274 94.500h18M292 30.500v128M292 30.500h22M308 25.500l6 5-6 5M292 94.500h22M308 89.500l6 5-6 5M292 158.500h22M308 153.500l6 5-6 5" />
   {outputs.map((output, index) => (
     <Fragment>
       <rect class="rule" x="320.500" y={6.5 + index * 64} width="191" height="50" rx="6" />
