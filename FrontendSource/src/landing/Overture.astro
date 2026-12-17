@@ -5,6 +5,7 @@ import emblem from "../design/emblem.svg?raw"
 import { highlightedLines, readExample, type Highlight } from "../repository"
 import { href, links, tagline } from "../site"
 import MachinePage from "./MachinePage.astro"
+import SampleDownload from "./SampleDownload.astro"
 
 /** The lines of a piece of code, each with the moment of the conversation when it's at work. */
 function linesOf(code: string, moments: Record<string, Highlight>) {
@@ -73,6 +74,7 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
         <div class="landing__actions">
           <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create Your First Application</a>
           <a class="sd-button sd-button--secondary sd-button--lg" href={href("Learn/")}>Start the Lessons</a>
+          <SampleDownload />
         </div>
       </div>
     </div>

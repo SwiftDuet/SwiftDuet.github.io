@@ -1,0 +1,81 @@
+---
+// A button that opens the three downloads of a sample application, one for each system.
+//
+// The names of the files have the version and the commit, so no address is always that of the latest. The script asks
+// GitHub for them when the button is pressed; without it, or without an answer, the links go to the page of the release.
+import { sample } from "../site"
+
+const systems = [
+  { id: "Mac", name: "macOS", needs: "14 or later, on Apple silicon or Intel" },
+  { id: "Windows", name: "Windows", needs: "10 or 11, on x64" },
+  { id: "Linux", name: "Linux", needs: "On x64, with GTK 4 and WebKitGTK" },
+]
+---
+<sample-download class="sample" data-repository={sample.repository}>
+  <button type="button" class="sd-button sd-button--secondary sd-button--lg" popovertarget="sample-systems">
+    Download a Sample App
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4" /></svg>
+  </button>
+  <div id="sample-systems" class="sd-popover sample__systems" popover>
+    <p class="sample__about">{sample.name}, a paint program made with SwiftDuet</p>
+    <ul>
+      {systems.map(system => (
+        <li>
+          <a class="sd-popover__item" href={`https://github.com/${sample.repository}/releases/latest`} data-system={system.id}>
+            <span class="sd-popover__title">{system.name}</span><span class="sd-popover__meta">{system.needs}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="sample__note">It isn’t signed, so macOS and Windows block it the first time you open it.</p>
+  </div>
+</sample-download>
+
+<script>
+  interface Release {
+    assets: { name: string; browser_download_url: string }[]
+  }
+
+  class SampleDownload extends HTMLElement {
+    #release: Promise<Release | undefined> | undefined
+
+    connectedCallback() {
+      const button = this.querySelector("button")!, systems = this.querySelector<HTMLElement>("[popover]")!
+      systems.addEventListener("beforetoggle", event => {
+        if (event.newState !== "open") return
+        this.#place(button, systems)
+        this.#release ??= this.#latest()
+      })
+      // It stands beside the button, which goes away with the scroll
+      addEventListener("scroll", () => { if (systems.matches(":popover-open")) systems.hidePopover() }, { passive: true })
+
+      for (const link of this.querySelectorAll<HTMLAnchorElement>("[data-system]")) {
+        link.addEventListener("click", async event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey) return
+          event.preventDefault()
+          const file = (await this.#release)?.assets.find(asset => asset.name.includes(`-${link.dataset.system}-`))
+          systems.hidePopover()
+          location.href = file?.browser_download_url ?? link.href
+        })
+      }
+    }
+
+    /** The latest release, or `undefined` if GitHub doesn't say, so that the next time asks again. */
+    async #latest(): Promise<Release | undefined> {
+      try {
+        const answer = await fetch(`https://api.github.com/repos/${this.dataset.repository}/releases/latest`, { signal: AbortSignal.timeout(5000) })
+        if (answer.ok) return await answer.json()
+      } catch {}
+      this.#release = undefined
+    }
+
+    /** Puts the list over the button, or under it, where there's more room. */
+    #place(button: HTMLElement, systems: HTMLElement) {
+      const box = button.getBoundingClientRect(), isAbove = box.top > innerHeight - box.bottom, half = Math.min(320, innerWidth - 32) / 2
+      systems.style.inset = isAbove ? `auto auto ${innerHeight - box.top + 8}px auto` : `${box.bottom + 8}px auto auto auto`
+      systems.style.left = `${Math.min(innerWidth - 16 - half, Math.max(16 + half, box.left + box.width / 2)) - half}px`
+      systems.style.margin = "0"
+    }
+  }
+  customElements.define("sample-download", SampleDownload)
+</script>

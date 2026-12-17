@@ -4,6 +4,9 @@ export const tagline = "Multi-platform applications, with UIs based on Web techn
 /** The version of SwiftDuet that the site is written for, which the examples depend on. */
 export const swiftDuetVersion = "1.0.0"
 
+/** The application that the home page offers to try, by its repository on GitHub. */
+export const sample = { name: "DuetPaint", repository: "SwiftDuet/DuetPaint" }
+
 /** The addresses outside this site. */
 export const links = {
   documentation: "https://swiftduet.github.io/SwiftDuet/",

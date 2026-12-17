@@ -41,6 +41,14 @@
 .overture__talk, .overture__scene { flex: 1 1 0; min-width: 0; }
 .overture__side { display: none; }
 
+.sample { display: contents; }
+.sample__systems { width: min(320px, 100vw - 32px); color: var(--ink); text-align: left; }
+.sample__systems ul { margin: var(--space-1) 0; padding: 0; list-style: none; }
+.sample__systems .sd-popover__item:hover { color: var(--ink); }
+.sample__systems .sd-popover__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.sample__about, .sample__note { padding: var(--space-2) var(--space-3); font: var(--text-ui-caption); color: var(--ink-muted); }
+.sample__note { border-top: var(--line-width) solid var(--rule); }
+
 .talk { list-style: none; margin: 0; padding: 0; }
 .talk__way { margin-top: var(--space-4); padding-top: var(--space-3); }
 .talk__way h3 { font: 600 15px/20px var(--font-mono); }
