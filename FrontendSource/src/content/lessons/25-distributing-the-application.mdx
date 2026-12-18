@@ -36,7 +36,7 @@ Pass `-f` (`--force`) on subsequent runs to overwrite an existing output bundle.
 Because SwiftDuet compiles native binaries using each OS's toolchain, run `sd-cli bundle` natively on each target platform:
 
 - **Windows:** `swift run sd-cli bundle -p Windows -o Distributables` produces a self-contained folder containing the `.exe`, required DLLs, and bundled resources.
-- **Linux:** `swift run sd-cli bundle -p Linux -o Distributables` produces a folder containing the executable, resources, and an `install.sh` helper script that registers the application icon and desktop entry in the system launcher.
+- **Linux:** `swift run sd-cli bundle -p Linux -o Distributables` produces a self-contained folder containing the executable, shared libraries, bundled resources, icons, and a `.desktop` entry file.
 
 ## Things to remember
 
