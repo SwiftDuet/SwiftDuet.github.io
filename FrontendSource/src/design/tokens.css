@@ -55,12 +55,14 @@
   --docs-nav-width: 248px; /* The DocsNav column beside documentation pages. */
   --content-width: 720px; /* The reading column: Prose, page titles, documentation. */
   --wide-width: 1120px; /* The widest content: header, hero, FeatureList, footer, a Duet that breaks out of the reading column. */
-  --font-display: "Bodoni Moda", "Bodoni 72", Didot, "Noto Serif Display", Georgia, serif;
+  --font-display: "Newsreader", "Iowan Old Style", Charter, "Noto Serif", Georgia, serif;
+  --font-logo: "Bodoni Moda", "Bodoni 72", Didot, "Noto Serif Display", Georgia, serif;
   --font-ui: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Cantarell, "Noto Sans", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --text-display-xl: 500 64px/64px var(--font-display); /* The hero headline on the home page (40px on screens under 880px wide). */
   --text-display-lg: 500 40px/44px var(--font-display); /* Page titles in documentation and on every other page of the site. */
   --text-display-md: 500 28px/34px var(--font-display); /* Section headings in documentation and on the home page. */
+  --text-wordmark: 500 32px/32px var(--font-logo); /* The Wordmark, and nothing else: Swift in the roman, Duet in its italic. Its hairlines are too fine for headings and running text, so no other style uses this family. The component sets the size (24px in the header and footer). */
   --text-ui-title: 600 20px/26px var(--font-ui); /* Feature titles, small block titles, h3 in documentation. */
   --text-ui-headline: 600 15px/20px var(--font-ui); /* Footer column titles, table headings, emphasised labels. */
   --text-ui-body: 400 15px/22px var(--font-ui); /* Interface text on the site: header and footer links, buttons, DocsNav, short descriptions. */
@@ -94,6 +96,13 @@
   font-weight: 500;
   letter-spacing: 0;
   font-variation-settings: 'opsz' 28;
+}
+.wordmark {
+  font-family: var(--font-logo);
+  font-size: 32px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 .ui-title {
   font-family: var(--font-ui);

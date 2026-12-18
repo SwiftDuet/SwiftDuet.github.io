@@ -353,7 +353,7 @@
 
 /* ---- Wordmark ---------------------------------------------------------------------------- */
 .sd-wordmark {
-  display: inline-block; font-family: var(--font-display); font-weight: 500; line-height: 1;
+  display: inline-block; font-family: var(--font-logo); font-weight: 500; line-height: 1;
   letter-spacing: -0.01em; color: var(--ink); white-space: nowrap;
 }
 .sd-wordmark__duet { font-style: italic; }
