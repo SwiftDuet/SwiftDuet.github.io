@@ -70,6 +70,7 @@ Serving a directory with `LocalPage` is the simplest approach and works well thr
 | `LocalPage` | Loose files in a directory bundled alongside your executable |
 | `CassettePage` | All frontend files compressed into a single archive that can be embedded directly in the binary (covered in <Lesson number={12} />) |
 | `LiteralPage` | Inline HTML constructed in Swift code, as seen in <Lesson number={2} /> |
+| `ExternalPage` | Served from a development URL such as a hot-reloading Vite server (covered in <Lesson number={15} />) |
 
 Because your HTML only uses relative paths, switching from `LocalPage` to `CassettePage` later requires changing only the `page` property—your frontend code stays untouched.
 
