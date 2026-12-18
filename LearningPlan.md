@@ -41,7 +41,7 @@ A progressive 37-lesson curriculum for SwiftDuet, arranged from core fundamental
 
 | # | Lesson | Summary |
 |---|---|---|
-| 26 | Signing, archives and identity | Code-sign and notarize macOS builds, produce zip or tar archives, and read build metadata in Swift via `AppIdentity`. |
+| 26 | Signing, archives and identity | Configure macOS distribution channels (`DeveloperID` and `AppStore`) and Windows Authenticode signing, produce zip or tar archives, and read build metadata in Swift via `AppIdentity`. |
 | 27 | Secrets | Store tokens, passwords, and other sensitive values in each platform's encrypted credential store with `Secrets`. |
 | 28 | An icon in the system tray | Build a menu bar or tray utility with `StatusItem`, custom icons, context menus, and attached popover windows. |
 | 29 | Opening URLs and files | Register custom URL schemes and document types, handle `open(urls:)`, and enforce single-instance behavior. |

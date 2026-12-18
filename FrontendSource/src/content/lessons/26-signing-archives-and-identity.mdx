@@ -4,7 +4,7 @@ number: 26
 
 import ReleaseDrawing from "../../figures/ReleaseDrawing.astro"
 
-Building a local app bundle (<Lesson number={25} />) is step one. Before publishing releases for end users to download, you typically need three more things: compressed download archives, macOS code signing and notarization, and access to the profile's app name and version inside your Swift code. All three live in `Distribute.yaml`.
+Building a local app bundle (<Lesson number={25} />) is step one. Before publishing releases for end users to download, you typically need three more things: downloadable archives, code signing for macOS and Windows (using macOS distribution channels and Windows Authenticode), and access to the profile's app name and version inside your Swift code. All three live in `Distribute.yaml`.
 
 ## Creating downloadable archives
 
@@ -12,27 +12,59 @@ Add `ZipArchive` or `TapeArchive` to any platform profile to package the output 
 
 <Code file="NameTag/Distribute.yaml" section="The other systems" highlight={["ZipArchive:", "TapeArchive:"]} />
 
-When an archive section is configured, `sd-cli bundle` leaves only the finished `.zip` or `.tar.xz` file inside `Distributables/`.
+When an archive section is configured, `sd-cli bundle` leaves only the finished `.zip` or `.tar.xz` file inside `Distributables/`. On macOS, `ZipArchive` is always the last step—zipping the `.app`, or the `.dmg` or `.pkg` if one is configured.
 
-## Code signing and notarization on macOS
+## macOS distribution channels, signing, and notarization
 
-macOS Gatekeeper verifies who built an application before allowing users to open it. For local testing, configure **ad-hoc signing** with `Identity: "-"`:
+On macOS, `Distribution` declares how the application reaches users and determines which signing, packaging, and compliance rules `sd-cli bundle` enforces:
+
+| Channel | Intended for | Output |
+|---|---|---|
+| `Internal` (default) | Local development or internal testing | `.app` (unsigned or ad-hoc signed) |
+| `DeveloperID` | Direct download outside the App Store | Signed, notarized `.app`, `.dmg`, or `.zip` |
+| `AppStore` | Submission to App Store Connect | Sandboxed, signed `.pkg` installer |
+
+For local testing under the default `Internal` channel, configure **ad-hoc signing** with `Identity: "-"`:
 
 <Code file="NameTag/Distribute.yaml" section="The Mac" highlight={["Identity:"]} />
 
-Ad-hoc signing satisfies macOS on your own machine, but apps distributed to other users require a **Developer ID Application** certificate from the Apple Developer Program plus Apple **notarization**. Define a `Release` profile that inherits from `Mac` and overrides the signature and notarization blocks:
+### Direct downloads with `DeveloperID`
 
-<Code file="NameTag/Distribute.yaml" section="The release" highlight={["Identity:", "KeychainProfile:"]} />
+Apps distributed outside the Mac App Store require a **Developer ID Application** certificate from the Apple Developer Program plus Apple **notarization**. Define a `Release` profile that inherits from `Mac`, sets `Distribution: DeveloperID`, enables `Notarization`, and wraps the bundle in a `DiskImage`:
 
-Because `"Release: Mac"` inherits from `Mac`, running `sd-cli bundle -p Release` builds the exact same `.app` and `.zip`, signs it with your Developer ID certificate, submits it to Apple's notary service, staples the notarization ticket, and re-zips the final artifact in one command:
+<Code file="NameTag/Distribute.yaml" section="Developer ID" highlight={["Distribution:", "KeychainProfile:", "DiskImage:"]} />
 
-<Figure caption="End-to-end signing and notarization flow triggered by the Release profile.">
+`DiskImage` builds a compressed APFS `.dmg` with an `/Applications` link, signs it, notarizes it, and staples the ticket automatically. Never put Apple credentials in `Distribute.yaml`—store them once in your macOS Keychain under the profile name referenced by `KeychainProfile`:
+
+<Code language="shell" title="Terminal" code="xcrun notarytool store-credentials Example" />
+
+On CI runners, authenticate with an App Store Connect API key (`APIKey`, `APIKeyID`, and `APIIssuer`) written from a secret at build time instead of a Keychain profile.
+
+### Mac App Store builds with `AppStore`
+
+For the Mac App Store, add a `Store` profile with `Distribution: AppStore`, a `Category`, `Capabilities`, your `Signature.ProvisioningProfile`, and a signed `InstallerPackage`:
+
+<Code file="NameTag/Distribute.yaml" section="Mac App Store" highlight={["Distribution:", "Capabilities:", "ProvisioningProfile:", "InstallerPackage:"]} />
+
+With `Distribution: AppStore`, `sd-cli bundle` enables the App Sandbox automatically, validates the provisioning profile against your `AppID`, certificate, and entitlements before building, rejects SwiftDuet's `ApplePrivateAPIs` trait, and outputs a signed `.pkg` ready for Transporter or `xcrun altool --upload-package`.
+
+<Figure caption="The two macOS release pipelines driven by Distribution in Distribute.yaml.">
   <ReleaseDrawing />
 </Figure>
 
-Never put Apple ID credentials in `Distribute.yaml`. Store them once in your macOS Keychain under the profile name referenced by `KeychainProfile`:
+For both channels, `Capabilities` generates entitlements and `Info.plist` usage descriptions together, `PrivacyManifest` merges your app's declarations with SwiftDuet's `PrivacyInfo.xcprivacy`, and a pre-signing compliance check (`--apple-compliance-check`, enabled by default) verifies required-reason APIs, usage descriptions, and property lists before signing.
 
-<Code language="shell" title="Terminal" code="xcrun notarytool store-credentials Example" />
+## Code signing on Windows
+
+Unsigned Windows executables trigger SmartScreen warnings and are blocked by Smart App Control. Add `Signature` inside `WindowsExeFolder` to Authenticode-sign the `.exe` and any unsigned DLLs with `signtool` using SHA-256 and an RFC 3161 timestamp:
+
+<Code file="NameTag/Distribute.yaml" section="Windows signing" highlight={["PasswordVariable:"]} />
+
+`Signature` accepts whichever certificate source fits your release environment:
+
+- **Certificate store:** set `Thumbprint` or `Subject` (with `MachineStore: true` for the local machine store).
+- **PFX file:** set `File` and `PasswordVariable` (the environment variable holding the password, keeping secrets out of `Distribute.yaml`).
+- **Microsoft Artifact Signing:** set `ArtifactSigning` with `Metadata` (your account JSON) and `Dlib` (`Azure.CodeSigning.Dlib.dll`) for cloud-backed signing in CI.
 
 ## Reading metadata in Swift via `AppIdentity`
 
@@ -48,5 +80,5 @@ Commit the generated `AppIdentity.swift` to version control so normal `swift bui
 - **Build per OS:** Attempting to run a macOS profile on Windows or Linux fails immediately—always build each platform's release artifact on that platform (or in a matching CI runner).
 
 <Callout title="Key takeaway">
-Configure archives, signing, and notarization as inherited profiles in `Distribute.yaml`, and add an `SDBundlerMailbox` target to access `AppIdentity` metadata from Swift.
+Use inherited profiles in `Distribute.yaml` for archives, macOS `DeveloperID` and `AppStore` distribution channels, and Windows Authenticode signing, and add an `SDBundlerMailbox` target to access `AppIdentity` metadata from Swift.
 </Callout>

@@ -8,16 +8,32 @@ Base:
   MacOSAppBundle:
     Signature:
       Identity: "-"
-    ZipArchive:
-      FileName: NameTag.zip
 
-# MARK: The release
+# MARK: Developer ID
 "Release: Mac":
   MacOSAppBundle:
+    Distribution: DeveloperID
     Signature:
       Identity: "Developer ID Application: Example (ABCDE12345)"
     Notarization:
       KeychainProfile: Example
+    DiskImage:
+      FileName: NameTag.dmg
+
+# MARK: Mac App Store
+"Store: Mac":
+  MacOSAppBundle:
+    Distribution: AppStore
+    Category: public.app-category.utilities
+    Capabilities:
+      NetworkClient: true
+      UserSelectedFiles: ReadWrite
+    Signature:
+      Identity: "Apple Distribution: Example (ABCDE12345)"
+      ProvisioningProfile: Store.provisionprofile
+    InstallerPackage:
+      FileName: NameTag.pkg
+      Identity: "3rd Party Mac Developer Installer: Example (ABCDE12345)"
 
 # MARK: The other systems
 "Windows: Base":
@@ -31,3 +47,10 @@ Base:
       FileName: NameTag.tar.xz
       Compress:
         Compressor: xz
+
+# MARK: Windows signing
+"WindowsRelease: Windows":
+  WindowsExeFolder:
+    Signature:
+      File: Signing/Example.pfx
+      PasswordVariable: EXAMPLE_PFX_PASSWORD
