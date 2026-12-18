@@ -3,7 +3,8 @@
 // the machine at work. overture.ts plays it; without it, everything is here, one part under the other.
 import emblem from "../design/emblem.svg?raw"
 import { highlightedLines, readExample, type Highlight } from "../repository"
-import { href, links, tagline } from "../site"
+import { href, links } from "../site"
+import Tagline from "../components/Tagline.astro"
 import MachinePage from "./MachinePage.astro"
 import SampleDownload from "./SampleDownload.astro"
 
@@ -70,7 +71,7 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
       </div>
       <div class="overture__title">
         <h1 class="display-xl"><span>Swift and the web,</span> <span><em>in duet</em></span></h1>
-        <p class="lead">{tagline}</p>
+        <p class="lead"><Tagline /></p>
         <div class="landing__actions">
           <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create Your First App</a>
           <a class="sd-button sd-button--secondary sd-button--lg" href={href("Learn/")}>Start the Lessons</a>

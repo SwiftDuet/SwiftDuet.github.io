@@ -1,5 +1,8 @@
+/** The tagline in pieces that never break across lines. */
+export const taglineChunks = ["Native desktop apps", "with Swift", "for your logic", "and web technologies", "for your UI."]
+
 /** What SwiftDuet is, in a sentence. */
-export const tagline = "Native desktop apps with Swift for your logic and web technologies for your UI."
+export const tagline = taglineChunks.join(" ")
 
 /** The version of SwiftDuet that the site is written for, which the examples depend on. */
 export const swiftDuetVersion = "1.0.1"

@@ -16,7 +16,7 @@ const first = lessons.find(lesson => lesson.href !== null)
           <p class="sd-hero__lead">Build native desktop applications with Swift for your application logic and web technologies for your interface. Each lesson focuses on a single concept, backed by a complete runnable example.</p>
           <div class="sd-hero__actions">
             {first && <a class="sd-button sd-button--primary sd-button--lg" href={first.href}>Start with Lesson {first.number}</a>}
-            <a class="sd-button sd-button--secondary sd-button--lg" href={links.documentation}>Read the Documentation</a>
+            <a class="sd-button sd-button--secondary sd-button--lg" href={links.documentation} target="_blank" rel="noopener">Read the Documentation</a>
           </div>
         </div>
       </div>

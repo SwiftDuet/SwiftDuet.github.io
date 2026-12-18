@@ -1,5 +1,6 @@
 ---
-import { href, links, tagline } from "../site"
+import { href, links } from "../site"
+import Tagline from "./Tagline.astro"
 import ThemeControl from "./ThemeControl.astro"
 import Wordmark from "./Wordmark.astro"
 
@@ -9,20 +10,20 @@ const columns = [
     links: [
       { label: "Create App Assistant", href: links.assistant },
       { label: "Lessons", href: href("Learn/") },
-      { label: "Sample apps", href: links.samples },
+      { label: "Sample apps", href: links.samples, newTab: true },
     ],
   },
   {
     title: "Reference",
     links: [
-      { label: "Documentation", href: links.documentation },
+      { label: "Documentation", href: links.documentation, newTab: true },
       { label: "Releases", href: links.releases },
     ],
   },
   {
     title: "Source",
     links: [
-      { label: "SwiftDuet", href: links.gitHub },
+      { label: "SwiftDuet", href: links.gitHub, newTab: true },
       { label: "This site", href: links.source },
     ],
   },
@@ -32,14 +33,14 @@ const columns = [
   <div class="sd-footer__inner">
     <div class="sd-footer__brand">
       <Wordmark />
-      <p class="sd-footer__tagline">{tagline}</p>
+      <p class="sd-footer__tagline"><Tagline /></p>
       <div class="footer-theme"><ThemeControl /></div>
     </div>
     {columns.map(column => (
       <nav class="sd-footer__column" aria-label={column.title}>
         <h2 class="sd-footer__title">{column.title}</h2>
         <ul class="sd-footer__links">
-          {column.links.map(link => <li><a class="sd-footer__link" href={link.href}>{link.label}</a></li>)}
+          {column.links.map(link => <li><a class="sd-footer__link" href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined}>{link.label}</a></li>)}
         </ul>
       </nav>
     ))}

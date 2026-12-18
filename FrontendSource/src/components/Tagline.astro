@@ -1,0 +1,12 @@
+---
+import { taglineChunks } from "../site"
+---
+{taglineChunks.map((chunk, index) => (
+  <>
+    <span class="nobreak">{chunk}</span>{index < taglineChunks.length - 1 && " "}
+  </>
+))}
+
+<style>
+  .nobreak { white-space: nowrap; }
+</style>
