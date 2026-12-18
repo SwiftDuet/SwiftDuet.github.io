@@ -39,13 +39,25 @@ Messages below the active threshold are evaluated lazily—Swift never even cons
 
 <Code language="shell" title="macOS Terminal" code={`log stream --level debug --predicate 'subsystem == "org.example.RainGauge"'`} />
 
-- **Windows and Linux:** By default, messages print to the standard output/error terminal where the app was launched.
+- **Windows and Linux:** By default, messages print to the standard output of the terminal where the app was launched.
 
 SwiftDuet itself logs internal diagnostics under the subsystem `"SwiftDuet"`. Whenever a window, menu, or bridge call behaves unexpectedly, filtering for `SwiftDuet` is the fastest way to see why.
 
-## Routing logs to a file with `swift-log`
+## Logging to a file
 
-End users on Windows and Linux rarely launch desktop apps from a terminal. To capture persistent logs on those platforms, enable SwiftDuet's `WithAppleSwiftLog` trait and add Apple's [swift-log](https://github.com/apple/swift-log) package in `Package.swift`:
+End users on Windows and Linux rarely launch desktop apps from a terminal, so keep a persistent copy of the logs. Add a `.file` sink next to the console sink, with the URL of a file in a folder your application chooses:
+
+<Code language="swift" title="A logger with a file sink" code={`let logger = SDLogger(
+    subsystem: "org.example.RainGauge",
+    category: "Gauge",
+    sinks: [.console, .file(logsFolder.appending(path: "RainGauge.log"))]
+)`} />
+
+The file sink works on every platform. Loggers that write to the same file share one writer.
+
+## Routing logs through `swift-log`
+
+To send SDLogger's messages on Windows and Linux to a logging backend of your choice, instead of the standard output, enable SwiftDuet's `WithAppleSwiftLog` trait and add Apple's [swift-log](https://github.com/apple/swift-log) package in `Package.swift`:
 
 <Code file="RainGauge/Package.swift" section="The dependencies" highlight={["traits:", "swift-log.git"]} />
 
@@ -65,5 +77,5 @@ Your existing `SDLogger` calls require zero changes, and macOS continues routing
 - **Adjust verbosity per logger.** Pass `minimumLevel: .trace` (or `.warning`) when creating an `SDLogger` to override the default build threshold for a specific category.
 
 <Callout title="Key takeaway">
-Use `SDLogger` with clear categories and severity levels across your codebase, check the `"SwiftDuet"` subsystem when debugging framework behavior, and enable `WithAppleSwiftLog` to persist logs on Windows and Linux.
+Use `SDLogger` with clear categories and severity levels across your codebase, check the `"SwiftDuet"` subsystem when debugging framework behavior, add a `.file` sink to keep logs in a file on any platform, and enable `WithAppleSwiftLog` to route them through swift-log on Windows and Linux.
 </Callout>
