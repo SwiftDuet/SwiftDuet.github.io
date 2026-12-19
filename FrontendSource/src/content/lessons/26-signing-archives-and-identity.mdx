@@ -58,12 +58,12 @@ For both channels, `Capabilities` generates entitlements and `Info.plist` usage 
 
 Unsigned Windows executables trigger SmartScreen warnings and are blocked by Smart App Control. Add `Signature` inside `WindowsExeFolder` to Authenticode-sign the `.exe` and any unsigned DLLs with `signtool` using SHA-256 and an RFC 3161 timestamp:
 
-<Code file="NameTag/Distribute.yaml" section="Windows signing" highlight={["PasswordVariable:"]} />
+<Code file="NameTag/Distribute.yaml" section="Windows signing" highlight={["Password:"]} />
 
 `Signature` accepts whichever certificate source fits your release environment:
 
 - **Certificate store:** set `Thumbprint` or `Subject` (with `MachineStore: true` for the local machine store).
-- **PFX file:** set `File` and `PasswordVariable` (the environment variable holding the password, keeping secrets out of `Distribute.yaml`).
+- **PFX file:** set `File` and `Password`. `($EXAMPLE_PFX_PASSWORD)` is replaced by the value of that environment variable, keeping the secret out of `Distribute.yaml`.
 - **Microsoft Artifact Signing:** set `ArtifactSigning` with `Metadata` (your account JSON) and `Dlib` (`Azure.CodeSigning.Dlib.dll`) for cloud-backed signing in CI.
 
 ## Reading metadata in Swift via `AppIdentity`

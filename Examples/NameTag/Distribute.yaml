@@ -53,4 +53,4 @@ Base:
   WindowsExeFolder:
     Signature:
       File: Signing/Example.pfx
-      PasswordVariable: EXAMPLE_PFX_PASSWORD
+      Password: ($EXAMPLE_PFX_PASSWORD)
