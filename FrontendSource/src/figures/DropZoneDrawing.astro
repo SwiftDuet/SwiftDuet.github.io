@@ -1,0 +1,32 @@
+---
+// Lesson 21: Dropped files and images flow to Swift while the page only reports the drop zone name.
+---
+<svg class="drawing drop-zone" viewBox="0 0 692 164" role="img" aria-label="An external file or browser image is dropped on a data-be-drop zone. The page only reports the zone name, while Swift receives the file URLs or raw image bytes and publishes updated state with @Tell.">
+  <rect class="primo" x="0.5" y="20.5" width="192" height="114" rx="8" />
+  <text class="primo strong" x="96.5" y="48" text-anchor="middle">HTML Page</text>
+  <text class="muted" x="96.5" y="68" text-anchor="middle">drop target UI</text>
+  <path class="rule" d="M18 82.5h157" />
+  <text class="code" x="96.5" y="102" text-anchor="middle">data-be-drop</text>
+  <text class="code" x="96.5" y="120" text-anchor="middle">data-be-drop-active</text>
+
+  <rect class="ground" x="284.5" y="42.5" width="144" height="70" rx="8" />
+  <text class="strong" x="356.5" y="72" text-anchor="middle">Drop Zone</text>
+  <text class="muted" x="356.5" y="92" text-anchor="middle">paths stay in Swift</text>
+
+  <rect class="secondo" x="532.5" y="20.5" width="159" height="114" rx="8" />
+  <text class="secondo strong" x="612" y="48" text-anchor="middle">InboxWindow</text>
+  <text class="muted" x="612" y="68" text-anchor="middle">Swift</text>
+  <path class="rule" d="M550 82.5h124" />
+  <text class="code" x="612" y="102" text-anchor="middle">didDropFiles</text>
+  <text class="code" x="612" y="120" text-anchor="middle">didDropImage</text>
+
+  <path class="primo" d="M196 64.5h84M274 59.5l6 5-6 5" />
+  <path class="primo" d="M432 64.5h96M522 59.5l6 5-6 5" />
+  <text class="code muted" x="238" y="54" text-anchor="middle">zone name</text>
+  <text class="code muted" x="480" y="54" text-anchor="middle">URLs / Data</text>
+
+  <path class="secondo" d="M528 92.5h-96M438 87.5l-6 5 6 5" />
+  <path class="secondo" d="M280 92.5h-84M202 87.5l-6 5 6 5" />
+  <text class="code muted" x="480" y="110" text-anchor="middle">@Tell</text>
+  <text class="code muted" x="238" y="110" text-anchor="middle">state</text>
+</svg>

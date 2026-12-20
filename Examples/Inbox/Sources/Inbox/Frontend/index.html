@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inbox</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="zones">
+    <section class="zone" data-be-drop="attachments">
+      <strong>Attachments</strong>
+      <span>Drop files here</span>
+    </section>
+    <section class="zone" data-be-drop="images">
+      <strong>Images</strong>
+      <span>Drop a browser image here</span>
+    </section>
+  </div>
+
+  <div class="bar">
+    <span>Received</span>
+    <button id="clear">Clear</button>
+  </div>
+
+  <img id="preview" alt="Last dropped image" hidden>
+  <ul id="items"></ul>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

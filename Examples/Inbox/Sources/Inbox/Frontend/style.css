@@ -1,0 +1,46 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 2px dashed #999;
+  border-radius: 8px;
+  text-align: center;
+}
+
+[data-be-drop-active] {
+  border-color: #0b6efd;
+  background: rgba(11, 110, 253, 0.08);
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 18px 0 8px;
+  font-weight: 600;
+}
+
+#preview {
+  max-width: 100%;
+  max-height: 140px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+#items {
+  margin: 0;
+  padding-left: 18px;
+}

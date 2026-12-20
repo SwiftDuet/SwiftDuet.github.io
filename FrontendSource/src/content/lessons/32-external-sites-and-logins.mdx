@@ -1,5 +1,5 @@
 ---
-number: 31
+number: 32
 ---
 
 import LoginDrawing from "../../figures/LoginDrawing.astro"
@@ -40,11 +40,11 @@ Here is what each call does:
 
 ## Completing the token exchange
 
-Because the `MembersClub` example has no real backend server, `loginPage(returningTo:)` redirects straight back with a dummy code. In a production OAuth 2.0 + PKCE flow, you would exchange that authorization code for access and refresh tokens over HTTPS, then save the tokens in `Desktop.shared.secrets` (<Lesson number={28} />). See the [SampleOAuthLogin](https://github.com/SwiftDuet/SampleOAuthLogin) sample app for a complete working Google sign-in implementation.
+Because the `MembersClub` example has no real backend server, `loginPage(returningTo:)` redirects straight back with a dummy code. In a production OAuth 2.0 + PKCE flow, you would exchange that authorization code for access and refresh tokens over HTTPS, then save the tokens in `Desktop.shared.secrets` (<Lesson number={29} />). See the [SampleOAuthLogin](https://github.com/SwiftDuet/SampleOAuthLogin) sample app for a complete working Google sign-in implementation.
 
 ## Alternative callback patterns
 
-- **Custom URL scheme callbacks:** If an identity provider redirects to a custom scheme like `club://callback` instead of localhost, handle the redirect in `open(urls:)` (<Lesson number={30} />).
+- **Custom URL scheme callbacks:** If an identity provider redirects to a custom scheme like `club://callback` instead of localhost, handle the redirect in `open(urls:)` (<Lesson number={31} />).
 - **Embedded webview callbacks:** When working with a legacy service that must stay inside a `WebSitePage`, pass a `callback` URL prefix when creating `WebSitePage` and override `didReachCallback(_:)` on your `Window` subclass to intercept navigation to that URL.
 
 <Callout title="Key takeaway">

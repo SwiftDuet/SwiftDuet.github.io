@@ -1,5 +1,5 @@
 ---
-number: 26
+number: 27
 ---
 
 import DistributionDrawing from "../../figures/DistributionDrawing.astro"
@@ -42,7 +42,7 @@ Because SwiftDuet compiles native binaries using each OS's toolchain, run `sd-cl
 
 - **Third-party licenses are bundled automatically.** `sd-cli bundle` copies SwiftDuet's MIT license and all required dependency notices into the output package so your distribution complies with open-source attribution requirements.
 - **Ignore build outputs in Git.** Add `.bundlerBuild/` (temporary build cache) and `Distributables/` to `.gitignore`.
-- **Code signing for macOS downloads.** Unsigned `.app` bundles trigger macOS Gatekeeper warnings when downloaded from the internet. <Lesson number={27} /> covers code signing, notarization, and archive packaging.
+- **Code signing for macOS downloads.** Unsigned `.app` bundles trigger macOS Gatekeeper warnings when downloaded from the internet. <Lesson number={28} /> covers code signing, notarization, and archive packaging.
 
 <Callout title="Key takeaway">
 Put shared metadata in a `Base` profile in `Distribute.yaml`, inherit per-platform profiles from it, and run `swift run sd-cli bundle -p <Profile> -o Distributables` on each target OS.

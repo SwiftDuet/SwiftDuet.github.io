@@ -36,8 +36,8 @@ Returning `false` cancels termination—here, preventing the app from quitting w
 
 ## Platform notes
 
-- **Dock reopen is macOS-only.** Windows and Linux have no Dock icon for reopening a windowless app, so leaving an app running without windows (or a tray icon) would make it unreachable. Guard `terminatesAfterLastWindowClosed = false` with `#if os(macOS)` unless your app also provides a `StatusItem` (<Lesson number={29} />).
-- **Opening URLs and files.** Document and custom-URL open events also arrive on `DesktopDelegate` via `open(urls:)`, covered in <Lesson number={30} />.
+- **Dock reopen is macOS-only.** Windows and Linux have no Dock icon for reopening a windowless app, so leaving an app running without windows (or a tray icon) would make it unreachable. Guard `terminatesAfterLastWindowClosed = false` with `#if os(macOS)` unless your app also provides a `StatusItem` (<Lesson number={30} />).
+- **Opening URLs and files.** Document and custom-URL open events also arrive on `DesktopDelegate` via `open(urls:)`, covered in <Lesson number={31} />.
 
 <Callout title="Key takeaway">
 Handle window-level events on your `Window` subclass and app-wide launch, reopen, and termination events on `DesktopDelegate`.

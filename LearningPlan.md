@@ -1,6 +1,6 @@
 # SwiftDuet — Learning Plan
 
-A progressive 39-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
+A progressive 40-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
 
 ## Primary: core concepts for building an application
 
@@ -31,27 +31,28 @@ A progressive 39-lesson curriculum for SwiftDuet, arranged from core fundamental
 | 18 | Menus and shortcuts | Build a native `MenuBar` with custom items, standard system menus, and keyboard shortcuts, and refresh it when state changes. |
 | 19 | Modal dialogs | Present native alerts, confirmations, and text-input prompts with `ModalDialog`. |
 | 20 | File dialogs | Let users pick files or folders to open and save with `FileDialog` and `FileType` filters. |
-| 21 | User settings | Configure `UserSettings` to persist lightweight preferences in each operating system's native storage. |
-| 22 | The clipboard | Read and write text, PNG images, and file URLs through `Clipboard.shared`. |
-| 23 | Differences between platforms | Customize per-OS window behavior with `.appKit`, `.win32`, and `.gtk`, and understand platform-specific limitations. |
-| 24 | Logging | Record structured diagnostics by level and category with `SDLogger`, and route logs through `swift-log` on Windows and Linux. |
-| 25 | Testing windows | Test `@Tell` state, `@Invocable` methods, and `@Ask` questions headlessly with `swift test` using `SwiftDuetTesting`'s `TestPage` and `SwiftDuetTestPagePlugin`. |
-| 26 | Distributing the application | Define platform profiles in `Distribute.yaml` and package ready-to-run apps with `sd-cli bundle`. |
+| 21 | Dropping files and images | Enable `.acceptsFileDrops(true)`, mark HTML drop zones with `data-be-drop`, and handle external files and browser images in `didDropFiles(_:on:)` and `didDropImage(_:type:on:)`. |
+| 22 | User settings | Configure `UserSettings` to persist lightweight preferences in each operating system's native storage. |
+| 23 | The clipboard | Read and write text, PNG images, and file URLs through `Clipboard.shared`. |
+| 24 | Differences between platforms | Customize per-OS window behavior with `.appKit`, `.win32`, and `.gtk`, and understand platform-specific limitations. |
+| 25 | Logging | Record structured diagnostics by level and category with `SDLogger`, and route logs through `swift-log` on Windows and Linux. |
+| 26 | Testing windows | Test `@Tell` state, `@Invocable` methods, and `@Ask` questions headlessly with `swift test` using `SwiftDuetTesting`'s `TestPage` and `SwiftDuetTestPagePlugin`. |
+| 27 | Distributing the application | Define platform profiles in `Distribute.yaml` and package ready-to-run apps with `sd-cli bundle`. |
 
 ## Tertiary: specialized capabilities
 
 | # | Lesson | Summary |
 |---|---|---|
-| 27 | Signing, archives and identity | Configure macOS distribution channels (`DeveloperID` and `AppStore`) and Windows Authenticode signing, produce zip or tar archives, and read build metadata in Swift via `AppIdentity`. |
-| 28 | Secrets | Store tokens, passwords, and other sensitive values in each platform's encrypted credential store with `Secrets`. |
-| 29 | An icon in the system tray | Build a menu bar or tray utility with `StatusItem`, custom icons, context menus, and attached popover windows. |
-| 30 | Opening URLs and files | Register custom URL schemes and document types, handle `open(urls:)`, and enforce single-instance behavior. |
-| 31 | External sites and logins | Display third-party web pages safely with `WebSitePage`, or authenticate users in the system browser using `LoopbackRedirect`. |
-| 32 | Pages made in code | Serve inline HTML with `LiteralPage` or implement the `Page` protocol to generate responses dynamically on demand. |
-| 33 | Overriding requests in a page | Intercept specific paths in `LocalPage`, `LiteralPage`, and `CassettePage` with `overrides` to stream large media such as video or replace bundled assets without writing a custom `Page`. |
-| 34 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
-| 35 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
-| 36 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
-| 37 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
-| 38 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
-| 39 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |
+| 28 | Signing, archives and identity | Configure macOS distribution channels (`DeveloperID` and `AppStore`) and Windows Authenticode signing, produce zip or tar archives, and read build metadata in Swift via `AppIdentity`. |
+| 29 | Secrets | Store tokens, passwords, and other sensitive values in each platform's encrypted credential store with `Secrets`. |
+| 30 | An icon in the system tray | Build a menu bar or tray utility with `StatusItem`, custom icons, context menus, and attached popover windows. |
+| 31 | Opening URLs and files | Register custom URL schemes and document types, handle `open(urls:)`, and enforce single-instance behavior. |
+| 32 | External sites and logins | Display third-party web pages safely with `WebSitePage`, or authenticate users in the system browser using `LoopbackRedirect`. |
+| 33 | Pages made in code | Serve inline HTML with `LiteralPage` or implement the `Page` protocol to generate responses dynamically on demand. |
+| 34 | Overriding requests in a page | Intercept specific paths in `LocalPage`, `LiteralPage`, and `CassettePage` with `overrides` to stream large media such as video or replace bundled assets without writing a custom `Page`. |
+| 35 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
+| 36 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
+| 37 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
+| 38 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
+| 39 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
+| 40 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |

@@ -1,5 +1,5 @@
 ---
-number: 39
+number: 40
 ---
 
 Back in <Lesson number={1} />, clicking a switch turned on a lamp across the Swift–JavaScript boundary. Now that you have seen the full SwiftDuet API, let's pull back the curtain on how the bridge protocol, custom scheme handler, and cross-platform architecture actually work. You don't need these internals to build apps, but understanding them makes debugging and contributing to SwiftDuet much easier.
@@ -45,7 +45,7 @@ When `index.html` loads `style.css` or `main.js`, no TCP port is opened and noth
 | macOS and Linux | `be://be.localhost` |
 | Windows | `https://be.localhost` |
 
-Every request targeting that origin is intercepted directly by the native webview and forwarded to your window's `Page.response(to:)` implementation (<Lesson number={32} />). Serving from a proper origin (rather than `file://`) enables ES modules, `fetch()`, and strict Content Security Policy headers—and explains why HTML assets should always use relative paths.
+Every request targeting that origin is intercepted directly by the native webview and forwarded to your window's `Page.response(to:)` implementation (<Lesson number={33} />). Serving from a proper origin (rather than `file://`) enables ES modules, `fetch()`, and strict Content Security Policy headers—and explains why HTML assets should always use relative paths.
 
 ## How SwiftDuet's source tree is organized
 

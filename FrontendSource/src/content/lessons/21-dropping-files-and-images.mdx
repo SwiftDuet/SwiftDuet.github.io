@@ -1,0 +1,59 @@
+---
+number: 21
+---
+
+import DropZoneDrawing from "../../figures/DropZoneDrawing.astro"
+
+In <Lesson number={20} />, users picked files through the system's Open dialog. When you want them to drag files from Finder, Explorer, or a file manager—or an image straight from a browser—enable file drops on your window and mark the target elements in HTML.
+
+Your page only names the drop zones and highlights the active one. **File paths and image bytes stay in Swift**, just like the results of a file dialog.
+
+<Figure caption="The page only reports the name of the drop zone under the pointer. Your window receives the file URLs or image bytes in Swift and publishes whatever the UI should display.">
+  <DropZoneDrawing />
+</Figure>
+
+## Enable drops on the window
+
+File drops are disabled by default. Turn them on with `.acceptsFileDrops(true)` in your window's `WindowConfiguration`:
+
+<Code file="Inbox/Sources/Inbox/InboxWindow.swift" section="Enabling drop zones" highlight={[".acceptsFileDrops(true)"]} />
+
+## Mark drop zones
+
+Put `data-be-drop="<zone>"` on any element that should accept drops. Drops on that element or anything inside it report `<zone>` to Swift; drops anywhere else are ignored.
+
+<Code file="Inbox/Sources/Inbox/Frontend/index.html" highlight={["data-be-drop="]} />
+
+While a drag hovers over a zone, that zone also carries the `data-be-drop-active` attribute so you can distinguish it visually.
+
+## Receive dropped files
+
+Override `didDropFiles(_:on:)` to handle files and directories dropped on a zone. Keep the URLs in Swift and push only what the page needs via `@Tell`:
+
+<Code file="Inbox/Sources/Inbox/InboxWindow.swift" section="Dropped files" highlight={["didDropFiles(_ urls: [URL], on zone: String)"]} />
+
+`urls` is never empty and preserves the order given by the system. On macOS, a sandboxed app can read those URLs directly.
+
+## Receive images dragged from browsers
+
+When a user drags an image directly from a web page, there is no file on disk—only image bytes. Override `didDropImage(_:type:on:)` to receive those bytes unchanged along with their MIME type (for example, `image/webp` or `image/png`):
+
+<Code file="Inbox/Sources/Inbox/InboxWindow.swift" section="Dropped images" highlight={["didDropImage(_ data: Data, type: String, on zone: String)"]} />
+
+An image file dragged from the file manager is still a file, so it arrives in `didDropFiles(_:on:)`.
+
+## What to expect on each platform
+
+Drags that carry neither files nor an image (such as selected text), and drags that start inside your app (such as dragging one of your page's own images), stay with the page on every platform.
+
+For external file and image drags when `.acceptsFileDrops(true)` is enabled:
+
+| Platform | HTML5 drag events on the page | Dropped image format |
+|---|---|---|
+| **macOS** | Do not fire | The first image type offered by the drag (such as WebP or TIFF from Safari) |
+| **Linux** | Do not fire | The first `image/` format offered, or PNG, JPEG, GIF, WebP, or BMP recognised from Chromium drags; unrecognised data is ignored |
+| **Windows** | Keep firing | The browser image's MIME type and bytes |
+
+<Callout title="Key takeaway">
+Add `.acceptsFileDrops(true)` to your `WindowConfiguration`, mark HTML regions with `data-be-drop`, and override `didDropFiles(_:on:)` and `didDropImage(_:type:on:)` in your window.
+</Callout>
