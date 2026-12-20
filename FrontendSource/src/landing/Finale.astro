@@ -1,6 +1,7 @@
 ---
 // The end of the home page: the lines of a stave are the emblem's water again, over the ways to start.
 import Code from "../components/Code.astro"
+import SystemLogos from "../components/SystemLogos.astro"
 import emblem from "../design/emblem.svg?raw"
 import { href, links, swiftDuetVersion } from "../site"
 import { closingWater, readWater, voices } from "./water"
@@ -25,7 +26,7 @@ const dependency = `// Package dependencies
       <h2 class="display-lg">Build your first app</h2>
       <p class="reading-body">Scaffold a new project with Create App Assistant (built with SwiftDuet), or add SwiftDuet directly to your own Swift package.</p>
       <div class="landing__actions">
-        <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create Your First App</a>
+        <a class="sd-button sd-button--primary sd-button--lg" href={links.assistantDownload}>Create Your First App<SystemLogos /></a>
         <a class="sd-button sd-button--secondary sd-button--lg" href={href("Learn/")}>Start the Lessons</a>
       </div>
       <p class="ui-caption">Requires Swift 6.4+. Apps run on macOS 12+, Windows 10+, and Linux (GTK 4.14+ and WebKitGTK 2.40+).</p>

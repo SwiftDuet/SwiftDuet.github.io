@@ -4,16 +4,20 @@
 // The names of the files have the version and the commit, so no address is always that of the latest. The script asks
 // GitHub for them when the button is pressed; without it, or without an answer, the links go to the page of the release.
 import { sample } from "../site"
+import SystemLogos from "../components/SystemLogos.astro"
 
+// `file` is the part of the name of the zip or disk image that tells which one it is
 const systems = [
-  { id: "Mac", name: "macOS", needs: "14 or later (Apple Silicon or Intel)" },
-  { id: "Windows", name: "Windows", needs: "10 or 11 (x64)" },
-  { id: "Linux", name: "Linux", needs: "x64, requires GTK 4 and WebKitGTK" },
+  { file: "-Mac-", name: "macOS", needs: "14 or later (Apple Silicon or Intel)" },
+  { file: "-Windows-", name: "Windows", needs: "10 or 11 (x64)" },
+  { file: "-Linux-x86_64", name: "Linux, Intel", needs: "x64, requires GTK 4 and WebKitGTK" },
+  { file: "-Linux-aarch64", name: "Linux, ARM", needs: "ARM64, requires GTK 4 and WebKitGTK" },
 ]
 ---
 <sample-download class="sample" data-repository={sample.repository}>
   <button type="button" class="sd-button sd-button--secondary sd-button--lg" popovertarget="sample-systems">
     Download a Sample App
+    <SystemLogos />
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4" /></svg>
   </button>
   <div id="sample-systems" class="sd-popover sample__systems" popover>
@@ -21,7 +25,7 @@ const systems = [
     <ul>
       {systems.map(system => (
         <li>
-          <a class="sd-popover__item" href={`https://github.com/${sample.repository}/releases/latest`} data-system={system.id}>
+          <a class="sd-popover__item" href={`https://github.com/${sample.repository}/releases/latest`} data-file={system.file}>
             <span class="sd-popover__title">{system.name}</span><span class="sd-popover__meta">{system.needs}</span>
           </a>
         </li>
@@ -49,11 +53,11 @@ const systems = [
       // It stands beside the button, which goes away with the scroll
       addEventListener("scroll", () => { if (systems.matches(":popover-open")) systems.hidePopover() }, { passive: true })
 
-      for (const link of this.querySelectorAll<HTMLAnchorElement>("[data-system]")) {
+      for (const link of this.querySelectorAll<HTMLAnchorElement>("[data-file]")) {
         link.addEventListener("click", async event => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return
           event.preventDefault()
-          const file = (await this.#release)?.assets.find(asset => asset.name.includes(`-${link.dataset.system}-`))
+          const file = (await this.#release)?.assets.find(asset => asset.name.includes(link.dataset.file!))
           systems.hidePopover()
           location.href = file?.browser_download_url ?? link.href
         })

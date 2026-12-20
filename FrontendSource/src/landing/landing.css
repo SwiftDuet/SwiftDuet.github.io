@@ -9,6 +9,8 @@
 .landing em { font-style: italic; }
 .landing :where(h1, h2, h3, p, figure) { margin: 0; }
 .landing__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.system-logos { display: inline-flex; align-items: center; gap: 6px; margin-left: var(--space-1); }
+.system-logos .system-logo { width: 14px; height: 14px; }
 .landing__staff { margin: var(--space-9) 0; clip-path: inset(0 calc((1 - var(--drawn)) * 100%) 0 0); }
 
 /* ---- Overture: the emblem, the reasons, and the code ------------------------------------------------------------- */
