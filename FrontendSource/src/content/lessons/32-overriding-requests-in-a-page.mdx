@@ -1,0 +1,60 @@
+---
+number: 32
+---
+
+import OverridesDrawing from "../../figures/OverridesDrawing.astro"
+
+Most data moving between Swift and the page belongs in `@Tell` (<Lesson number={4} />) and `@Invocable` (<Lesson number={5} />). The exception is large binary or streamed content—like a video file from the user's disk—that would be impractical to Base64-encode and push through `@Tell`.
+
+Pass an `overrides` closure to `LiteralPage`, `LocalPage`, or `CassettePage` to answer those paths directly while leaving every other request to the page, without writing a custom `Page` conformance (<Lesson number={31} />).
+
+<Figure caption="Every GET and HEAD request to the app origin reaches overrides first; returning nil falls through to the underlying page.">
+  <OverridesDrawing />
+</Figure>
+
+<Callout tone="warning" title="Use @Tell and @Invocable for app state and actions">
+Do not use `overrides` in place of `@Tell` or `@Invocable`. Small state (titles, lists, flags) and user commands belong on the typed bridge, which gives you automatic diffing, generated bindings, and structured error handling. Reserve `overrides` for resources the browser fetches natively by URL—such as `<video>`, `<audio>`, large images, or generated PDFs—or for replacing a bundled asset.
+</Callout>
+
+## Add `overrides` to a `LiteralPage`
+
+`VideoPlayerWindow` receives the video's `URL` in `init(video:)` and returns a `LiteralPage` whose HTML is a `<video>` element pointing at `./video`. Its `overrides` closure intercepts `"/video"` and returns `nil` for everything else:
+
+<Code file="Cinema/Sources/Cinema/VideoPlayerWindow.swift" section="The window" highlight={["return LiteralPage(html: #", 'request.path == "/video"', "return nil"]} />
+
+Run the example with the path to a video file (`swift run /path/to/clip.mp4`).
+
+## Answer byte-range requests
+
+An HTML `<video>` player sends `Range` headers so it can stream and seek without reading the entire file into memory. `videoResponse(for:url:)` runs off the main actor (`@concurrent`) and returns up to 1 MiB per request via `PageResponse.part(_:at:of:fileExtension:)`:
+
+<Code file="Cinema/Sources/Cinema/VideoPlayerWindow.swift" section="Serving the video" highlight={["@concurrent", "if let range = request.range", "bytes = resolved.prefix", ": .part("]} />
+
+`fileExtension` lets SwiftDuet set the right `Content-Type` (`video/mp4`, `video/quicktime`, `video/webm`), and `.rangeNotSatisfiable(length:)` handles out-of-bounds ranges. `HEAD` requests return an empty body without reading the file.
+
+## `LocalPage` and `CassettePage` work the same way
+
+Both accept the exact same trailing `overrides` closure, so you can keep your UI files on disk or in a cassette (<Lesson number={12} />) and still stream external media:
+
+export const otherPages = `LocalPage(index: index) { request in
+    request.path == "/video" ? await videoResponse(for: request, url: video) : nil
+}
+
+CassettePage(embedded: "Main") { request in
+    request.path == "/video" ? await videoResponse(for: request, url: video) : nil
+}`
+
+<Code language="swift" title="LocalPage and CassettePage with overrides" code={otherPages} highlight={["LocalPage", "CassettePage"]} />
+
+`ExternalPage` (<Lesson number={15} />) intentionally has no `overrides` parameter because its own development server answers requests directly.
+
+## Good to know
+
+- **Equality and `updatePage()`:** Closures cannot be compared, so two pages that differ only in `overrides` are equal. Calling `updatePage()` keeps the page that is already loaded, along with its closure.
+- **Avoid retaining the window:** `Window` retains the loaded page. Capture only `Sendable` values (like `url: URL` above) or `[weak self]` instead of capturing `self` strongly inside `overrides`.
+- **Same rules as `Page.response(to:)`:** Overridden responses follow all rules from <Lesson number={31} />. Any error thrown from `overrides` logs a warning and returns `500 Internal Server Error`.
+- **Runs on the main actor:** `overrides` must be `@Sendable` and is invoked on the main actor; move disk I/O off the main actor with `@concurrent` or an actor.
+
+<Callout title="Key takeaway">
+Keep `@Tell` and `@Invocable` for app state and actions. Use `overrides` on `LiteralPage`, `LocalPage`, or `CassettePage` when the browser needs to fetch large or streamed resources—like a user's video—directly by URL.
+</Callout>

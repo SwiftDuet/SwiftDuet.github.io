@@ -1,0 +1,26 @@
+---
+// Lesson 32: overrides handles /video with a byte range while / falls through to the LiteralPage HTML.
+const rows = [
+  { path: "/video", answer: "PageResponse.part", outcome: "1 MiB video chunk", overridden: true, y: 62 },
+  { path: "/", answer: "nil", outcome: "LiteralPage HTML", overridden: false, y: 106 },
+  { path: "/other", answer: "nil", outcome: "404 Not Found", overridden: false, y: 150 },
+]
+---
+<svg class="drawing overrides" viewBox="0 0 540 184" role="img" aria-label="Requests reach overrides first: /video returns a 1 MiB video chunk via PageResponse.part, / returns nil and falls through to LiteralPage HTML, and /other returns nil and falls through to 404 Not Found.">
+  <text class="primo strong" x="0" y="18">Web requests</text>
+  <path class="primo" d="M0 28.500h118M0 31.500h118" />
+  <text class="secondo strong" x="156" y="18">overrides</text>
+  <path class="secondo" d="M156 28.500h168M156 31.500h168" />
+  <text class="strong" x="362" y="18">Handled by</text>
+  <path d="M362 28.500h178M362 31.500h178" />
+  {rows.map(row => (
+    <Fragment>
+      <text class="code" x="0" y={row.y + 5}>{row.path}</text>
+      <path d={`M124 ${row.y + 0.5}h24M142 ${row.y - 4.5}l6 5-6 5`} />
+      <text class={row.overridden ? "code secondo" : "code muted"} x="156" y={row.y + 5}>{row.answer}</text>
+      <path class={row.overridden ? "secondo" : "rule"} d={`M330 ${row.y + 0.5}h24M348 ${row.y - 4.5}l6 5-6 5`} />
+      <text class={row.overridden ? "" : "muted"} x="362" y={row.y + 5}>{row.outcome}</text>
+      <path class="rule" d={`M0 ${row.y + 22.5}h540`} />
+    </Fragment>
+  ))}
+</svg>

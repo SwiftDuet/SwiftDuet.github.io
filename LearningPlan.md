@@ -1,6 +1,6 @@
 # SwiftDuet — Learning Plan
 
-A progressive 37-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
+A progressive 38-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
 
 ## Primary: core concepts for building an application
 
@@ -47,9 +47,10 @@ A progressive 37-lesson curriculum for SwiftDuet, arranged from core fundamental
 | 29 | Opening URLs and files | Register custom URL schemes and document types, handle `open(urls:)`, and enforce single-instance behavior. |
 | 30 | External sites and logins | Display third-party web pages safely with `WebSitePage`, or authenticate users in the system browser using `LoopbackRedirect`. |
 | 31 | Pages made in code | Serve inline HTML with `LiteralPage` or implement the `Page` protocol to generate responses dynamically on demand. |
-| 32 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
-| 33 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
-| 34 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
-| 35 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
-| 36 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
-| 37 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |
+| 32 | Overriding requests in a page | Intercept specific paths in `LocalPage`, `LiteralPage`, and `CassettePage` with `overrides` to stream large media such as video or replace bundled assets without writing a custom `Page`. |
+| 33 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
+| 34 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
+| 35 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
+| 36 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
+| 37 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
+| 38 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |
