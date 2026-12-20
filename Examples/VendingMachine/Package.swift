@@ -6,7 +6,7 @@ let package = Package(
     name: "VendingMachine",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.1.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.2.0"),
     ],
     targets: [
         .executableTarget(
