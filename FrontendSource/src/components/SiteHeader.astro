@@ -11,17 +11,75 @@ const { section } = Astro.props
 <header class="sd-site-header">
   <div class="sd-site-header__inner">
     <a class="sd-site-header__home" href={href()} aria-label="SwiftDuet home"><Wordmark /></a>
-    <nav class="sd-site-header__nav" aria-label="Main">
+    <nav class="sd-site-header__nav" id="site-nav" aria-label="Main">
       <ul class="sd-site-header__links">
         <li><a class="sd-site-header__link" href={href("Learn/")} aria-current={section === "learn" ? "page" : undefined}>Learn</a></li>
         <li><a class="sd-site-header__link" href={links.documentation} target="_blank" rel="noopener">Documentation</a></li>
         <li><a class="sd-site-header__link" href={links.samples} target="_blank" rel="noopener">Samples</a></li>
         <li><a class="sd-site-header__link" href={links.gitHub} target="_blank" rel="noopener">GitHub</a></li>
       </ul>
+      <div class="sd-site-header__menu-footer">
+        <span class="sd-badge sd-badge--neutral" title={`Written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
+        {section === "home" && <a class="sd-button sd-button--secondary sd-button--sm" href="#start">Get Started</a>}
+      </div>
     </nav>
     <div class="sd-site-header__end">
       <span class="sd-badge sd-badge--neutral" title={`Written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
       {section === "home" && <a class="sd-button sd-button--secondary sd-button--sm" href="#start">Get Started</a>}
     </div>
+    <button
+      type="button"
+      class="sd-site-header__toggle"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Open menu"
+    >
+      <svg class="sd-site-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path class="sd-site-header__bar sd-site-header__bar--top" d="M4 7h16" />
+        <path class="sd-site-header__bar sd-site-header__bar--mid" d="M4 12h16" />
+        <path class="sd-site-header__bar sd-site-header__bar--bot" d="M4 17h16" />
+      </svg>
+    </button>
   </div>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>(".sd-site-header")
+  const toggle = header?.querySelector<HTMLButtonElement>(".sd-site-header__toggle")
+  const nav = header?.querySelector<HTMLElement>(".sd-site-header__nav")
+
+  if (header && toggle && nav) {
+    const isWide = matchMedia("(min-width: 641px)")
+
+    const setOpen = (open: boolean) => {
+      header.toggleAttribute("data-menu-open", open)
+      toggle.setAttribute("aria-expanded", String(open))
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu")
+    }
+
+    toggle.addEventListener("click", () => {
+      setOpen(!header.hasAttribute("data-menu-open"))
+    })
+
+    for (const link of nav.querySelectorAll("a")) {
+      link.addEventListener("click", () => setOpen(false))
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && header.hasAttribute("data-menu-open")) {
+        setOpen(false)
+        toggle.focus()
+      }
+    })
+
+    document.addEventListener("click", event => {
+      if (header.hasAttribute("data-menu-open") && !header.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    })
+
+    isWide.addEventListener("change", () => {
+      if (isWide.matches) setOpen(false)
+    })
+  }
+</script>
