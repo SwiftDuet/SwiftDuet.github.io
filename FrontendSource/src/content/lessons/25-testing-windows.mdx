@@ -1,0 +1,87 @@
+---
+number: 25
+---
+
+import TestPageDrawing from "../../figures/TestPageDrawing.astro"
+
+Calling a window's Swift methods directly in a unit test checks your Swift logic, but it bypasses everything that happens on the bridge: JSON encoding, JavaScript names, `BeError` mapping (<Lesson number={8} />), and `@Ask` question lifecycles (<Lesson number={13} />). On the other hand, launching a real webview requires a graphical session and slows down CI.
+
+`SwiftDuetTesting` bridges that gap. Its `TestPage` stands in for `be.js` on an unattached window, speaking the exact same JSON protocol through SwiftDuet's real bridge—entirely inside `swift test`, with no screen and no webview.
+
+<Figure caption="TestPage replaces the webview and be.js so swift test exercises the real JSON bridge against an unattached window.">
+  <TestPageDrawing />
+</Figure>
+
+## Set up the test target
+
+Add `SwiftDuetTesting` as a dependency of your test target and attach `SwiftDuetTestPagePlugin` as a build-tool plugin:
+
+<Code file="AuctionHouse/Package.swift" section="Targets" highlight={["SwiftDuetTesting", "SwiftDuetTestPagePlugin"]} />
+
+On every build, `SwiftDuetTestPagePlugin` scans `@Exposed` windows in the test target and its local package dependencies (importing dependencies with `@testable import`) and generates typed `TestPage` extensions directly into the test target. None of that generated code—nor `SwiftDuetTesting` itself—ever enters release builds of your application.
+
+## The window under test
+
+Our `AuctionHouse` example models a live auction lot. `AuctionWindow` publishes its current bid and status with `@Tell`, accepts bids with `@Invocable` (throwing `BidError` when a bid is too low or bidding is closed), and confirms the winning bid with a 15-second `@Ask` question when the hammer falls:
+
+<Code file="AuctionHouse/Sources/AuctionHouse/AuctionWindow.swift" section="The window" highlight={["@Exposed", "@Tell"]} />
+
+<Code file="AuctionHouse/Sources/AuctionHouse/AuctionWindow.swift" section="Taking bids" highlight={["@Invocable", "throw BidError."]} />
+
+<Code file="AuctionHouse/Sources/AuctionHouse/AuctionWindow.swift" section="Calling the hammer" highlight={["@Ask(timeout: 15)", "try await confirmHammer("]} />
+
+## Test state, history, and invocations
+
+Create a `TestPage(for:)` around a freshly instantiated, unattached window. Connecting immediately sends `hello`, so the window's initial `@Tell` state is already available on `page.state`:
+
+<Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="State and invocations" highlight={["TestPage(for: window)", "page.invoke.placeBid(", "page.history.highestBid"]} />
+
+Notice three things:
+
+- **Compiler-checked names and types:** `page.state.highestBid`, `page.invoke.placeBid(amount:bidder:)`, and `page.history.highestBid` are generated with your window's exact Swift names, parameter labels, and types.
+- **Synchronous invocations:** Because `@Invocable` methods are synchronous, both the return value (`160`) and every `@Tell` update emitted during the call have arrived by the time `page.invoke` returns.
+- **Full history:** `page.history` records every value the page received for a `@Tell` property in order, starting with the initial value sent after `hello`.
+
+## Assert on business errors
+
+When an `@Invocable` method throws a Swift error, the bridge serialises its type name and message—just as `be.BeError` receives them in JavaScript (<Lesson number={8} />). Assert on it with `BeError`:
+
+<Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="Business errors" highlight={["BeError(type:"]} />
+
+## Answer `@Ask` questions automatically
+
+Register a handler on `page.answer` (mirroring `be.answer` in JavaScript) and use `page.wait` to await state changes produced asynchronously inside a `Task`:
+
+<Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="Automatic answers" highlight={["page.answer.confirmHammer", "page.wait"]} />
+
+`page.wait` checks its condition immediately and again whenever a new message arrives from the window, throwing `TestPageError` if the timeout elapses first. To remove a handler later, pass `nil` (for example, `page.answer.confirmHammer(nil)`). Any `@Ask` question with neither a handler nor a held question fails with `AskError.noAnswer`, matching `be.js`.
+
+## Hold questions and trigger timeouts instantly
+
+Sometimes you want to inspect the window's intermediate state *while* a question is in flight, or test timeout handling without sleeping for 15 seconds. Reserve the next occurrence with `page.question` before triggering the action:
+
+<Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="Held questions and timeouts" highlight={["page.question.confirmHammer()", "confirmation.asked()", "confirmation.expire()"]} />
+
+- `confirmation.asked()` waits until the window asks the question and returns its decoded arguments (`(bidder: String, amount: Int)`).
+- While the question is held, you can assert on intermediate state (`status == .awaitingConfirmation`).
+- `confirmation.expire()` immediately ends the question with `AskError.timeout` without waiting for the 15-second timer. You can also call `confirmation.answer(true)` to reply or `confirmation.fail(type:message:)` to inject a frontend error.
+
+## Simulate reloads and disconnections
+
+`TestPage` also lets you test page lifecycle transitions:
+
+<Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="Page reloads" highlight={["page.reload()", "confirmation.isPending"]} />
+
+- `page.reload()` cancels in-flight `@Ask` questions with `AskError.cancelled`, sends `hello`, and re-receives the window's `@Tell` state (keeping registered `page.answer` handlers active).
+- `page.failNavigation()` simulates a failed navigation, cancelling pending questions and resending state to the existing page.
+- `page.disconnect()` simulates closing the window, cancelling pending questions while leaving `state`, `history`, and raw JSON `messages` readable for assertions.
+
+## Good to know
+
+- **Debug builds only:** `SwiftDuetTesting` and its hooks inside `SwiftDuet` compile only under `#if DEBUG` (the default for `swift test`), so zero test-support code reaches distributed release builds.
+- **Programming errors fail the test, not the process:** Once a `TestPage` is created, SwiftDuet programming errors (such as a `Double.nan` property that cannot be encoded to JSON) record a swift-testing `Issue` on the failing test instead of trapping the entire test runner.
+- **Unattached windows only:** `TestPage` tests the bridge contract without `Desktop.shared`. Operations that require a native window—such as `show()`, `close()`, menus, or dialogs—belong in integration tests rather than `TestPage`.
+
+<Callout title="Key takeaway">
+Add `SwiftDuetTesting` and `SwiftDuetTestPagePlugin` to your test target to test `@Tell` state, `@Invocable` methods, `BeError` failures, and `@Ask` questions (including instant timeouts and reloads) through the real JSON bridge with `swift test`, without a screen.
+</Callout>

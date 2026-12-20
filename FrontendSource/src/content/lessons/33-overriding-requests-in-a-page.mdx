@@ -1,12 +1,12 @@
 ---
-number: 32
+number: 33
 ---
 
 import OverridesDrawing from "../../figures/OverridesDrawing.astro"
 
 Most data moving between Swift and the page belongs in `@Tell` (<Lesson number={4} />) and `@Invocable` (<Lesson number={5} />). The exception is large binary or streamed content—like a video file from the user's disk—that would be impractical to Base64-encode and push through `@Tell`.
 
-Pass an `overrides` closure to `LiteralPage`, `LocalPage`, or `CassettePage` to answer those paths directly while leaving every other request to the page, without writing a custom `Page` conformance (<Lesson number={31} />).
+Pass an `overrides` closure to `LiteralPage`, `LocalPage`, or `CassettePage` to answer those paths directly while leaving every other request to the page, without writing a custom `Page` conformance (<Lesson number={32} />).
 
 <Figure caption="Every GET and HEAD request to the app origin reaches overrides first; returning nil falls through to the underlying page.">
   <OverridesDrawing />
@@ -52,7 +52,7 @@ CassettePage(embedded: "Main") { request in
 
 - **Equality and `updatePage()`:** Closures cannot be compared, so two pages that differ only in `overrides` are equal. Calling `updatePage()` keeps the page that is already loaded, along with its closure.
 - **Avoid retaining the window:** `Window` retains the loaded page. Capture only `Sendable` values (like `url: URL` above) or `[weak self]` instead of capturing `self` strongly inside `overrides`.
-- **Same rules as `Page.response(to:)`:** Overridden responses follow all rules from <Lesson number={31} />. Any error thrown from `overrides` logs a warning and returns `500 Internal Server Error`.
+- **Same rules as `Page.response(to:)`:** Overridden responses follow all rules from <Lesson number={32} />. Any error thrown from `overrides` logs a warning and returns `500 Internal Server Error`.
 - **Runs on the main actor:** `overrides` must be `@Sendable` and is invoked on the main actor; move disk I/O off the main actor with `@concurrent` or an actor.
 
 <Callout title="Key takeaway">

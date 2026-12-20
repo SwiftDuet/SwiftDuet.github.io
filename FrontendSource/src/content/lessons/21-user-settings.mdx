@@ -41,7 +41,7 @@ let isWarm = settings["isWarm"]?.bool ?? false`
 ## Best practices and limits
 
 - **Keep preferences lightweight.** Store user documents and large blobs in regular files (<Lesson number={20} />), not in `UserSettings`.
-- **Never store secrets here.** Preferences are stored unencrypted and can be read by any process running under the user's account. Use `Secrets` (<Lesson number={27} />) for passwords and API tokens.
+- **Never store secrets here.** Preferences are stored unencrypted and can be read by any process running under the user's account. Use `Secrets` (<Lesson number={28} />) for passwords and API tokens.
 - **Keys are case-insensitive.** Because Windows Registry value names ignore letter casing, SwiftDuet treats `"zoom"` and `"Zoom"` as the same key across all platforms.
 
 <Callout title="Key takeaway">
