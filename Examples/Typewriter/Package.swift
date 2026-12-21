@@ -6,7 +6,7 @@ let package = Package(
     name: "Typewriter",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.2.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.3.0"),
     ],
     targets: [
         .executableTarget(
