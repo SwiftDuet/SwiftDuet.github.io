@@ -1,13 +1,13 @@
 ---
-// A pelican riding a bicycle along a stave, drawn in lines: the back wheel and the chain in the Swift voice, the front
-// wheel and the handlebar in the web's. It pedals while it's on the screen, and keeps still for a reader who asked for
-// less motion. pelican.ts works out its poses.
+// A pelican riding a bicycle along a stave, drawn in lines and flat colours, each part in its own: the cream body, the
+// yellow beak, the orange legs, the red frame, the dark wheels. It pedals while it's on the screen, and keeps still for a reader
+// who asked for less motion. pelican.ts works out its poses.
 import { pose, restingTurn } from "./pelican"
 
 const resting = pose(restingTurn)
 ---
 <pelican-ride>
-  <svg class="pelican" viewBox="16 32 448 360" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A pelican pedalling a bicycle along a stave. The back wheel and the chain are marked Swift; the front wheel and the handlebar are marked Web.">
+  <svg class="pelican" viewBox="16 32 448 330" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A pelican pedalling a bicycle along a stave.">
     <path class="pelican__stave" d="M24 328H456M24 334H456M24 340H456M24 346H456M24 352H456" />
     <g class="pelican__bars">
       {resting.bars.map(bar => <path d={bar ?? "M0 0"} visibility={bar === undefined ? "hidden" : undefined} />)}
@@ -16,43 +16,46 @@ const resting = pose(restingTurn)
       <path data-part="farLeg" d={resting.farLeg} />
       <path data-part="farFoot" d={resting.farFoot} />
     </g>
-    <g class="pelican__swift">
+    <g class="pelican__wheels">
       <circle cx="128" cy="268" r="60" /><circle class="pelican__fine" cx="128" cy="268" r="55" />
       <g data-part="rearSpokes" transform={resting.rearSpokes}><path class="pelican__fine" d="M73 268H183M128 213V323M89 229L167 307M167 229L89 307" /></g>
       <circle class="pelican__hidden" cx="128" cy="268" r="7" />
+      <circle cx="352" cy="268" r="60" /><circle class="pelican__fine" cx="352" cy="268" r="55" />
+      <g data-part="frontSpokes" transform={resting.frontSpokes}><path class="pelican__fine" d="M297 268H407M352 213V323M313 229L391 307M391 229L313 307" /></g>
+      <circle class="pelican__hidden" cx="352" cy="268" r="5" />
+    </g>
+    <g class="pelican__drive">
       <path d="M226 261H128M226 291L128 275" />
       <circle class="pelican__hidden" cx="226" cy="276" r="15" />
       <g data-part="ring" transform={resting.ring}><path class="pelican__fine" d="M232 276H238M227.9 281.7L229.7 287.4M221.1 279.5L216.3 283.1M221.1 272.5L216.3 268.9M227.9 270.3L229.7 264.6" /></g>
       <path data-part="crank" d={resting.crank} />
       <circle class="pelican__hidden" cx="226" cy="276" r="3" />
     </g>
-    <g class="pelican__web">
-      <circle cx="352" cy="268" r="60" /><circle class="pelican__fine" cx="352" cy="268" r="55" />
-      <g data-part="frontSpokes" transform={resting.frontSpokes}><path class="pelican__fine" d="M297 268H407M352 213V323M313 229L391 307M391 229L313 307" /></g>
-      <circle class="pelican__hidden" cx="352" cy="268" r="5" />
+    <g class="pelican__frame">
+      <path d="M226 276L128 268M208 196L128 268M226 276L204 176M207 190L318 186M226 276L324 212M316 176L326 214" />
       <path d="M326 214Q340 236 352 268" />
       <path d="M316 176L320 160L344 156Q356 156 354 168Q352 176 344 176" />
+      <path class="pelican__saddle" d="M184 172Q200 164 222 170Q214 177 198 177Z" />
     </g>
-    <g class="pelican__ink">
-      <path d="M226 276L128 268M208 196L128 268M226 276L204 176M207 190L318 186M226 276L324 212M316 176L326 214" />
-      <path class="pelican__hidden" d="M184 172Q200 164 222 170Q214 177 198 177Z" />
+    <g class="pelican__body">
       <g data-part="rider" transform={resting.rider}>
-        <path class="pelican__hidden" d="M140 150C150 112 200 96 246 104C280 110 292 134 282 158C272 180 236 186 204 184C176 182 152 174 140 150Z" />
+        <path class="pelican__plumage" d="M140 150C150 112 200 96 246 104C280 110 292 134 282 158C272 180 236 186 204 184C176 182 152 174 140 150Z" />
         <path d="M140 150L116 140M142 158L114 156M146 165L120 170" />
+        <path class="pelican__plumage pelican__neck" d="M281 142C300 120 304 100 297 80L286 80C281 89 274 97 256 107Z" />
         <path d="M281 142C300 120 304 100 297 80M256 107C274 97 281 89 286 80" />
-        <circle class="pelican__hidden" cx="298" cy="66" r="15" />
-        <path d="M288 52L282 43M294 51L292 41" />
-        <path class="pelican__hidden" d="M311 60C340 60 380 66 412 76Q419 80 410 84C380 80 345 76 312 72Z" />
-        <path d="M312 72C322 104 370 108 410 84" />
-        <circle cx="302" cy="62" r="2" />
-        <path class="pelican__hidden" d="M178 122C214 110 256 120 284 138C302 148 324 160 344 170C318 172 292 164 268 157C244 151 214 149 190 140Z" />
+        <circle class="pelican__plumage" cx="298" cy="66" r="15" />
+        <path class="pelican__crest" d="M288 52L282 43M294 51L292 41" />
+        <path class="pelican__beak" d="M311 60C340 60 380 66 412 76Q419 80 410 84C380 80 345 76 312 72Z" />
+        <path class="pelican__pouch" d="M312 72C322 104 370 108 410 84Z" />
+        <circle class="pelican__eye" cx="302" cy="62" r="2" />
+        <path class="pelican__wing" d="M178 122C214 110 256 120 284 138C302 148 324 160 344 170C318 172 292 164 268 157C244 151 214 149 190 140Z" />
         <path class="pelican__fine" d="M206 128C226 133 246 139 264 148M198 136C220 142 240 146 256 152" />
       </g>
+    </g>
+    <g class="pelican__legs">
       <path data-part="nearLeg" d={resting.nearLeg} />
       <path data-part="nearFoot" d={resting.nearFoot} />
     </g>
-    <text class="pelican__label pelican__label--swift" x="128" y="380" text-anchor="middle">Swift</text>
-    <text class="pelican__label pelican__label--web" x="352" y="380" text-anchor="middle">Web</text>
   </svg>
 </pelican-ride>
 

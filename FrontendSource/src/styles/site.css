@@ -144,20 +144,39 @@ install-choice[data-ready] .agents-install__name {
 .agents-steps > li > * { grid-column: 2; }
 .agents-steps p { margin: 0; font: var(--text-reading-body); }
 
-/* The pelican on its bicycle (Pelican.astro): lines only, each in its voice. */
-pelican-ride { display: block; width: 100%; }
+/* The pelican on its bicycle (Pelican.astro): lines and flat colours, natural ones, soft enough for the paper. */
+pelican-ride {
+  display: block; width: 100%;
+  --pelican-outline: #5a4d3e; --pelican-plumage: #fbf6ea; --pelican-wing: #c9d6e2; --pelican-beak: #f4bd45; --pelican-pouch: #e79a3c;
+  --pelican-legs: #e2782c; --pelican-frame: #cf4a38; --pelican-saddle: #3d3630; --pelican-tyre: #34393f; --pelican-spokes: #8b939c;
+  --pelican-chain: #6f7780; --pelican-hub: #d8dde2;
+}
+[data-theme="dark"] pelican-ride {
+  --pelican-outline: #7a6a56; --pelican-plumage: #f1e9d8; --pelican-wing: #b3c3d3; --pelican-beak: #f2b33a; --pelican-pouch: #e08f33;
+  --pelican-legs: #f08a3c; --pelican-frame: #e85a45; --pelican-saddle: #2a2521; --pelican-tyre: #c3cad2; --pelican-spokes: #77808a;
+  --pelican-chain: #98a0a9; --pelican-hub: #3a3f46;
+}
 .pelican { display: block; width: 100%; height: auto; overflow: visible; stroke-width: 1.5; }
 .pelican__stave { stroke: var(--rule); stroke-width: 1; }
 .pelican__bars { stroke: var(--rule-strong); stroke-width: 1; }
-.pelican__far { stroke: var(--rule-strong); }
-.pelican__swift { stroke: var(--secondo); }
-.pelican__web { stroke: var(--primo); }
-.pelican__ink { stroke: var(--ink); }
+.pelican__far { stroke: var(--pelican-legs); stroke-opacity: 0.55; }
+.pelican__wheels { stroke: var(--pelican-tyre); stroke-width: 2.5; }
+.pelican__wheels .pelican__fine { stroke: var(--pelican-spokes); stroke-width: 1; }
+.pelican__wheels .pelican__hidden { fill: var(--pelican-hub); stroke-width: 1.5; }
+.pelican__drive { stroke: var(--pelican-chain); }
+.pelican__frame { stroke: var(--pelican-frame); stroke-width: 3; }
+.pelican__frame .pelican__saddle { fill: var(--pelican-saddle); stroke: var(--pelican-saddle); }
+.pelican__body { stroke: var(--pelican-outline); }
+.pelican__plumage { fill: var(--pelican-plumage); }
+.pelican__neck { stroke: none; }
+.pelican__wing { fill: var(--pelican-wing); }
+.pelican__beak { fill: var(--pelican-beak); }
+.pelican__pouch { fill: var(--pelican-pouch); }
+.pelican__crest { stroke-width: 2; }
+.pelican__eye { fill: var(--pelican-saddle); stroke: var(--pelican-saddle); }
+.pelican__legs { stroke: var(--pelican-legs); stroke-width: 3; }
 .pelican__fine { stroke-width: 1; }
 .pelican__hidden { fill: var(--paper); }
-.pelican__label { font: var(--text-ui-label); stroke: none; }
-.pelican__label--swift { fill: var(--secondo); }
-.pelican__label--web { fill: var(--primo); }
 
 /* ---- Lesson ------------------------------------------------------------------------------------------------------ */
 .lesson-page {
