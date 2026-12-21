@@ -106,7 +106,7 @@ html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
 .plan__summary { margin: var(--space-1) 0 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
 .plan__summary .sd-code-inline { color: inherit; }
 
-/* ---- AI Agents page ----------------------------------------------------------------------------------------------- */
+/* ---- Agent Skills page --------------------------------------------------------------------------------------------- */
 .agents-hero__art { display: flex; justify-content: center; }
 .agents-hero__art pelican-ride { max-width: 640px; }
 .agents-page { box-sizing: border-box; max-width: var(--wide-width); margin: 0 auto; padding: 0 var(--space-5); }
