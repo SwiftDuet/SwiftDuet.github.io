@@ -26,6 +26,19 @@ final class AppDelegate: DesktopDelegate {
     func willTerminate() {
         print("Good night")
     }
+
+    // MARK: Light and dark
+
+    func didChangeAppearance(to appearance: Appearance) {
+        switch appearance {
+        case .light:
+            print("Good morning")
+        case .dark:
+            print("Good evening")
+        @unknown default:
+            break
+        }
+    }
 }
 
 // MARK: The entry point

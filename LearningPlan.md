@@ -27,7 +27,7 @@ A progressive 40-lesson curriculum for SwiftDuet, arranged from core fundamental
 | 14 | Several windows | Coordinate multiple windows around a shared Swift model, position windows relative to one another, and create floating tool windows. |
 | 15 | A frontend with a development server | Load pages from Vite's dev server via `ExternalPage` during development, and switch to `LocalPage` or `CassettePage` for production builds. |
 | 16 | Generating code automatically | Keep frontend bindings synchronized using `sd-cli generate --watch`, the SwiftPM build-tool plugin, or the command plugin. |
-| 17 | Application events | Respond to launch, Dock reopen, and quit events in `DesktopDelegate`. |
+| 17 | Application events | Respond to launch, Dock reopen, quit, and appearance events in `DesktopDelegate`. |
 | 18 | Menus and shortcuts | Build a native `MenuBar` with custom items, standard system menus, and keyboard shortcuts, and refresh it when state changes. |
 | 19 | Modal dialogs | Present native alerts, confirmations, and text-input prompts with `ModalDialog`. |
 | 20 | File dialogs | Let users pick files or folders to open and save with `FileDialog` and `FileType` filters. |

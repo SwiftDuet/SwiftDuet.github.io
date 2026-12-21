@@ -34,11 +34,19 @@ When the user chooses Quit (⌘Q or Alt+F4), SwiftDuet first asks every open win
 
 Returning `false` cancels termination—here, preventing the app from quitting while an alarm is armed (in a full app, you would typically prompt the user with a confirmation dialog from <Lesson number={19} />). Once termination is confirmed, `willTerminate()` runs as a final hook for cleanup or flushing state to disk.
 
+## Light and dark
+
+`Desktop.shared.appearance` says whether the system is light or dark. When the user switches while the app runs, SwiftDuet calls the delegate's `didChangeAppearance(to:)`:
+
+<Code file="AlarmClock/Sources/AlarmClock/App.swift" section="Light and dark" highlight={["didChangeAppearance", "@unknown default"]} />
+
+Later versions of SwiftDuet may add other appearances, so a `switch` over one needs an `@unknown default`. Your page doesn't need any of this: CSS's `prefers-color-scheme` already follows the system. Use it for what Swift chooses itself, such as a native view above the page; each `Window` also gets its own `didChangeAppearance(to:)`, after the delegate's.
+
 ## Platform notes
 
 - **Dock reopen is macOS-only.** Windows and Linux have no Dock icon for reopening a windowless app, so leaving an app running without windows (or a tray icon) would make it unreachable. Guard `terminatesAfterLastWindowClosed = false` with `#if os(macOS)` unless your app also provides a `StatusItem` (<Lesson number={30} />).
 - **Opening URLs and files.** Document and custom-URL open events also arrive on `DesktopDelegate` via `open(urls:)`, covered in <Lesson number={31} />.
 
 <Callout title="Key takeaway">
-Handle window-level events on your `Window` subclass and app-wide launch, reopen, and termination events on `DesktopDelegate`.
+Handle window-level events on your `Window` subclass and app-wide launch, reopen, termination, and appearance events on `DesktopDelegate`.
 </Callout>
