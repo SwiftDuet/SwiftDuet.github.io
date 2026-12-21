@@ -4,7 +4,7 @@ import Wordmark from "./Wordmark.astro"
 
 interface Props {
   /** The section of the site that the page belongs to. */
-  section?: "home" | "learn"
+  section?: "home" | "learn" | "agents"
 }
 const { section } = Astro.props
 ---
@@ -15,6 +15,7 @@ const { section } = Astro.props
       <ul class="sd-site-header__links">
         <li><a class="sd-site-header__link" href={href("Learn/")} aria-current={section === "learn" ? "page" : undefined}>Learn</a></li>
         <li><a class="sd-site-header__link" href={links.documentation} target="_blank" rel="noopener">Documentation</a></li>
+        <li><a class="sd-site-header__link" href={href("AI-Agents/")} aria-current={section === "agents" ? "page" : undefined}>AI Agents</a></li>
         <li><a class="sd-site-header__link" href={links.samples} target="_blank" rel="noopener">Samples</a></li>
         <li><a class="sd-site-header__link" href={links.gitHub} target="_blank" rel="noopener">GitHub</a></li>
       </ul>

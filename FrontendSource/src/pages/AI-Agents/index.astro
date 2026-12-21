@@ -1,0 +1,204 @@
+---
+import Code from "../../components/Code.astro"
+import Pelican from "../../components/Pelican.astro"
+import Layout from "../../layouts/Layout.astro"
+import { links } from "../../site"
+
+const skills = [
+  {
+    name: "swiftduet-project",
+    title: "Set up a project",
+    voice: "secondo",
+    icon: "M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8",
+  },
+  {
+    name: "swiftduet-authoring",
+    title: "Write windows and pages",
+    voice: "duet",
+    icon: "M2.5 17h19 M5 17v-4.5 M19 17v-4.5 M5 12.5c3-5 11-5 14 0 M9 17v-5.5 M15 17v-5.5 M12 17v-6.5",
+  },
+  {
+    name: "swiftduet-troubleshoot",
+    title: "Fix what breaks",
+    voice: undefined,
+    icon: "M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0 M15.25 15.25L20.5 20.5 M7.5 10.5h6",
+  },
+]
+
+const marketplace = "SwiftDuet/SwiftDuet"
+const installPlugin = `/plugin marketplace add SwiftDuet/SwiftDuet
+/plugin install swiftduet@swiftduet`
+const updatePlugin = `claude plugin marketplace update swiftduet
+claude plugin update swiftduet@swiftduet`
+const installWithSkills = "npx skills add SwiftDuet/SwiftDuet"
+const updateWithSkills = "npx skills update"
+const request = `Make a SwiftDuet app with one window: a soda vending machine.
+Keep the stock and the prices in Swift, draw the machine in the
+page with a button for each soda, and test the window with TestPage.`
+
+const choices = [
+  { value: "app", label: "Claude App" },
+  { value: "code", label: "Claude Code" },
+  { value: "other", label: "Other Agents" },
+]
+---
+<Layout title="AI Agents — SwiftDuet" description="Install SwiftDuet's agent skills to teach AI coding agents how to set up, write, test, package, and fix SwiftDuet apps." section="agents">
+  <main id="content">
+    <section class="sd-hero">
+      <div class="sd-hero__inner">
+        <div>
+          <h1 class="sd-hero__title">Teach your agent <em>SwiftDuet</em></h1>
+          <p class="sd-hero__lead">SwiftDuet’s agent skills show AI coding agents how to set up, write, test, package and fix SwiftDuet apps. Install them once, and your agent uses them whenever a task involves SwiftDuet.</p>
+          <div class="sd-hero__actions">
+            <a class="sd-button sd-button--primary sd-button--lg" href="#install">Install the Skills</a>
+            <a class="sd-button sd-button--secondary sd-button--lg" href={links.skills} target="_blank" rel="noopener">See the Skills on GitHub</a>
+          </div>
+        </div>
+        <div class="sd-hero__aside agents-hero__art"><Pelican /></div>
+      </div>
+    </section>
+
+    <div class="agents-page">
+      <section id="install" class="agents-page__section" aria-labelledby="install-title">
+        <install-choice>
+          <div class="agents-page__head">
+            <div class="agents-page__intro">
+              <h2 id="install-title" class="display-md">Install the skills</h2>
+              <p class="agents-page__description">Choose where you use your agent. Each way takes a minute.</p>
+            </div>
+            <div class="sd-segmented" role="radiogroup" aria-label="Where you use your agent" hidden>
+              {choices.map((choice, index) => (
+                <button type="button" role="radio" class="sd-segmented__item" aria-checked={String(index === 0)} tabindex={index === 0 ? 0 : -1} data-value={choice.value}>{choice.label}</button>
+              ))}
+            </div>
+          </div>
+
+          <div class="agents-install" data-choice="app">
+            <h3 class="agents-install__name">Claude app</h3>
+            <div class="agents-install__columns">
+              <div class="agents-install__column">
+                <h4 class="agents-install__title">Install</h4>
+                <ol class="agents-steps">
+                  <li><p>Open <strong>Customize</strong> in the sidebar, then the <strong>Plugins</strong> tab.</p></li>
+                  <li><p>Click <strong>Add</strong>, then <strong>Add marketplace</strong>.</p></li>
+                  <li>
+                    <p>Choose <strong>Add from a repository</strong> and enter:</p>
+                    <Code title="Marketplace" language="text" code={marketplace} />
+                  </li>
+                  <li><p>When the marketplace has synced, open the <strong>Discover</strong> tab, select <strong>swiftduet</strong> and click <strong>Add</strong>.</p></li>
+                </ol>
+              </div>
+              <div class="agents-install__column">
+                <h4 class="agents-install__title">Where it works</h4>
+                <p class="reading-body">The plugin is saved to your Claude account. Its skills work in chat and in Cowork, in the app and on claude.ai.</p>
+                <p class="reading-body">Claude Code picks it up too when you sign in with the same account. In a session that was already open, run <code class="sd-code-inline">/reload-plugins</code>.</p>
+                <h4 class="agents-install__title">Update</h4>
+                <p class="reading-body">In <strong>Plugins</strong>, select <strong>Check for updates</strong> on the SwiftDuet marketplace, or turn on <strong>Sync automatically</strong> to get each release as it comes out.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="agents-install" data-choice="code">
+            <h3 class="agents-install__name">Claude Code</h3>
+            <div class="agents-install__columns">
+              <div class="agents-install__column">
+                <h4 class="agents-install__title">Install</h4>
+                <p class="reading-body">Start Claude Code in a terminal and run these two commands:</p>
+                <Code title="In Claude Code" language="text" code={installPlugin} />
+              </div>
+              <div class="agents-install__column">
+                <h4 class="agents-install__title">Update</h4>
+                <p class="reading-body">Run these in a terminal, then restart Claude Code:</p>
+                <Code title="In a terminal" language="shell" code={updatePlugin} />
+              </div>
+            </div>
+          </div>
+
+          <div class="agents-install" data-choice="other">
+            <h3 class="agents-install__name">Other agents</h3>
+            <div class="agents-install__columns">
+              <div class="agents-install__column">
+                <h4 class="agents-install__title">Install</h4>
+                <p class="reading-body"><a class="sd-link" href={links.skillsSh} target="_blank" rel="noopener">skills.sh</a> installs the skills for Codex, Cursor, GitHub Copilot and most other agents. Run:</p>
+                <Code title="Install" language="shell" code={installWithSkills} />
+              </div>
+              <div class="agents-install__column">
+                <h4 class="agents-install__title">Update</h4>
+                <p class="reading-body">To get the skills of a new SwiftDuet release, run:</p>
+                <Code title="Update" language="shell" code={updateWithSkills} />
+              </div>
+            </div>
+          </div>
+        </install-choice>
+      </section>
+
+      <div class="sd-staff" role="separator"><span class="sd-staff__label">Skills</span></div>
+
+      <section class="agents-page__section" aria-labelledby="skills-title">
+        <div class="agents-page__intro">
+          <h2 id="skills-title" class="display-md">What your agent learns</h2>
+          <p class="agents-page__description">Each skill covers one part of the work. Your agent opens the one the task needs.</p>
+        </div>
+        <ul class="sd-features">
+          {skills.map(skill => (
+            <li class:list={["sd-features__item", skill.voice && `sd-features__item--${skill.voice}`]}>
+              <span class="sd-features__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={skill.icon} /></svg>
+              </span>
+              <h3 class="sd-features__title">{skill.title}</h3>
+              <p class="sd-features__text">
+                {skill.name === "swiftduet-project" && <Fragment>How a SwiftDuet project is laid out: Package.swift, traits, cassettes, the helper scripts, <code class="sd-code-inline">sd-cli</code> and Distribute.yaml.</Fragment>}
+                {skill.name === "swiftduet-authoring" && <Fragment>Windows and their pages, the bridge macros <code class="sd-code-inline">@Tell</code>, <code class="sd-code-inline">@Invocable</code> and <code class="sd-code-inline">@Ask</code>, the generated bindings, native APIs, and tests with TestPage.</Fragment>}
+                {skill.name === "swiftduet-troubleshoot" && <Fragment>What to check when the build, a macro, the generator, a cassette, the CSP, the runtime or the bundler fails, on macOS, Windows or Linux.</Fragment>}
+              </p>
+              <p class="agents-page__skill-link"><a class="sd-link" href={`${links.skills}/${skill.name}`} target="_blank" rel="noopener"><code class="sd-code-inline">{skill.name}</code></a></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="agents-page__section agents-page__ask" aria-labelledby="ask-title">
+        <div class="agents-page__intro">
+          <h2 id="ask-title" class="display-md">Then ask for an app</h2>
+          <p class="agents-page__description">Describe the app you want in plain words. Your agent puts the logic in Swift and the interface in the page.</p>
+        </div>
+        <Code title="A request to your agent" language="text" code={request} />
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  // Shows the install steps for one place at a time. Without this script, the steps for every place show, each under
+  // its name.
+  class InstallChoice extends HTMLElement {
+    connectedCallback() {
+      const group = this.querySelector<HTMLElement>("[role=radiogroup]")!
+      const items = [...group.querySelectorAll<HTMLButtonElement>("[role=radio]")]
+      const panels = [...this.querySelectorAll<HTMLElement>("[data-choice]")]
+      const show = (value: string) => {
+        for (const item of items) {
+          const isChosen = item.dataset.value === value
+          item.setAttribute("aria-checked", String(isChosen))
+          item.tabIndex = isChosen ? 0 : -1
+        }
+        for (const panel of panels) panel.hidden = panel.dataset.choice !== value
+      }
+      for (const [index, item] of items.entries()) {
+        item.addEventListener("click", () => show(item.dataset.value!))
+        item.addEventListener("keydown", event => {
+          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+          if (step === undefined) return
+          event.preventDefault()
+          const next = items[(index + step + items.length) % items.length]
+          show(next.dataset.value!)
+          next.focus()
+        })
+      }
+      show(items[0].dataset.value!)
+      group.hidden = false
+      this.toggleAttribute("data-ready", true)
+    }
+  }
+  customElements.define("install-choice", InstallChoice)
+</script>

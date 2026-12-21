@@ -73,6 +73,7 @@ html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
   .sd-site-header[data-menu-open] .sd-site-header__links > li:nth-child(2) { transition-delay: 75ms; }
   .sd-site-header[data-menu-open] .sd-site-header__links > li:nth-child(3) { transition-delay: 110ms; }
   .sd-site-header[data-menu-open] .sd-site-header__links > li:nth-child(4) { transition-delay: 145ms; }
+  .sd-site-header[data-menu-open] .sd-site-header__links > li:nth-child(5) { transition-delay: 180ms; }
   .sd-site-header__link { display: flex; width: 100%; box-sizing: border-box; height: var(--control-lg); padding: 0 var(--space-2); }
   .sd-site-header__menu-footer {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
@@ -83,7 +84,7 @@ html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
   .sd-site-header__menu-footer .sd-button { height: var(--control-lg); padding: 0 var(--space-4); font-size: 15px; }
   .sd-site-header[data-menu-open] .sd-site-header__menu-footer {
     opacity: 1; transform: translateY(0);
-    transition: opacity 220ms ease 170ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 170ms;
+    transition: opacity 220ms ease 205ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1) 205ms;
   }
 }
 
@@ -104,6 +105,59 @@ html { scroll-padding-top: calc(var(--header-height) + var(--space-5)); }
 .plan__title .sd-code-inline { color: inherit; }
 .plan__summary { margin: var(--space-1) 0 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
 .plan__summary .sd-code-inline { color: inherit; }
+
+/* ---- AI Agents page ----------------------------------------------------------------------------------------------- */
+.agents-hero__art { display: flex; justify-content: center; }
+.agents-hero__art pelican-ride { max-width: 640px; }
+.agents-page { box-sizing: border-box; max-width: var(--wide-width); margin: 0 auto; padding: 0 var(--space-5); }
+.agents-page > .sd-staff { margin: var(--space-8) 0; }
+.agents-page__section { display: flex; flex-direction: column; gap: var(--space-6); }
+.agents-page__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.agents-page__intro { max-width: var(--content-width); }
+.agents-page__intro h2 { margin: 0; }
+.agents-page__description { margin: var(--space-3) 0 0; color: var(--ink-muted); font: var(--text-reading-body); }
+.agents-page__skill-link { margin: var(--space-3) 0 0; font: var(--text-ui-body); }
+.agents-page__ask { margin-top: var(--space-9); }
+.agents-page .reading-body { margin: 0; font: var(--text-reading-body); }
+.agents-page .sd-codeblock { margin: 0; }
+
+install-choice { display: flex; flex-direction: column; gap: var(--space-6); }
+.agents-install__name { margin: 0 0 var(--space-4); font: var(--text-ui-title); }
+install-choice[data-ready] .agents-install__name {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.agents-install__columns {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-6); align-items: start;
+}
+.agents-install__column { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.agents-install__title { margin: 0; font: var(--text-ui-title); }
+.agents-install__title:not(:first-child) { margin-top: var(--space-3); }
+
+.agents-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); counter-reset: step; }
+.agents-steps > li {
+  counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); row-gap: var(--space-3);
+}
+.agents-steps > li::before {
+  content: counter(step); grid-row: 1 / span 2;
+  font-family: var(--font-display); font-size: 20px; line-height: 28px; color: var(--ink-muted);
+}
+.agents-steps > li > * { grid-column: 2; }
+.agents-steps p { margin: 0; font: var(--text-reading-body); }
+
+/* The pelican on its bicycle (Pelican.astro): lines only, each in its voice. */
+pelican-ride { display: block; width: 100%; }
+.pelican { display: block; width: 100%; height: auto; overflow: visible; stroke-width: 1.5; }
+.pelican__stave { stroke: var(--rule); stroke-width: 1; }
+.pelican__bars { stroke: var(--rule-strong); stroke-width: 1; }
+.pelican__far { stroke: var(--rule-strong); }
+.pelican__swift { stroke: var(--secondo); }
+.pelican__web { stroke: var(--primo); }
+.pelican__ink { stroke: var(--ink); }
+.pelican__fine { stroke-width: 1; }
+.pelican__hidden { fill: var(--paper); }
+.pelican__label { font: var(--text-ui-label); stroke: none; }
+.pelican__label--swift { fill: var(--secondo); }
+.pelican__label--web { fill: var(--primo); }
 
 /* ---- Lesson ------------------------------------------------------------------------------------------------------ */
 .lesson-page {

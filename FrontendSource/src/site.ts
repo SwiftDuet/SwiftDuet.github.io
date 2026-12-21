@@ -14,6 +14,8 @@ export const sample = { name: "DuetPaint", repository: "SwiftDuet/DuetPaint" }
 export const links = {
   documentation: "https://swiftduet.github.io/SwiftDuet/",
   samples: "https://github.com/SwiftDuet/SwiftDuet/blob/main/Documentation/SampleApps.md",
+  skills: "https://github.com/SwiftDuet/SwiftDuet/tree/main/skills",
+  skillsSh: "https://skills.sh",
   gitHub: "https://github.com/SwiftDuet/SwiftDuet",
   releases: "https://github.com/SwiftDuet/SwiftDuet/releases",
   assistant: "https://github.com/SwiftDuet/CreateAppAssistant",

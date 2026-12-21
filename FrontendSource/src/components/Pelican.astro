@@ -1,0 +1,129 @@
+---
+// A pelican riding a bicycle along a stave, drawn in lines: the back wheel and the chain in the Swift voice, the front
+// wheel and the handlebar in the web's. It pedals while it's on the screen, and keeps still for a reader who asked for
+// less motion. pelican.ts works out its poses.
+import { pose, restingTurn } from "./pelican"
+
+const resting = pose(restingTurn)
+---
+<pelican-ride>
+  <svg class="pelican" viewBox="16 32 448 360" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A pelican pedalling a bicycle along a stave. The back wheel and the chain are marked Swift; the front wheel and the handlebar are marked Web.">
+    <path class="pelican__stave" d="M24 328H456M24 334H456M24 340H456M24 346H456M24 352H456" />
+    <g class="pelican__bars">
+      {resting.bars.map(bar => <path d={bar ?? "M0 0"} visibility={bar === undefined ? "hidden" : undefined} />)}
+    </g>
+    <g class="pelican__far">
+      <path data-part="farLeg" d={resting.farLeg} />
+      <path data-part="farFoot" d={resting.farFoot} />
+    </g>
+    <g class="pelican__swift">
+      <circle cx="128" cy="268" r="60" /><circle class="pelican__fine" cx="128" cy="268" r="55" />
+      <g data-part="rearSpokes" transform={resting.rearSpokes}><path class="pelican__fine" d="M73 268H183M128 213V323M89 229L167 307M167 229L89 307" /></g>
+      <circle class="pelican__hidden" cx="128" cy="268" r="7" />
+      <path d="M226 261H128M226 291L128 275" />
+      <circle class="pelican__hidden" cx="226" cy="276" r="15" />
+      <g data-part="ring" transform={resting.ring}><path class="pelican__fine" d="M232 276H238M227.9 281.7L229.7 287.4M221.1 279.5L216.3 283.1M221.1 272.5L216.3 268.9M227.9 270.3L229.7 264.6" /></g>
+      <path data-part="crank" d={resting.crank} />
+      <circle class="pelican__hidden" cx="226" cy="276" r="3" />
+    </g>
+    <g class="pelican__web">
+      <circle cx="352" cy="268" r="60" /><circle class="pelican__fine" cx="352" cy="268" r="55" />
+      <g data-part="frontSpokes" transform={resting.frontSpokes}><path class="pelican__fine" d="M297 268H407M352 213V323M313 229L391 307M391 229L313 307" /></g>
+      <circle class="pelican__hidden" cx="352" cy="268" r="5" />
+      <path d="M326 214Q340 236 352 268" />
+      <path d="M316 176L320 160L344 156Q356 156 354 168Q352 176 344 176" />
+    </g>
+    <g class="pelican__ink">
+      <path d="M226 276L128 268M208 196L128 268M226 276L204 176M207 190L318 186M226 276L324 212M316 176L326 214" />
+      <path class="pelican__hidden" d="M184 172Q200 164 222 170Q214 177 198 177Z" />
+      <g data-part="rider" transform={resting.rider}>
+        <path class="pelican__hidden" d="M140 150C150 112 200 96 246 104C280 110 292 134 282 158C272 180 236 186 204 184C176 182 152 174 140 150Z" />
+        <path d="M140 150L116 140M142 158L114 156M146 165L120 170" />
+        <path d="M281 142C300 120 304 100 297 80M256 107C274 97 281 89 286 80" />
+        <circle class="pelican__hidden" cx="298" cy="66" r="15" />
+        <path d="M288 52L282 43M294 51L292 41" />
+        <path class="pelican__hidden" d="M311 60C340 60 380 66 412 76Q419 80 410 84C380 80 345 76 312 72Z" />
+        <path d="M312 72C322 104 370 108 410 84" />
+        <circle cx="302" cy="62" r="2" />
+        <path class="pelican__hidden" d="M178 122C214 110 256 120 284 138C302 148 324 160 344 170C318 172 292 164 268 157C244 151 214 149 190 140Z" />
+        <path class="pelican__fine" d="M206 128C226 133 246 139 264 148M198 136C220 142 240 146 256 152" />
+      </g>
+      <path data-part="nearLeg" d={resting.nearLeg} />
+      <path data-part="nearFoot" d={resting.nearFoot} />
+    </g>
+    <text class="pelican__label pelican__label--swift" x="128" y="380" text-anchor="middle">Swift</text>
+    <text class="pelican__label pelican__label--web" x="352" y="380" text-anchor="middle">Web</text>
+  </svg>
+</pelican-ride>
+
+<script>
+  import { pose, restingTurn, secondsPerTurn, type Pose } from "./pelican"
+
+  class PelicanRide extends HTMLElement {
+    private turn = restingTurn
+    private frame = 0
+    private isOnScreen = false
+    private readonly lessMotion = matchMedia("(prefers-reduced-motion: reduce)")
+    private observer?: IntersectionObserver
+
+    connectedCallback() {
+      this.lessMotion.addEventListener("change", this.update)
+      this.observer = new IntersectionObserver(entries => {
+        this.isOnScreen = entries.some(entry => entry.isIntersecting)
+        this.update()
+      })
+      this.observer.observe(this)
+    }
+
+    disconnectedCallback() {
+      this.lessMotion.removeEventListener("change", this.update)
+      this.observer?.disconnect()
+      this.stop()
+    }
+
+    /** Pedals while the drawing is on the screen and the reader hasn't asked for less motion; else keeps still. */
+    private readonly update = () => {
+      if (this.lessMotion.matches) {
+        this.stop()
+        this.turn = restingTurn
+        this.draw(pose(this.turn))
+      } else if (this.isOnScreen) {
+        this.start()
+      } else {
+        this.stop()
+      }
+    }
+
+    private start() {
+      if (this.frame !== 0) return
+      let last = performance.now()
+      const tick = (now: number) => {
+        // A long pause, such as a tab in the background, doesn't make the pelican jump ahead.
+        const seconds = Math.min(0.05, (now - last) / 1000)
+        last = now
+        this.turn += seconds * 2 * Math.PI / secondsPerTurn
+        this.draw(pose(this.turn))
+        this.frame = requestAnimationFrame(tick)
+      }
+      this.frame = requestAnimationFrame(tick)
+    }
+
+    private stop() {
+      cancelAnimationFrame(this.frame)
+      this.frame = 0
+    }
+
+    private draw(next: Pose) {
+      const set = (part: string, attribute: string, value: string) =>
+        this.querySelector(`[data-part="${part}"]`)?.setAttribute(attribute, value)
+      for (const part of ["nearLeg", "farLeg", "nearFoot", "farFoot", "crank"] as const) set(part, "d", next[part])
+      for (const part of ["ring", "rearSpokes", "frontSpokes", "rider"] as const) set(part, "transform", next[part])
+      const bars = this.querySelectorAll(".pelican__bars path")
+      next.bars.forEach((bar, index) => {
+        bars[index]?.setAttribute("d", bar ?? "M0 0")
+        bars[index]?.setAttribute("visibility", bar === undefined ? "hidden" : "visible")
+      })
+    }
+  }
+  customElements.define("pelican-ride", PelicanRide)
+</script>
