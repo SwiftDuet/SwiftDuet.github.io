@@ -10,7 +10,7 @@ Everything sent across the SwiftDuet bridge—whether pushed via `@Tell` or pass
 
 To send a custom `struct` through `@Tell`, conform it to `Codable` (for JSON serialization) and `Equatable` (so `@Tell` can skip unchanged values):
 
-<Code file="ConcertTicket/Sources/ConcertTicket/Ticket.swift" highlight={["Codable, Equatable"]} />
+<Code file="ConcertTicket/Sources/ConcertTicket/Ticket.swift" highlight={["struct Ticket: Codable, Equatable"]} />
 
 When Swift pushes a `Ticket` instance to the page, this is the JSON payload that travels over the bridge:
 
@@ -19,6 +19,7 @@ export const json = `{
   "date": "2027-05-08T20:00:00.000Z",
   "extras": ["Programme"],
   "gate": 4,
+  "status": { "valid": {} },
   "zone": "floor"
 }`
 
@@ -40,6 +41,7 @@ export const json = `{
 | `[T]` | `Array` |
 | `[String: T]`, `struct` | Plain `object` |
 | `enum` with `String` or `Int` raw value | `string` or `number` |
+| `enum` with associated values | `object` with one key, the case's name |
 | `T?` | `null` at top level, or omitted (`undefined`) when inside a `struct` |
 
 ## Handling dates and optionals in JavaScript
@@ -52,6 +54,26 @@ Two serialization quirks stand out:
 
 - **`Date` arrives as an ISO-8601 string.** Wrap it in `new Date(ticket.date)` before formatting or performing date math.
 - **Nil optional properties on a struct are omitted from JSON.** Swift's `JSONEncoder` drops keys whose value is `nil`, so `ticket.seat` is `undefined` rather than `null` when no seat is assigned.
+
+## Enums with associated values
+
+An enum whose cases carry data fits state that changes shape. `Status` says what has happened to the ticket, and each case holds only what it needs: nothing for `valid`, the gate for `scanned`, the amount for `refunded`.
+
+Swift's synthesized `Codable` writes a case as an object with a single key, the case's name. Its value is an object with the associated values under their labels, and it is empty when there are none:
+
+<Code language="json" title="The three cases of Status" code={`{ "valid": {} }
+{ "scanned": { "gate": 4 } }
+{ "refunded": { "cents": 3500 } }`} />
+
+`sd-cli generate` describes `Status` as the union of those three objects, and the page tells the cases apart by asking which key is there:
+
+<Code file="ConcertTicket/Sources/ConcertTicket/Frontend/main.js" section="Telling the cases apart" highlight={['"scanned" in', '"refunded" in']} />
+
+In TypeScript, `in` narrows the union: `status.scanned.gate` type-checks only after `"scanned" in status`. A few details:
+
+- **Label the values.** An unlabeled value, as in `case refunded(Int)`, is written under `_0`, then `_1`, and so on by position. With a label, the page reads `status.refunded.cents`.
+- **An optional value is omitted when it is `nil`**, as in a `struct`.
+- **Only a well-formed object goes back to Swift.** One with the keys of two cases is not a `Status`: Swift refuses it, and that is a programming error (<Lesson number={8} />).
 
 ## Sending structured types back to Swift
 
@@ -66,11 +88,11 @@ Notice that `move(to:)` mutates a local copy (`changed`) and assigns it back to 
 Not every Swift type maps cleanly to JSON and TypeScript. Avoid these at the bridge boundary:
 
 - **Non-`Codable` types**, tuples, and closures/functions.
-- **Enums without a raw value or with associated values.** Model those as a `struct` with a discriminator field instead.
+- **Enums with neither a raw value nor associated values**, such as `enum Direction { case up, down }`. Give them a `String` raw value.
 - **`Double.nan` and `.infinity`**, which have no standard JSON representation.
 
 If an unsupported type slips into an `@Exposed` window, `sd-cli generate` catches it and reports an error.
 
 <Callout title="Key takeaway">
-Stick to plain `Codable` structs and raw-value enums across the bridge. On the JavaScript side, parse `Date` strings with `new Date(...)` and treat optional struct fields as potentially `undefined`.
+Stick to plain `Codable` structs and enums across the bridge: raw-value enums for a fixed set of names, enums with associated values for states that carry data. On the JavaScript side, parse `Date` strings with `new Date(...)`, treat optional struct fields as potentially `undefined`, and tell the cases of an enum apart with `in`.
 </Callout>

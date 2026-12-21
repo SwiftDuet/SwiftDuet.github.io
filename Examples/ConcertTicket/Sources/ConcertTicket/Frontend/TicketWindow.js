@@ -8,9 +8,20 @@
  * @property {number} [seat]
  * @property {number} gate
  * @property {readonly string[]} extras
+ * @property {Status} status
  */
 
 /** @typedef {"floor" | "balcony"} Zone */
+
+/**
+ * What has happened to the ticket. Each case carries what that case needs.
+ *
+ * @typedef {(
+ *   | { readonly valid: { readonly [key: string]: never } }
+ *   | { readonly scanned: { readonly gate: number } }
+ *   | { readonly refunded: { readonly cents: number } }
+ * )} Status
+ */
 
 /**
  * The state of `TicketWindow`, which the page can only read.
@@ -58,6 +69,16 @@ export const TicketWindow = Object.freeze({
    */
   move(to) {
     return be().invoke("move", { to })
+  },
+
+  /** @returns {Promise<void>} */
+  scan() {
+    return be().invoke("scan", {})
+  },
+
+  /** @returns {Promise<void>} */
+  refund() {
+    return be().invoke("refund", {})
   },
 })
 
