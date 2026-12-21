@@ -12,7 +12,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.3.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.3.2"),
     ],
     targets: [
         .executableTarget(

@@ -9,7 +9,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/SwiftDuet/SwiftDuet.git",
-            from: "1.3.0",
+            from: "1.3.2",
             traits: ["ApplePrivateAPIs"]
         ),
     ],
