@@ -3,29 +3,30 @@ import { href, links } from "../site"
 import Tagline from "./Tagline.astro"
 import ThemeControl from "./ThemeControl.astro"
 import Wordmark from "./Wordmark.astro"
+import ExternalIcon from "./ExternalIcon.astro"
 
 const columns = [
   {
     title: "Start",
     links: [
-      { label: "Create App Assistant", href: links.assistant },
+      { label: "Create App Assistant", href: links.assistant, external: true },
       { label: "Lessons", href: href("Learn/") },
       { label: "Agent Skills", href: href("AI-Agents/") },
-      { label: "Sample apps", href: links.samples, newTab: true },
+      { label: "Sample apps", href: links.samples, newTab: true, external: true },
     ],
   },
   {
     title: "Reference",
     links: [
-      { label: "Documentation", href: links.documentation, newTab: true },
-      { label: "Releases", href: links.releases },
+      { label: "Documentation", href: links.documentation, newTab: true, external: true },
+      { label: "Releases", href: links.releases, external: true },
     ],
   },
   {
     title: "Source",
     links: [
-      { label: "SwiftDuet", href: links.gitHub, newTab: true },
-      { label: "This site", href: links.source },
+      { label: "SwiftDuet", href: links.gitHub, newTab: true, external: true },
+      { label: "This site", href: links.source, external: true },
     ],
   },
 ]
@@ -41,7 +42,7 @@ const columns = [
       <nav class="sd-footer__column" aria-label={column.title}>
         <h2 class="sd-footer__title">{column.title}</h2>
         <ul class="sd-footer__links">
-          {column.links.map(link => <li><a class="sd-footer__link" href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined}>{link.label}</a></li>)}
+          {column.links.map(link => <li><a class="sd-footer__link" href={link.href} target={link.newTab ? "_blank" : undefined} rel={link.newTab ? "noopener" : undefined}>{link.label}{link.external && <ExternalIcon />}</a></li>)}
         </ul>
       </nav>
     ))}

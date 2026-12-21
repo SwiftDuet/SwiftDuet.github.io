@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro"
 import { inlineHTML, readPlan } from "../../plan"
 import { links } from "../../site"
+import ExternalIcon from "../../components/ExternalIcon.astro"
 
 const plan = await readPlan()
 const lessons = plan.flatMap(group => group.lessons)
@@ -16,7 +17,7 @@ const first = lessons.find(lesson => lesson.href !== null)
           <p class="sd-hero__lead">Build native desktop applications with Swift for your application logic and web technologies for your interface. Each lesson focuses on a single concept, backed by a complete runnable example.</p>
           <div class="sd-hero__actions">
             {first && <a class="sd-button sd-button--primary sd-button--lg" href={first.href}>Start with Lesson {first.number}</a>}
-            <a class="sd-button sd-button--secondary sd-button--lg" href={links.documentation} target="_blank" rel="noopener">Read the Documentation</a>
+            <a class="sd-button sd-button--secondary sd-button--lg" href={links.documentation} target="_blank" rel="noopener">Read the Documentation<ExternalIcon /></a>
           </div>
         </div>
       </div>

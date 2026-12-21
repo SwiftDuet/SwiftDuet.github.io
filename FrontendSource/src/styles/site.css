@@ -332,3 +332,6 @@ pelican-ride {
   .sd-site-header__links > li,
   .sd-site-header__menu-footer { transition-duration: 0s !important; transition-delay: 0s !important; }
 }
+
+/* The arrow that ends a link to another site (ExternalIcon.astro): a little apart from the word, raised to the height of the letters. */
+.external-icon { display: inline-block; flex: none; margin-left: var(--space-1); vertical-align: -0.0625em; }

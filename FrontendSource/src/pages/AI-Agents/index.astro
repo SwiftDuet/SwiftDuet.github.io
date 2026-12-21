@@ -3,6 +3,7 @@ import Code from "../../components/Code.astro"
 import Pelican from "../../components/Pelican.astro"
 import Layout from "../../layouts/Layout.astro"
 import { links } from "../../site"
+import ExternalIcon from "../../components/ExternalIcon.astro"
 
 const skills = [
   {
@@ -51,7 +52,7 @@ const choices = [
           <p class="sd-hero__lead">SwiftDuet’s agent skills show AI coding agents how to set up, write, test, package and fix SwiftDuet apps. Install them once, and your agent uses them whenever a task involves SwiftDuet.</p>
           <div class="sd-hero__actions">
             <a class="sd-button sd-button--primary sd-button--lg" href="#install">Install the Skills</a>
-            <a class="sd-button sd-button--secondary sd-button--lg" href={links.skills} target="_blank" rel="noopener">See the Skills on GitHub</a>
+            <a class="sd-button sd-button--secondary sd-button--lg" href={links.skills} target="_blank" rel="noopener">See the Skills on GitHub<ExternalIcon /></a>
           </div>
         </div>
         <div class="sd-hero__aside agents-hero__art"><Pelican /></div>
@@ -119,7 +120,7 @@ const choices = [
             <div class="agents-install__columns">
               <div class="agents-install__column">
                 <h4 class="agents-install__title">Install</h4>
-                <p class="reading-body"><a class="sd-link" href={links.skillsSh} target="_blank" rel="noopener">skills.sh</a> installs the skills for Codex, Cursor, GitHub Copilot and most other agents. Run:</p>
+                <p class="reading-body"><a class="sd-link" href={links.skillsSh} target="_blank" rel="noopener">skills.sh<ExternalIcon /></a> installs the skills for Codex, Cursor, GitHub Copilot and most other agents. Run:</p>
                 <Code title="Install" language="shell" code={installWithSkills} />
               </div>
               <div class="agents-install__column">
@@ -151,7 +152,7 @@ const choices = [
                 {skill.name === "swiftduet-authoring" && <Fragment>Windows and their pages, the bridge macros <code class="sd-code-inline">@Tell</code>, <code class="sd-code-inline">@Invocable</code> and <code class="sd-code-inline">@Ask</code>, the generated bindings, native APIs, and tests with TestPage.</Fragment>}
                 {skill.name === "swiftduet-troubleshoot" && <Fragment>What to check when the build, a macro, the generator, a cassette, the CSP, the runtime or the bundler fails, on macOS, Windows or Linux.</Fragment>}
               </p>
-              <p class="agents-page__skill-link"><a class="sd-link" href={`${links.skills}/${skill.name}`} target="_blank" rel="noopener"><code class="sd-code-inline">{skill.name}</code></a></p>
+              <p class="agents-page__skill-link"><a class="sd-link" href={`${links.skills}/${skill.name}`} target="_blank" rel="noopener"><code class="sd-code-inline">{skill.name}</code><ExternalIcon /></a></p>
             </li>
           ))}
         </ul>

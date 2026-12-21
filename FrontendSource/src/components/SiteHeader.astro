@@ -1,6 +1,7 @@
 ---
 import { href, links, swiftDuetVersion } from "../site"
 import Wordmark from "./Wordmark.astro"
+import ExternalIcon from "./ExternalIcon.astro"
 
 interface Props {
   /** The section of the site that the page belongs to. */
@@ -14,10 +15,10 @@ const { section } = Astro.props
     <nav class="sd-site-header__nav" id="site-nav" aria-label="Main">
       <ul class="sd-site-header__links">
         <li><a class="sd-site-header__link" href={href("Learn/")} aria-current={section === "learn" ? "page" : undefined}>Learn</a></li>
-        <li><a class="sd-site-header__link" href={links.documentation} target="_blank" rel="noopener">Documentation</a></li>
+        <li><a class="sd-site-header__link" href={links.documentation} target="_blank" rel="noopener">Documentation<ExternalIcon /></a></li>
         <li><a class="sd-site-header__link" href={href("AI-Agents/")} aria-current={section === "agents" ? "page" : undefined}>Agent Skills</a></li>
-        <li><a class="sd-site-header__link" href={links.samples} target="_blank" rel="noopener">Samples</a></li>
-        <li><a class="sd-site-header__link" href={links.gitHub} target="_blank" rel="noopener">GitHub</a></li>
+        <li><a class="sd-site-header__link" href={links.samples} target="_blank" rel="noopener">Samples<ExternalIcon /></a></li>
+        <li><a class="sd-site-header__link" href={links.gitHub} target="_blank" rel="noopener">GitHub<ExternalIcon /></a></li>
       </ul>
       <div class="sd-site-header__menu-footer">
         <span class="sd-badge sd-badge--neutral" title={`Written for SwiftDuet ${swiftDuetVersion}`}>{swiftDuetVersion}</span>
