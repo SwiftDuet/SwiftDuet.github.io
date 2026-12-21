@@ -6,7 +6,7 @@ let package = Package(
     name: "AuctionHouse",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.3.2"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.4.0"),
     ],
     targets: [
         // MARK: Targets
