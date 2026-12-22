@@ -1,6 +1,6 @@
 # SwiftDuet — Learning Plan
 
-A progressive 40-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
+A progressive 41-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
 
 ## Primary: core concepts for building an application
 
@@ -52,7 +52,8 @@ A progressive 40-lesson curriculum for SwiftDuet, arranged from core fundamental
 | 34 | Overriding requests in a page | Intercept specific paths in `LocalPage`, `LiteralPage`, and `CassettePage` with `overrides` to stream large media such as video or replace bundled assets without writing a custom `Page`. |
 | 35 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
 | 36 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
-| 37 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
-| 38 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
-| 39 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
-| 40 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |
+| 37 | Sharing | Let users send files, links, and text to other applications through the system's share sheet with `ShareSheet`. |
+| 38 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
+| 39 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
+| 40 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
+| 41 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |

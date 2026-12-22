@@ -1,0 +1,67 @@
+---
+number: 37
+---
+
+import SharingDrawing from "../../figures/SharingDrawing.astro"
+
+The share sheet is the system's list of places to send something, such as an email, a message, or a note. Your application says **what** to share, and the user picks **where** it goes.
+
+<Figure caption="The user clicks Share…, Swift says what to share, and the system shows where it can go.">
+  <SharingDrawing />
+</Figure>
+
+## Share a file
+
+This window shows a picture and a Share… button. A click calls `share()` in Swift, which opens the share sheet with the picture's file:
+
+<Duet
+  swift="Snapshot/Sources/Snapshot/SnapshotWindow.swift"
+  swiftSection="Sharing"
+  swiftHighlight={["present(.share("]}
+  web="Snapshot/Sources/Snapshot/Frontend/main.js"
+  webSection="Sharing"
+  bridge="A click in the page opens the share sheet from Swift"
+/>
+
+## Share a link or text
+
+Links and plain text work the same way:
+
+export const items = `await present(.share(.link(albumURL)))
+await present(.share(.text("Look at this balloon!")))`
+
+<Code language="swift" title="A link, and text" code={items} />
+
+If the user may send it by email, add a title. Mail uses it as the subject on macOS:
+
+<Code language="swift" title="A title" code={`await present(.share(.file(pictureURL)).title("Balloon at dawn"))`} />
+
+## Hide the button where it can't work
+
+Linux has no share sheet, and neither does Windows before Windows 10 version 2004. `ShareSheet.isAvailable` is `false` there, so tell the page, and let it hide the button:
+
+<Duet
+  swift="Snapshot/Sources/Snapshot/SnapshotWindow.swift"
+  swiftSection="Availability"
+  swiftHighlight={["isAvailable"]}
+  web="Snapshot/Sources/Snapshot/Frontend/main.js"
+  webSection="Availability"
+  webHighlight={["button.hidden"]}
+/>
+
+## Find out what the user did
+
+`present(_:)` returns what happened:
+
+| Outcome | Meaning |
+|---|---|
+| `.shared` | The user picked a place to send it |
+| `.cancelled` | The user closed the share sheet |
+| `.failed` | It couldn't be shared: for example, the file doesn't exist |
+| `.unavailable` | This system has no share sheet |
+
+`.shared` doesn't mean that it was sent: the user can still close the email without sending it. Don't show a message such as "Sent!".
+
+<Callout title="Key takeaway">
+Call `await present(.share(...))` with a file, a link, or text, and show the button only if `ShareSheet.isAvailable` is `true`.
+</Callout>

@@ -1,0 +1,25 @@
+---
+// Lesson 37: the page asks, Swift says what to share, and the system asks the user where to send it.
+const destinations = ["Mail", "Messages", "Notes"]
+---
+<svg class="drawing sharing" viewBox="0 0 520 178" role="img" aria-label="The user clicks Share in the page. Swift presents a ShareSheet with the picture, and the system's share sheet lists applications such as Mail, Messages and Notes.">
+  <rect class="rule" x="0.500" y="20.500" width="150" height="112" rx="8" /><path class="rule" d="M0.500 38.500h150" />
+  <g class="rule"><circle cx="11" cy="29.500" r="2.500" /><circle cx="20" cy="29.500" r="2.500" /><circle cx="29" cy="29.500" r="2.500" /></g>
+  <path class="rule" d="M37.500 48.500h76v44h-76zM42 88l20-20 14 14 10-9 20 15" />
+  <rect class="primo" x="43.500" y="102.500" width="64" height="20" rx="4" /><text class="primo middle" x="75.500" y="117">Share…</text>
+  <text class="middle" x="75.500" y="160">Page</text>
+
+  <path class="primo" d="M158 76.500h50M202 71.500l6 5-6 5" />
+  <rect class="secondo" x="216.500" y="56.500" width="96" height="40" rx="6" /><text class="code secondo middle" x="264.500" y="81">ShareSheet</text>
+  <text class="middle" x="264.500" y="160">Swift</text>
+
+  <path class="secondo" d="M320 76.500h50M364 71.500l6 5-6 5" />
+  <rect x="378.500" y="20.500" width="130" height="112" rx="8" />
+  {destinations.map((name, index) => (
+    <Fragment>
+      <rect class="ground" x="392.500" y={33.5 + index * 32} width="20" height="20" rx="5" />
+      <text x="424" y={48 + index * 32}>{name}</text>
+    </Fragment>
+  ))}
+  <text class="middle" x="443.500" y="160">System’s share sheet</text>
+</svg>
