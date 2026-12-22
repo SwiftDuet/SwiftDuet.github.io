@@ -6,7 +6,7 @@ let package = Package(
     name: "ConcertTicket",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.4.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.5.0"),
     ],
     targets: [
         .executableTarget(
