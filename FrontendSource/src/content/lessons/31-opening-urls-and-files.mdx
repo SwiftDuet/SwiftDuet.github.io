@@ -26,17 +26,17 @@ Distinguish local files from custom-scheme deep links using `url.isFileURL`:
 Any web page or local script can invoke your custom URL scheme. Always validate parameters and never automatically execute destructive actions or run shell commands based solely on a URL.
 </Callout>
 
-## Register schemes and file types
+## Register custom URL schemes
 
-Declare your custom URL schemes and supported document types in `Distribute.yaml`:
+Declare your custom URL schemes in `Distribute.yaml`:
 
-<Code file="Postbox/Distribute.yaml" highlight={["URLSchemes:", "LSItemContentTypes:", "MimeType:"]} />
+<Code file="Postbox/Distribute.yaml" highlight={["URLSchemes:"]} />
 
 On macOS and Linux, `sd-cli bundle` writes these registrations into `Info.plist` and the `.desktop` entry automatically. On Windows, the app registers its own URL schemes in the current user's Registry on launch using `applicationID` and `urlSchemes`:
 
 <Code file="Postbox/Sources/Postbox/App.swift" section="The entry point" highlight={["applicationID", "urlSchemes"]} />
 
-Pulling both values from `AppIdentity` (<Lesson number={28} />) ensures your Swift code never drifts out of sync with `Distribute.yaml`.
+Pulling both values from `AppIdentity` (<Lesson number={28} />) ensures your Swift code never drifts out of sync with `Distribute.yaml`. To associate file types so double-clicking a document opens your app, declare `DocumentTypes` in `Distribute.yaml`—covered next in <Lesson number={32} />.
 
 ## Enforcing a single instance
 
@@ -53,5 +53,5 @@ Custom URL schemes require a packaged bundle so the OS can discover them—`swif
 <Code language="shell" title="macOS Terminal" code='open "postbox://letter?text=Hello"' />
 
 <Callout title="Key takeaway">
-Declare URL schemes and document types in `Distribute.yaml`, enable `isSingleInstance` for consistent Windows/Linux behavior, and handle both files and deep links in `open(urls:)`.
+Declare custom URL schemes in `Distribute.yaml`, enable `isSingleInstance` for consistent Windows/Linux behavior, and handle both files and deep links in `open(urls:)`.
 </Callout>

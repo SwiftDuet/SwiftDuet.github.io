@@ -1,0 +1,41 @@
+# MARK: Document types
+Base:
+  AppID: org.example.notebook
+  Name: Notebook
+  Version: 1.0.0
+  Icon: Artwork/Icon/Icon.png
+  DocumentTypes:
+    - Name: Notebook Document
+      Extensions: [notebook]
+      UTI: org.example.notebook.document
+      MIMEType: application/x-notebook
+      Declaration: Exported
+      ConformsTo: [public.plain-text]
+      # MARK: Document icons
+      Icon: Artwork/Document/Document.png
+      MacOSIcon:
+        Background: Artwork/Document/Background.png
+        Image: Artwork/Document/Image.png
+        Text: Note
+      FreeDesktopIcon: Artwork/Document/Document.svg
+    # MARK: System type
+    - Name: Plain Text
+      Extensions: [txt]
+      UTI: public.plain-text
+      MIMEType: text/plain
+      Declaration: System
+      Role: Viewer
+
+# MARK: Platforms
+"Mac: Base":
+  MacOSAppBundle:
+    Category: public.app-category.productivity
+
+"Windows: Base":
+  WindowsExeFolder:
+    Packaging: copy
+
+"Linux: Base":
+  LinuxElfFolder:
+    Packaging: copy
+    Categories: [Office]

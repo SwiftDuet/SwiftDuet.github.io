@@ -1,6 +1,6 @@
 # SwiftDuet — Learning Plan
 
-A progressive 41-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
+A progressive 42-lesson curriculum for SwiftDuet, arranged from core fundamentals to specialized platform features.
 
 ## Primary: core concepts for building an application
 
@@ -46,14 +46,15 @@ A progressive 41-lesson curriculum for SwiftDuet, arranged from core fundamental
 | 28 | Signing, archives and identity | Configure macOS distribution channels (`DeveloperID` and `AppStore`) and Windows Authenticode signing, produce zip or tar archives, and read build metadata in Swift via `AppIdentity`. |
 | 29 | Secrets | Store tokens, passwords, and other sensitive values in each platform's encrypted credential store with `Secrets`. |
 | 30 | An icon in the system tray | Build a menu bar or tray utility with `StatusItem`, custom icons, context menus, and attached popover windows. |
-| 31 | Opening URLs and files | Register custom URL schemes and document types, handle `open(urls:)`, and enforce single-instance behavior. |
-| 32 | External sites and logins | Display third-party web pages safely with `WebSitePage`, or authenticate users in the system browser using `LoopbackRedirect`. |
-| 33 | Pages made in code | Serve inline HTML with `LiteralPage` or implement the `Page` protocol to generate responses dynamically on demand. |
-| 34 | Overriding requests in a page | Intercept specific paths in `LocalPage`, `LiteralPage`, and `CassettePage` with `overrides` to stream large media such as video or replace bundled assets without writing a custom `Page`. |
-| 35 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
-| 36 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
-| 37 | Sharing | Let users send files, links, and text to other applications through the system's share sheet with `ShareSheet`. |
-| 38 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
-| 39 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
-| 40 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
-| 41 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |
+| 31 | Opening URLs and files | Handle incoming files and custom URLs in `open(urls:)`, register URL schemes, and enforce single-instance behavior. |
+| 32 | Associating file types | Declare document types and custom document icons in `Distribute.yaml`, register them on Windows with `Desktop.shared.documentTypes`, and install MIME definitions on Linux. |
+| 33 | External sites and logins | Display third-party web pages safely with `WebSitePage`, or authenticate users in the system browser using `LoopbackRedirect`. |
+| 34 | Pages made in code | Serve inline HTML with `LiteralPage` or implement the `Page` protocol to generate responses dynamically on demand. |
+| 35 | Overriding requests in a page | Intercept specific paths in `LocalPage`, `LiteralPage`, and `CassettePage` with `overrides` to stream large media such as video or replace bundled assets without writing a custom `Page`. |
+| 36 | Windows with a look of their own | Build frameless windows with `data-be-drag` regions, custom closing controls, transparency, and non-rectangular shapes on macOS. |
+| 37 | Printing | Generate print-ready HTML or print PDFs through `PrintDialog`, interactively or silently. |
+| 38 | Sharing | Let users send files, links, and text to other applications through the system's share sheet with `ShareSheet`. |
+| 39 | Native overlays | Embed platform-native AppKit, Win32, or GTK views directly above a web page with `addOverlay(_:)`. |
+| 40 | Translating menus and dialogs | Localize SwiftDuet's built-in menu titles and dialog button labels using `StandardTexts`. |
+| 41 | Web processes and memory | Share a single web engine process across lightweight windows with `WebProcessGroup` where the platform supports it. |
+| 42 | Inside SwiftDuet | A look under the hood at the JSON bridge protocol, the internal `be://` scheme handler, and the codebase architecture. |

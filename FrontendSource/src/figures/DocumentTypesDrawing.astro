@@ -1,0 +1,43 @@
+---
+// Lesson 32: DocumentTypes in Distribute.yaml turns into each operating system's own file-type registration and document icons.
+const platforms = [
+  {
+    name: "macOS",
+    target: "Info.plist",
+    detail: "UTIs, handlers, and .icns / Assets.car icons",
+  },
+  {
+    name: "Windows",
+    target: "AppIdentity / MSIX",
+    detail: "Registry at run() or MSIX manifest + .exe icons",
+  },
+  {
+    name: "Linux",
+    target: ".desktop + mime/packages",
+    detail: "MIME types, globs, and hicolor icons",
+  },
+]
+---
+<svg class="drawing document-types" viewBox="0 0 560 202" role="img" aria-label="DocumentTypes in Distribute.yaml generates Info.plist entries and icons on macOS, AppIdentity and executable icons or an MSIX manifest on Windows, and a .desktop file, shared MIME-info XML, and hicolor icons on Linux">
+  <rect class="secondo" x="0.5" y="38.5" width="156" height="124" rx="6" />
+  <path class="secondo" d="M66.5 52.5h17l7 7v25h-24zM83.5 52.5v7h7" />
+  <path class="rule" d="M71.5 68.5h14M71.5 74.5h10" />
+  <text class="code strong middle" x="78.5" y="106">Distribute.yaml</text>
+  <text class="code secondo middle" x="78.5" y="126">DocumentTypes</text>
+  <text class="muted middle" x="78.5" y="146">Icon / MacOSIcon …</text>
+
+  <path d="M162 100.5h26M188 32.5v136M188 32.5h30M212 27.5l6 5-6 5M188 100.5h30M212 95.5l6 5-6 5M188 168.5h30M212 163.5l6 5-6 5" />
+
+  {platforms.map((platform, index) => (
+    <Fragment>
+      <rect class="rule" x="226.5" y={4.5 + index * 68} width="333" height="56" rx="6" />
+      <text class="strong" x="242" y={26 + index * 68}>{platform.name}</text>
+      <text class="code secondo" x="314" y={26 + index * 68}>{platform.target}</text>
+      <text class="muted" x="242" y={46 + index * 68}>{platform.detail}</text>
+    </Fragment>
+  ))}
+</svg>
+
+<style is:global>
+  .drawing.document-types .muted { font-size: 12px; }
+</style>

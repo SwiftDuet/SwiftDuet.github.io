@@ -41,7 +41,7 @@ npm run build
 
 `SodaMachine`, the example of the home page, needs both: first build its page, as that of `NightSky`, and then pack it, as that of `FortuneCookie`.
 
-`Atlas` is only for macOS. `SnowGlobe`, `NameTag`, `Postbox` and `SodaMachine` have a `Distribute.yaml`, with which `swift run sd-cli bundle -p Mac -o Distributables` makes the application; the links of `Postbox` work only in that one.
+`Atlas` is only for macOS. `SnowGlobe`, `NameTag`, `Postbox`, `Notebook` and `SodaMachine` have a `Distribute.yaml`, with which `swift run sd-cli bundle -p Mac -o Distributables` makes the application; the links of `Postbox` and the file associations of `Notebook` work only in that one.
 
 The titles of the buttons have capitals, as in "Start the Lessons", though the design system asks for sentence case. Links and headings keep it.
 

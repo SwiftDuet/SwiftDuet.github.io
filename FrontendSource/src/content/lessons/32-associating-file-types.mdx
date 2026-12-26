@@ -1,0 +1,88 @@
+---
+number: 32
+---
+
+import DocumentTypesDrawing from "../../figures/DocumentTypesDrawing.astro"
+
+In <Lesson number={31} />, your delegate received opened files in `open(urls:)`. To make the operating system offer your app in **Open With**, launch it when a user double-clicks a document, and display a distinct icon on those files, declare your formats under `DocumentTypes` in `Distribute.yaml`.
+
+<Figure caption="One DocumentTypes list in Distribute.yaml drives native file-type registration and document icons on macOS, Windows, and Linux.">
+  <DocumentTypesDrawing />
+</Figure>
+
+## Declare document types in `Distribute.yaml`
+
+Add a `DocumentTypes` list to your shared `Base` profile so every platform profile inherits the same formats:
+
+<Code file="Notebook/Distribute.yaml" section="Document types" highlight={["DocumentTypes:", "UTI:", "MIMEType:", "Declaration:"]} />
+
+Each operating system identifies file types in its own way, and `sd-cli bundle` never guesses one from another:
+
+- **`Name`** is the human-readable label shown in Finder, File Explorer, and file managers.
+- **`Extensions`** lists filename extensions without leading dots, wildcards, or spaces (for example, `[jpg, jpeg]`). No two entries in `DocumentTypes` can share an extension.
+- **`UTI`** is the Uniform Type Identifier required on macOS (such as `org.example.notebook.document` or `public.plain-text`).
+- **`MIMEType`** is the MIME type required on Linux (such as `application/x-notebook` or `text/plain`).
+- **`ConformsTo`** (macOS, optional) names the parent UTIs your format builds on—useful when a custom format is really plain text or JSON. It defaults to `[public.data, public.content]`.
+
+## Owned, imported, and system types
+
+Every entry requires a `Declaration` telling the system who defines the format:
+
+| `Declaration` | When to use it | What `sd-cli bundle` emits |
+|---|---|---|
+| `Exported` | Your application's own file format | macOS `UTExportedTypeDeclarations` (`Owner` rank); Linux `mime/packages/<AppID>.xml` |
+| `Imported` | Another application's format that may not be installed | macOS `UTImportedTypeDeclarations` (`Default` rank); Linux `mime/packages/<AppID>.xml` |
+| `System` | A standard format the OS already knows (such as plain text or PNG) | macOS `CFBundleDocumentTypes` (`Default` rank); Linux `.desktop` `MimeType` only |
+
+Apple reserves the `public.`, `dyn.`, and `com.apple.` UTI prefixes, so `Exported` and `Imported` types must use your own reverse-DNS domain. For a built-in format like plain text, use `Declaration: System` and set `Role: Viewer` if your app only reads it (macOS defaults `Role` to `Editor`):
+
+<Code file="Notebook/Distribute.yaml" section="System type" highlight={["Declaration: System", "Role: Viewer"]} />
+
+## Give documents their own icon
+
+Add `Icon` (a `1024 × 1024` PNG drawn on a transparent background, including the page shape) to give documents a cross-platform icon. When a platform deserves tailored artwork, override `Icon` with its platform-specific key:
+
+<Code file="Notebook/Distribute.yaml" section="Document icons" highlight={["MacOSIcon:", "FreeDesktopIcon:"]} />
+
+| Key | Accepted values | Without it and without `Icon` |
+|---|---|---|
+| `MacOSIcon` | A dictionary of layers (`Background` `1024 × 1024` PNG, `Image` `512 × 512` PNG, `Text`), an `.icns` file, or `auto` (macOS's generated icon, handy when `Icon` is only for Windows and Linux) | Same as `auto`: a page with your app icon and extension |
+| `WindowsIcon` | A `.ico` file (embedded as an executable resource starting at ID `101`) | Windows's generic document icon |
+| `FreeDesktopIcon` | An `.svg` file, or `{ SVGIcon, PNGIcons }` with hicolor pixel sizes (`16`–`512`) | The desktop theme's generic icon |
+
+On macOS, `MacOSIcon` layers belong to the type declaration, so they work only with `Exported` and `Imported` types—and `Background` or `Image` requires Xcode's `actool`. On Linux, MIME icons belong to the file type across the whole desktop, so `sd-cli bundle` does not install `Icon` for `Declaration: System` types; set `FreeDesktopIcon` only if you want a fallback for icon themes that lack one.
+
+## Register on Windows and open incoming files
+
+On macOS and Linux, the packaged metadata registers your document types automatically. On Windows, loose executable folders have no manifest file, so pass `AppIdentity.documentTypes` from `SDBundlerMailbox` (<Lesson number={28} />) to `Desktop.shared.documentTypes` before calling `run()`:
+
+<Code file="Notebook/Sources/Notebook/App.swift" section="The entry point" highlight={["applicationID", "documentTypes"]} />
+
+At launch, `Desktop.shared.run()` registers each type—along with its executable icon ID—under `HKEY_CURRENT_USER\Software\Classes`. It claims extensions that no other application handles and adds your app to **Open with** for extensions another app already owns, never hijacking the user's existing default. Setting `documentTypes` without a valid `applicationID` is a programming error, and on macOS and Linux the property is ignored.
+
+<Callout title="MSIX packages and manual types">
+When packaging for Windows with `MSIX`, `sd-cli bundle` writes `DocumentTypes` and their icons directly into the package manifest, and SwiftDuet skips runtime Registry registration. If you don't use `SDBundlerMailbox`, you can also construct values directly with `DocumentType("Notebook Document", extensions: ["notebook"], mimeType: "application/x-notebook")`.
+</Callout>
+
+Finally, handle opened files in `open(urls:)` and enable `isSingleInstance` (<Lesson number={31} />) so double-clicking a second document on Windows or Linux opens it in the running window instead of spawning another process:
+
+<Code file="Notebook/Sources/Notebook/App.swift" section="The delegate" highlight={["isSingleInstance", "func open(urls"]} />
+
+## Testing file associations
+
+File associations require a packaged distributable—`swift run` alone does not register them:
+
+- **macOS:** Run `swift run sd-cli bundle -p Mac -o Distributables`, launch `Distributables/Notebook.app` once so Launch Services indexes it, then double-click a `.notebook` file or run `open notes.notebook` in Terminal.
+- **Windows:** Bundle with `swift run sd-cli bundle -p Windows -o Distributables` and launch the packaged `.exe` once (or install the `.msix` / `.msixbundle`), then double-click a `.notebook` file in File Explorer.
+- **Linux:** Bundle with `swift run sd-cli bundle -p Linux -o Distributables`, then install the generated metadata into your user directories:
+
+export const linuxInstall = `cp Distributables/org.example.notebook.desktop ~/.local/share/applications/
+cp Distributables/mime/packages/org.example.notebook.xml ~/.local/share/mime/packages/
+update-mime-database ~/.local/share/mime
+cp -r Distributables/icons/hicolor ~/.local/share/icons/`
+
+<Code language="shell" title="Linux Terminal" code={linuxInstall} />
+
+<Callout title="Key takeaway">
+Declare every format once in `Distribute.yaml` under `DocumentTypes` (with `Exported`, `Imported`, or `System` and optional document icons), wire `AppIdentity.documentTypes` into `Desktop.shared.documentTypes` for Windows, and handle the files in `open(urls:)`.
+</Callout>

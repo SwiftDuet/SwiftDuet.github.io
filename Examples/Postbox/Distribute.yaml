@@ -5,11 +5,7 @@ Base:
   URLSchemes: [postbox]
 
 "Mac: Base":
-  MacOSAppBundle:
-    InfoPlist:
-      CFBundleDocumentTypes:
-        - CFBundleTypeRole: Viewer
-          LSItemContentTypes: [public.plain-text]
+  MacOSAppBundle: {}
 
 "Windows: Base":
   WindowsExeFolder:
@@ -17,5 +13,4 @@ Base:
 
 "Linux: Base":
   LinuxElfFolder:
-    DesktopEntry:
-      MimeType: [text/plain]
+    Packaging: copy
