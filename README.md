@@ -49,7 +49,7 @@ The titles of the buttons have capitals, as in "Start the Lessons", though the d
 
 The scroll drives its motion, and nothing moves by itself but the hint to scroll, in the first screen. `src/landing/motion.ts` explains how, and the three ways in which the page moves: for wide windows, for narrow or short ones, and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, say when each thing happens, in screens of scrolling.
 
-The button for the sample application offers the latest release of DuetPaint on GitHub: `sample`, in `src/site.ts`, says which repository. It finds the files by the `-Mac-`, `-Windows-`, `-Linux-x86_64` and `-Linux-aarch64` in their names, which that repository's workflow gives them.
+The button for the sample application offers the latest release of DuetPaint on GitHub: `sample`, in `src/site.ts`, says which repository. Under each system, it has a link for each format and processor, and finds the files by parts of their names, such as `-LinuxFlatpak-aarch64-`, or `-Windows-` and the ending `-arm64.zip`: the list is in `src/landing/SampleDownload.astro`, and that repository's workflow and `Distribute.yaml` give the names.
 
 Its code comes from `Examples/SodaMachine`, and its styles count on two limits: no more than 60 characters a line, and 12 lines, in the part of `VendingMachine.swift` that it shows.
 
