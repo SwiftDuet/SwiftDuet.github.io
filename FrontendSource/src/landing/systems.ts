@@ -1,5 +1,5 @@
-// The same window on the three systems. Two edges cross it, one after the other, and change its frame; the page inside
-// doesn't change.
+// The same window on the three systems. Two edges cross it, one after the other, and change the screenshot: the
+// frame is each system's own, and the page inside is the same.
 
 import { ease, length, part, progress, type Beats } from "./beats"
 import type { Scene } from "./motion"
