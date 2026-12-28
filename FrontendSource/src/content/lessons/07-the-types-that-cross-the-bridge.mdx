@@ -44,6 +44,8 @@ export const json = `{
 | `enum` with associated values | `object` with one key, the case's name |
 | `T?` | `null` at top level, or omitted (`undefined`) when inside a `struct` |
 
+**Send large integers as a `String`.** A JavaScript `number` holds every integer only up to 9,007,199,254,740,991. Beyond that, an integer can silently turn into its neighbour: `9007199254740993` becomes `9007199254740992`, which may be another ticket's identifier. For 64-bit identifiers, send `String(id)` and read it back with `Int64(id)`. Debug builds stop with a programming error (<Lesson number={8} />) as soon as a larger integer crosses the bridge.
+
 ## Handling dates and optionals in JavaScript
 
 Look closely at how the frontend renders `date` and `seat`:
@@ -94,5 +96,5 @@ Not every Swift type maps cleanly to JSON and TypeScript. Avoid these at the bri
 If an unsupported type slips into an `@Exposed` window, `sd-cli generate` catches it and reports an error.
 
 <Callout title="Key takeaway">
-Stick to plain `Codable` structs and enums across the bridge: raw-value enums for a fixed set of names, enums with associated values for states that carry data. On the JavaScript side, parse `Date` strings with `new Date(...)`, treat optional struct fields as potentially `undefined`, and tell the cases of an enum apart with `in`.
+Stick to plain `Codable` structs and enums across the bridge: raw-value enums for a fixed set of names, enums with associated values for states that carry data. Send large integers, such as 64-bit identifiers, as strings. On the JavaScript side, parse `Date` strings with `new Date(...)`, treat optional struct fields as potentially `undefined`, and tell the cases of an enum apart with `in`.
 </Callout>
