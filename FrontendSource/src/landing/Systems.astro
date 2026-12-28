@@ -3,16 +3,20 @@
 // pixels, which is twice the window's size. systems.ts changes one for the next; without it, they are side by side.
 // They start to load as the page opens, after what the reader sees first, and until they arrive there is a green window in
 // their place.
+//
+// In a narrow window, column/systems.ts takes each apart: its page rises from the web engine, and this from the window.
 import { Image } from "astro:assets"
 import linux from "./screenshots/linux.png"
 import macos from "./screenshots/macos.png"
 import windows from "./screenshots/windows.png"
 
+// `bar` is the height of the title bar in the screenshot
 const systems = [
-  { id: "macos", screenshot: macos, name: "macOS", window: "AppKit", engine: "WebKit" },
-  { id: "windows", screenshot: windows, name: "Windows", window: "Win32", engine: "WebView2 (Chromium)" },
-  { id: "linux", screenshot: linux, name: "Linux", window: "GTK 4", engine: "WebKitGTK" },
+  { id: "macos", screenshot: macos, bar: 56, name: "macOS", window: "AppKit", engine: "WebKit" },
+  { id: "windows", screenshot: windows, bar: 56, name: "Windows", window: "Win32", engine: "WebView2 (Chromium)" },
+  { id: "linux", screenshot: linux, bar: 74, name: "Linux", window: "GTK 4", engine: "WebKitGTK" },
 ]
+const sizes = { widths: [558, 837, 1116], sizes: "(max-width: 600px) calc(100vw - 48px), 600px", quality: 90 }
 ---
 <section class="systems">
   <div class="systems__stage">
@@ -29,12 +33,20 @@ const systems = [
     <div class="systems__track">
       <div class="systems__windows">
         {systems.map(system => (
-          <figure class="system" data-system={system.id}>
-            <div class="system__screen"><Image src={system.screenshot} alt={`The same drum machine application on ${system.name}`} widths={[558, 837, 1116]} sizes="(max-width: 600px) calc(100vw - 48px), 600px" quality={90} loading="eager" fetchpriority="low" /></div>
+          <figure class="system" data-system={system.id} style={`--bar: ${(system.bar / system.screenshot.height * 100).toFixed(2)}%`}>
+            <div class="system__plate system__plate--window" aria-hidden="true">
+              <div class="system__sheet"><span>Window</span><strong>{system.window}</strong></div>
+              <div class="system__bar"><Image src={system.screenshot} alt="" {...sizes} loading="eager" fetchpriority="low" /></div>
+            </div>
+            <div class="system__plate system__plate--engine" aria-hidden="true">
+              <div class="system__sheet"><span>Web engine</span><strong>{system.engine.replace(/ \(.+/, "")}</strong></div>
+            </div>
+            <div class="system__screen"><Image src={system.screenshot} alt={`The same drum machine application on ${system.name}`} {...sizes} loading="eager" fetchpriority="low" /></div>
             <figcaption>{system.name}</figcaption>
           </figure>
         ))}
         <span class="systems__edge systems__edge--windows" aria-hidden="true"></span><span class="systems__edge systems__edge--linux" aria-hidden="true"></span>
+        {["left", "front", "right"].map(corner => <span class={`systems__post systems__post--${corner}`} aria-hidden="true"></span>)}
       </div>
     </div>
   </div>

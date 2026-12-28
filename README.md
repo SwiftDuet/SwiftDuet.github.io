@@ -13,6 +13,7 @@ LearningPlan.md               the lessons, in order: the site takes their titles
 Examples/                     the applications of the lessons, and SodaMachine, the one of the home page, each a package
 FrontendSource/               the site's project: Astro and MDX
   src/landing/                the home page: its parts, their drawings, their styles and their motion
+  src/landing/column/         what the home page does in narrow windows
   src/content/lessons/        the lessons
   src/figures/                their drawings, in SVG
   src/components/             what the lessons can use: Code, Duet, Animation, Figure, Moments, Mermaid, Callout, Lesson
@@ -47,9 +48,11 @@ The titles of the buttons have capitals, as in "Start the Lessons", though the d
 
 ## The home page
 
-The scroll drives its motion, and nothing moves by itself but the hint to scroll, in the first screen. `src/landing/motion.ts` explains how, and the three ways in which the page moves: for wide windows, for narrow or short ones, and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, say when each thing happens, in screens of scrolling.
+The scroll drives its motion, and nothing moves by itself but the hint to scroll, in the first screen, the swans and their water. `src/landing/motion.ts` explains how, and the four ways in which the page moves: for wide windows; for narrow ones, such as phones and tablets held upright; for short ones, such as phones on their side; and for readers who asked for less motion. The beats of a scene, at the top of `overture.ts` and `systems.ts`, and of the files of the same names in `column`, say when each thing happens, in screens of scrolling.
 
-The windows of the three systems are screenshots of one application, in `src/landing/screenshots`. All are 1116 × 792 pixels, title bar included, without a shadow and with transparent corners, so that each fits exactly over the others.
+In narrow windows, each scene has a version of its own, in `src/landing/column`. The emblem's water is a lake that fills the window, and its waves become the code, on a sheet that turns over twice: it's Swift's, then the web's, and then the window. The three systems come apart into the page, the web engine and the window. The three steps of `sd-cli` are one drawing, `ToolLine.astro`: the declarations cross a bridge, the page is wound into a cassette, and this goes into a box. To see them, run the site and make the window of the browser narrow.
+
+The windows of the three systems are screenshots of one application, in `src/landing/screenshots`. All are 1116 × 792 pixels, title bar included, without a shadow and with transparent corners, so that each fits exactly over the others. `bar`, in `Systems.astro`, is how high the title bar of each is, in pixels: it stays with the window when this comes apart.
 
 The button for the sample application offers the latest release of DuetPaint on GitHub: `sample`, in `src/site.ts`, says which repository. Under each system, it has a link for each format and processor, and finds the files by parts of their names, such as `-LinuxFlatpak-aarch64-`, or `-Windows-` and the ending `-arm64.zip`: the list is in `src/landing/SampleDownload.astro`, and that repository's workflow and `Distribute.yaml` give the names.
 

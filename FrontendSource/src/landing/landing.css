@@ -1,8 +1,8 @@
 /* The home page: what it adds to the site's styles and to SwiftDuet's design system.
 
-   motion.ts explains its three ways to move, which are in data-motion. The styles are those of "still", with everything
-   drawn; "stage" and "flow" change only what they need. The scripts give each scene its beats, from 0 to 1, as custom
-   properties, whose fallbacks are the end of the scene. */
+   motion.ts explains its four ways to move, which are in data-motion. The styles are those of "still", with everything
+   drawn; "stage" and "flow" change only what they need, and so does "column", in column/column.css. The scripts give each
+   scene its beats, from 0 to 1, as custom properties, whose fallbacks are the end of the scene. */
 
 .landing { overflow-x: clip; }
 .landing [data-draw] { --drawn: 1; }
@@ -179,7 +179,7 @@
 .systems__table { grid-column: 2; grid-row: 1 / span 2; align-self: end; width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 15px; line-height: 22px; }
 .systems__table thead th:nth-child(1) { width: 22%; }
 .systems__table thead th:nth-child(2) { width: 20%; }
-.systems__table :is(th, td) { padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: var(--line-width) solid var(--rule); text-align: left; font-weight: 400; vertical-align: baseline; }
+.systems__table :is(th, td) { padding: var(--row, var(--space-3)) var(--space-4) var(--row, var(--space-3)) 0; border-bottom: var(--line-width) solid var(--rule); text-align: left; font-weight: 400; vertical-align: baseline; }
 .systems__table thead th { color: var(--ink-muted); font-size: 13px; line-height: 18px; border-bottom-color: var(--rule-strong); }
 .systems__table tbody th { font-weight: 600; }
 .systems__windows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-8); }
@@ -188,19 +188,19 @@
 .system__screen { border-radius: 3.4% / 4.8%; background: #173b3d; }
 .system img { display: block; width: 100%; height: auto; }
 .system figcaption { margin-top: var(--space-3); text-align: center; font: var(--text-ui-caption); color: var(--ink-muted); }
-.systems__edge { display: none; }
+.systems__edge, .system__plate, .systems__post { display: none; }
 
 [data-motion="stage"] .systems__stage { position: sticky; top: var(--header-height); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; column-gap: var(--space-7); height: calc(100vh - var(--header-height)); }
 [data-motion="stage"] .systems__text { display: block; }
 [data-motion="stage"] .systems__track { display: contents; }
 [data-motion="stage"] .systems__table { margin-top: var(--space-6); }
-[data-motion="stage"] .systems__table tbody :is(th, td) { color: var(--ink-muted); font-weight: 400; }
-[data-motion="stage"] .systems__stage[data-system="macos"] [data-row="macos"] :is(th, td),
-[data-motion="stage"] .systems__stage[data-system="windows"] [data-row="windows"] :is(th, td),
-[data-motion="stage"] .systems__stage[data-system="linux"] [data-row="linux"] :is(th, td) { color: var(--ink); border-bottom: 3px double var(--secondo); padding-bottom: calc(var(--space-3) - 2px); }
-[data-motion="stage"] .systems__stage[data-system="macos"] [data-row="macos"] th,
-[data-motion="stage"] .systems__stage[data-system="windows"] [data-row="windows"] th,
-[data-motion="stage"] .systems__stage[data-system="linux"] [data-row="linux"] th { font-weight: 600; }
+:is([data-motion="stage"], [data-motion="column"]) .systems__table tbody :is(th, td) { color: var(--ink-muted); font-weight: 400; }
+:is([data-motion="stage"], [data-motion="column"]) .systems__stage[data-system="macos"] [data-row="macos"] :is(th, td),
+:is([data-motion="stage"], [data-motion="column"]) .systems__stage[data-system="windows"] [data-row="windows"] :is(th, td),
+:is([data-motion="stage"], [data-motion="column"]) .systems__stage[data-system="linux"] [data-row="linux"] :is(th, td) { color: var(--ink); border-bottom: 3px double var(--secondo); padding-bottom: calc(var(--row, var(--space-3)) - 2px); }
+:is([data-motion="stage"], [data-motion="column"]) .systems__stage[data-system="macos"] [data-row="macos"] th,
+:is([data-motion="stage"], [data-motion="column"]) .systems__stage[data-system="windows"] [data-row="windows"] th,
+:is([data-motion="stage"], [data-motion="column"]) .systems__stage[data-system="linux"] [data-row="linux"] th { font-weight: 600; }
 [data-motion="stage"] .systems__windows { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
 [data-motion="stage"] .system { grid-area: 1 / 1; }
 [data-motion="stage"] .system figcaption { display: none; }
@@ -245,8 +245,11 @@
 .tool__down, .tool__gap { transform: translateY(calc((clamp(0, var(--drawn) * 2 - 1, 1) - 1) * 18px)); }
 .tool__down { opacity: clamp(0, var(--drawn) * 4 - 1.6, 1); }
 
+.line { display: none; }
+
 /* ---- The end: the lines are water again ----------------------------------------------------------------------------- */
 .finale { margin-top: var(--space-9); }
+.finale__lake { display: none; }
 .finale__water { display: block; width: max(100%, 900px); margin-left: 50%; transform: translateX(-50%); overflow: visible; }
 /* The lines of the stave take the voices' colours as they become water. */
 .finale__water [data-voice="rule"] { fill: color-mix(in srgb, var(--rule-strong) calc(var(--drawn) * 100%), var(--rule)); }

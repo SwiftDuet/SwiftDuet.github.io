@@ -1,0 +1,242 @@
+/* The home page in a narrow window, whose data-motion is "column": what each scene changes in the styles of landing.css.
+   Everything on a stage has its place, which the scripts of this folder measure, and the scroll moves it. */
+
+.overture__tall, .overture__lake { display: none; }
+
+/* The stage is what the window shows while the browser's bars are there. The water goes on under it, for when they go, and
+   for those that float over the page. */
+[data-motion="column"] { --stage: calc(100vh - var(--header-height)); --below: 140px; }
+@supports (height: 100svh) {
+  [data-motion="column"] { --stage: calc(100svh - var(--header-height)); --below: max(140px, 100lvh - 100svh); }
+}
+
+/* ---- Overture: the lake, the sheet, and the machine --------------------------------------------------------------------- */
+[data-motion="column"] .overture__stage {
+  --swift: 0; --swift-code: 0; --web: 0; --web-code: 0; --open: 0; --bridge: 0; --change: 0; --can: 0; --receipt: 0; --head: 0; --edge: 0;
+  --inner: calc(100% - 48px); --margin: 24px; --axis: 60%; --angle: 0deg; --surface: 70%; --strait: 60px; --title: 368px; --code: 11px;
+  position: sticky; top: var(--header-height); display: block; height: var(--stage); max-width: none; padding: 0;
+}
+[data-motion="column"] .overture__lake { display: block; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: calc(var(--stage) + var(--below)); pointer-events: none; }
+
+/* The headline is at the top, and the swans on the water at the bottom, as large as they fit. */
+[data-motion="column"] .overture__opening { position: absolute; inset: 0 0 auto; min-height: 100%; box-sizing: border-box; justify-content: space-between; gap: var(--space-4); padding: clamp(var(--space-5), (var(--stage) - 620px) * 0.14, var(--space-8)) 0 0; }
+[data-motion="column"] .overture__title { order: -1; gap: var(--space-3); padding: 0 var(--space-4); }
+[data-motion="column"] .overture__title .landing__actions { margin-top: var(--space-3); gap: 10px; }
+[data-motion="column"] .overture__emblem { flex: none; width: clamp(230px, (var(--stage) - var(--title) - 44px) * 1.98, 108vw); margin-bottom: clamp(0px, (var(--stage) - 620px) * 0.4, 200px); transform-origin: 0 0; will-change: transform; }
+[data-motion="column"] .overture__emblem .sd-emblem__art { width: 100%; }
+/* The lake has the emblem's water. */
+[data-motion="column"] .overture__stage[data-face] .sd-emblem__art > svg > path:nth-of-type(-n + 3) { visibility: hidden; }
+
+/* What the scene says is at the top; one text leaves its place to the next. */
+[data-motion="column"] .overture__reason { position: absolute; top: var(--reasons); left: var(--margin); width: var(--inner); padding: 0; }
+[data-motion="column"] .overture__reason h2 { margin-bottom: var(--space-1); }
+[data-motion="column"] .overture__reason p { line-height: 22px; }
+[data-motion="column"] .overture__reason--swift { --shown: var(--swift); opacity: calc(1 - var(--turn, 0) * 5); }
+[data-motion="column"] .overture__reason--web { --shown: var(--web); opacity: calc(1 - var(--change) * 6); }
+[data-motion="column"] :is(.overture__reason, .overture__duet .sd-duet__code) {
+  mask-image: linear-gradient(to bottom, #000 calc(var(--shown) * 125% - 25%), transparent calc(var(--shown) * 125%));
+}
+
+/* The sheet turns around the line that crosses its middle, away from the reader at the top, as under a finger that pushes it up. */
+[data-motion="column"] .overture__duet { display: contents; }
+[data-motion="column"] :is(.overture__duet .sd-duet__pane, .overture__tall) {
+  position: absolute; top: var(--axis); left: 50%;
+  transform: translate(-50%, -50%) perspective(1100px) rotateX(calc(var(--angle) - var(--face)));
+}
+[data-motion="column"] .overture__duet .sd-duet__pane { box-sizing: border-box; width: var(--inner); border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); }
+[data-motion="column"] .overture__duet .sd-duet__pane--secondo { --face: 0deg; --shown: var(--swift-code); clip-path: inset(0 calc(50% * (1 - var(--open)))); }
+[data-motion="column"] .overture__duet .sd-duet__pane--primo { --face: 180deg; --shown: var(--web-code); }
+[data-motion="column"] .overture__tall { --face: 360deg; display: block; width: var(--window); margin: 0; }
+[data-motion="column"] .overture__stage[data-measuring] .sd-duet__pane { transform: translate(-50%, -50%); }
+[data-motion="column"] .overture__stage:not([data-face="swift"]) .sd-duet__pane--secondo,
+[data-motion="column"] .overture__stage:not([data-face="web"]) .sd-duet__pane--primo,
+[data-motion="column"] .overture__stage:not([data-face="window"]) .overture__tall { visibility: hidden; }
+/* Seen from its edge, the sheet is two lines, one of each voice. */
+[data-motion="column"] .overture__stage::after {
+  content: ""; position: absolute; top: calc(var(--axis) - 2px); left: var(--margin); width: var(--inner); height: calc(var(--line-gap) + 2 * var(--line-width)); box-sizing: border-box;
+  border: solid var(--secondo); border-width: var(--line-width) 0; border-bottom-color: var(--primo); opacity: var(--edge); pointer-events: none;
+}
+[data-motion="column"] .overture__duet .sd-duet__code { flex: none; padding: var(--space-3) 6px var(--space-3) var(--space-3); overflow: hidden; font-size: var(--code); line-height: 1.46; }
+[data-motion="column"] .overture__duet .sd-duet__pane--secondo .sd-duet__head { opacity: clamp(0, var(--open) * 4 - 3, 1); }
+[data-motion="column"] .overture__duet .sd-duet__head { padding-left: var(--space-3); padding-right: var(--space-3); }
+[data-motion="column"] .overture__duet .sd-duet__head::after { left: var(--space-3); right: var(--space-3); }
+/* A line that doesn't fit goes on under itself, and the indentation is half of what it is. */
+[data-motion="column"] .overture__duet .overture__line {
+  margin-left: calc(var(--indent, 0) * -0.5ch); padding-left: calc((var(--indent, 0) + 4) * 1ch); text-indent: calc((var(--indent, 0) + 4) * -1ch); white-space: pre-wrap;
+}
+[data-motion="column"] .overture__duet .sd-duet__bridge { position: absolute; top: var(--bridge-top); left: var(--margin); box-sizing: border-box; width: var(--inner); border: 0; opacity: calc(var(--bridge) - var(--change) * 4); }
+
+/* The conversation: a way at the top, the window, the lines of each side, and the water that the messages cross. */
+[data-motion="column"] :is(.overture__conversation, .overture__scene, .talk__way, .talk__code) { display: contents; }
+[data-motion="column"] .overture__window { display: none; }
+[data-motion="column"] .overture__tall .machine__credit { opacity: 0; }
+[data-motion="column"] .overture__talk { display: block; position: absolute; top: var(--caption); left: var(--margin); width: var(--inner); }
+[data-motion="column"] .overture__talk h2 { opacity: var(--head); }
+[data-motion="column"] .talk__way { --shown: 0; --roll: 1; display: block; position: absolute; top: 0; left: 0; right: 0; margin: 0; padding-top: var(--space-3); }
+[data-motion="column"] .talk__way::before { opacity: var(--shown); }
+/* In layers of their own, because Safari leaves a trace of what moves as it fades. */
+[data-motion="column"] :is(.talk__way :is(h3, p), .talk__line, .tool__text > *) { will-change: transform, opacity; }
+[data-motion="column"] .talk__way :is(h3, p) { opacity: var(--shown); translate: 0 calc(var(--roll) * 14px); }
+[data-motion="column"] .talk__way h3 { font-size: 20px; line-height: 26px; }
+[data-motion="column"] .overture__stage[data-tall="false"] .talk__way p { display: none; }
+[data-motion="column"] .talk__line { position: absolute; left: 0; right: 0; font-size: 12px; line-height: 17px; opacity: var(--shown); }
+[data-motion="column"] .overture__stage[data-busy~="swift"] .talk__line--secondo,
+[data-motion="column"] .overture__stage[data-busy~="web"] .talk__line--primo { font-weight: 600; }
+[data-motion="column"] .talk__line--primo { top: calc(var(--web-lines) - var(--caption)); }
+[data-motion="column"] .talk__line--secondo { top: calc(var(--swift-lines) - var(--caption)); }
+[data-motion="column"] .machine__rolls {
+  --roll: clamp(0, var(--can) * 2 - 1, 1);
+  transform: translate(calc(52px + var(--roll) * 74px), calc(247px - (1 - clamp(0, var(--roll) * 1.6, 1)) * 110px)) rotate(calc(var(--roll) * 90deg)) scale(0.9);
+}
+
+/* Coins fall in front of the window, into the water, and the receipt comes out of it. */
+[data-motion="column"] .overture__lane { display: block; position: absolute; z-index: 1; top: 0; left: calc(var(--credit-x) - 60px); width: 120px; height: var(--surface); overflow: clip; pointer-events: none; }
+[data-motion="column"] .overture__lane .lane__coin { top: -80px; width: 64px; margin-left: -32px; }
+[data-motion="column"] .overture__lane .lane__receipt { width: 98px; margin-left: -49px; }
+
+/* What Swift says rises through the water, to what it changes in the window, and what the page says sinks to Swift. */
+[data-motion="column"] .overture__messages { display: block; position: absolute; z-index: 2; top: var(--surface); left: 0; right: 0; max-width: none; margin: 0; height: var(--strait); pointer-events: none; }
+[data-motion="column"] .message {
+  top: auto; bottom: calc(var(--at) * 1%); left: var(--question-x); height: 26px; padding: 0 var(--space-3); border-radius: 13px; font-size: 13px;
+  transform: translate(-50%, 50%); opacity: var(--seen);
+}
+[data-motion="column"] .message:is([data-message="first"], [data-message="second"], [data-message="paid"]) { left: var(--credit-x); }
+[data-motion="column"] .message[data-message="buy"] { left: max(var(--cola-x), 68px); }
+[data-motion="column"] .message__arrow { display: inline-block; rotate: -90deg; }
+/* Two bubbles go behind each. */
+[data-motion="column"] .message::before, [data-motion="column"] .message::after { content: ""; position: absolute; box-sizing: border-box; border: var(--line-width) solid; border-radius: 50%; background: var(--paper); }
+[data-motion="column"] .message::before { left: 42%; width: 8px; height: 8px; }
+[data-motion="column"] .message::after { left: 56%; width: 5px; height: 5px; }
+[data-motion="column"] .message.sd-badge--secondo::before { top: calc(100% + 5px); }
+[data-motion="column"] .message.sd-badge--secondo::after { top: calc(100% + 16px); }
+[data-motion="column"] .message.sd-badge--primo::before { bottom: calc(100% + 5px); }
+[data-motion="column"] .message.sd-badge--primo::after { bottom: calc(100% + 16px); }
+/* The name of each side is in the water, beside its lines of code. */
+[data-motion="column"] .overture__side { display: block; position: absolute; left: var(--margin); right: auto; padding: 2px var(--space-2) 2px 0; background: var(--paper); font: var(--text-ui-label); opacity: clamp(0, var(--change) * 6 - 5, 1); }
+[data-motion="column"] .overture__side--web { top: 0; }
+[data-motion="column"] .overture__side--swift { bottom: 0; }
+
+/* ---- The three systems: the window comes apart ----------------------------------------------------------------------------- */
+[data-motion="column"] .systems__stage {
+  --rise: 0px; --lift: 0px; --back: 0deg; --side: 0deg; --zoom: 1; --apart: 0; --margin: 24px; --window: calc(100vw - 48px); --room: 60vh;
+  position: sticky; top: var(--header-height); display: flex; flex-direction: column; height: var(--stage); max-width: none; padding: 0 var(--margin);
+}
+[data-motion="column"] .systems__text { display: contents; }
+/* The text leaves with the page, and the window and the table stay in the room that it leaves. */
+[data-motion="column"] :is(.systems__text > *, .systems__track) { flex: none; translate: 0 var(--rise); }
+/* The parts that come and go pass behind the table. */
+[data-motion="column"] .systems__track { order: 1; position: relative; height: var(--room); clip-path: inset(0 calc(var(--margin) * -1)); }
+[data-motion="column"] .systems__table { --row: 7px; order: 2; margin: 0; font-size: clamp(13px, 3.8vw, 15px); }
+[data-motion="column"] .systems__table :is(th, td) { padding-right: var(--space-3); }
+[data-motion="column"] .systems__windows {
+  position: absolute; top: 50%; left: 50%; display: block; width: var(--window); margin: 0; aspect-ratio: 1116 / 792; transform-style: preserve-3d;
+  transform: translate(-50%, -50%) perspective(2400px) scale3d(var(--zoom), var(--zoom), var(--zoom)) rotateX(var(--back)) rotateZ(var(--side)) translateZ(calc(var(--lift) * -1));
+}
+[data-motion="column"] .systems__edge { display: none; }
+[data-motion="column"] .system { position: absolute; inset: 0; clip-path: none; transform-style: preserve-3d; }
+[data-motion="column"] .system figcaption { display: none; }
+[data-motion="column"] .system__screen { position: absolute; inset: 0; background: none; clip-path: inset(var(--bar) 0 0); opacity: var(--page, 1); transform: translateZ(calc(var(--lift) * 2 + var(--page, 1) * 0.1px)); }
+[data-motion="column"] .system__plate { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
+[data-motion="column"] .system__plate--window { --sd-line: var(--secondo); transform: translateX(calc(var(--window-slide, 0) * 100%)); }
+[data-motion="column"] .system__plate--engine { --sd-line: var(--primo); transform: translateX(calc(var(--engine-slide, 0) * 100%)) translateZ(var(--lift)); }
+[data-motion="column"] .system__sheet {
+  position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; padding: 4% 6%;
+  border: var(--line-width) solid var(--sd-line); border-radius: 3.4% / 4.8%; box-shadow: inset 0 0 0 var(--line-gap) var(--paper), inset 0 0 0 calc(var(--line-gap) + var(--line-width)) var(--sd-line);
+  background: var(--paper); color: var(--sd-line); opacity: var(--apart);
+}
+[data-motion="column"] .system__plate--engine .system__sheet { top: var(--bar); }
+[data-motion="column"] .systems__stage[data-side="right"] .system__sheet { align-items: flex-end; }
+[data-motion="column"] .system__sheet span { font: var(--text-ui-headline); color: var(--ink-muted); }
+[data-motion="column"] .system__sheet strong { font: 500 calc(var(--window) * 0.15) / 1.1 var(--font-display); }
+[data-motion="column"] .system__bar { position: absolute; inset: 0; clip-path: inset(0 0 calc(100% - var(--bar))); }
+[data-motion="column"] .systems__post {
+  display: block; position: absolute; width: 0; height: calc(var(--lift) * 2); border-left: var(--line-width) dashed var(--rule-strong);
+  transform-origin: 0 0; transform: rotateX(90deg); opacity: var(--apart);
+}
+[data-motion="column"] .systems__post--left { left: 4px; top: 4px; }
+[data-motion="column"] .systems__post--front { left: 4px; top: calc(100% - 4px); }
+[data-motion="column"] .systems__post--right { left: calc(100% - 4px); top: calc(100% - 4px); }
+[data-motion="column"] .systems__stage[data-side="right"] .systems__post--left { left: calc(100% - 4px); }
+
+/* ---- sd-cli: the three steps in one drawing ------------------------------------------------------------------------------- */
+[data-motion="column"] .tool { max-width: none; padding: 0; }
+[data-motion="column"] .tool__stage {
+  --rise: 260px; --gone: 0px; --inner: calc(100% - 48px); --margin: 24px; --caption: 20px; --zone-top: 180px; --zone: 300px; --deck: 190px; --climb: 210px;
+  --melt: 0; --open: 0; --wind: 0; --full: 0; --box: 0; --close: 0; --label: 0; --split: 0; --line: 18px;
+  position: sticky; top: var(--header-height); height: var(--stage);
+}
+[data-motion="column"] .tool__head { position: absolute; top: 0; left: var(--margin); width: var(--inner); max-width: none; translate: 0 var(--gone); }
+[data-motion="column"] .tool__row { display: contents; }
+[data-motion="column"] :is(.tool__row > .sd-codeblock, .tool__drawing) { display: none; }
+[data-motion="column"] .tool__text { --shown: 0; --roll: 1; position: absolute; z-index: 1; pointer-events: none; top: var(--caption); left: var(--margin); width: var(--inner); translate: 0 var(--rise); }
+[data-motion="column"] .tool__text > :is(h3, p:not(.tool__command)) { opacity: var(--shown); translate: 0 calc(var(--roll) * 14px); }
+[data-motion="column"] .tool__text h3 { margin-top: 0; }
+[data-motion="column"] .tool__text p { margin-top: var(--space-1); line-height: 22px; }
+[data-motion="column"] .tool__stage[data-tall="false"] .tool__text > p:not(.tool__command) { display: none; }
+
+/* A command is written as the reader scrolls, in the same box as the others. */
+[data-motion="column"] .tool__text .tool__command {
+  position: absolute; top: calc(var(--terminal-top, 0px) - var(--caption) + 12px); left: 14px; right: 14px; margin: 0; font-size: 12px; line-height: var(--line); opacity: calc(var(--shown) * 3 - 2);
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(var(--row, 0) * var(--line)) no-repeat, linear-gradient(#000 0 0) 0 calc(var(--row, 0) * var(--line)) / var(--typed, 0px) var(--line) no-repeat;
+}
+[data-motion="column"] .line { display: block; position: absolute; top: var(--zone-top); left: 0; right: 0; height: var(--zone); translate: 0 var(--rise); }
+[data-motion="column"] .line__terminal { position: absolute; z-index: 1; background: var(--paper); top: calc(100% + 18px); left: var(--margin); box-sizing: border-box; width: var(--inner); height: var(--terminal); border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); }
+[data-motion="column"] .line__caret { position: absolute; top: 14px; left: 14px; width: 7px; height: 14px; background: var(--ink-muted); transform: translate(calc(var(--typed, 0px) + 2px), calc(var(--row, 0) * var(--line))); }
+[data-motion="column"] .line__strokes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* What is under the bridge is in Swift, and what is over it, in TypeScript. */
+[data-motion="column"] .line__side { position: absolute; left: 0; right: 0; overflow: clip; }
+[data-motion="column"] .line__side--web { top: 0; height: var(--deck); }
+[data-motion="column"] .line__side--swift { top: var(--deck); bottom: 0; }
+[data-motion="column"] .line__list { display: grid; row-gap: 14px; margin: 0 var(--margin); padding: 0; list-style: none; transform: translateY(var(--climb)); }
+[data-motion="column"] .line__side--swift .line__list { transform: translateY(calc(var(--climb) - var(--deck))); }
+[data-motion="column"] .line__list li { display: grid; }
+[data-motion="column"] .line__type { grid-area: 1 / 1; position: relative; justify-self: start; padding-left: 24px; text-indent: -12px; background: var(--paper); font: var(--text-code-block); line-height: 19px; color: var(--ink); overflow-wrap: anywhere; }
+[data-motion="column"] .line__type::before { content: ""; position: absolute; top: 1px; bottom: 1px; left: 0; box-sizing: border-box; width: calc(var(--line-gap) + 2 * var(--line-width)); border: solid var(--sd-line); border-width: 0 var(--line-width); }
+[data-motion="column"] .line__type--swift { --sd-line: var(--secondo); }
+[data-motion="column"] .line__type--web { --sd-line: var(--primo); mask-image: linear-gradient(to bottom, transparent calc(var(--melt) * 250% - 50%), #000 calc(var(--melt) * 250%)); }
+[data-motion="column"] :is(.line__side--swift .line__type--web, .line__side--web .line__type--swift) { visibility: hidden; }
+[data-motion="column"] .drawing.line__bridge { position: absolute; top: var(--deck); left: 50%; width: 1176px; max-width: none; margin: 0 0 0 -588px; stroke: var(--vignette-bridge); stroke-width: 0.8; opacity: calc(1 - var(--melt) * 2); }
+
+[data-motion="column"] .line__files { display: grid; justify-items: start; row-gap: 10px; position: absolute; top: 0; left: var(--margin); margin: 0; padding: 0; list-style: none; font: var(--text-code-block); font-size: 12px; line-height: 18px; color: var(--primo); }
+[data-motion="column"] .line__files li { height: 32px; }
+[data-motion="column"] .line__page { position: absolute; top: var(--page-top, 0px); left: 0; right: 0; margin: 0; padding: 0 var(--space-3); text-align: center; font: var(--text-code-block); font-size: 12px; line-height: 18px; color: var(--secondo); opacity: calc(var(--full) * 3 - 2 - var(--box) * 4); }
+
+[data-motion="column"] .drawing.line__drawing { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; overflow: visible; }
+.line__drawing :is(path, rect, circle) { vector-effect: non-scaling-stroke; }
+.line__cassette { stroke: var(--vignette-cassette); opacity: min(var(--open) * 2, 1 - var(--close) * 4); }
+.line__cassette.is-full .line__body { fill: var(--paper); }
+.drawing .line__cassette .line__title { font: italic 500 17px/1 var(--font-display); fill: var(--vignette-cassette); }
+.line__cassette .line__wound { stroke: var(--primo); stroke-width: 1.2; visibility: hidden; transform-origin: 216px 112px; }
+.line__cassette.is-full .line__wound { visibility: visible; }
+.line__hub { transform: translate(var(--x), 112px) rotate(var(--turned, 0deg)); }
+.line__box { stroke: var(--vignette-bundle); opacity: var(--box); }
+.tool__stage[data-boxes="three"] .line__box, .tool__stage[data-boxes="one"] .line__parcel { visibility: hidden; }
+.line__label { opacity: var(--label); transform: matrix(0.108, 0.054, 0, 0.108, 10.1, 28.9) translateY(calc((1 - var(--label)) * -60px)); }
+.drawing .line__label text { font-size: 9px; }
+.line__parcel { stroke: var(--vignette-bundle); }
+.line__parcel .system-logo path { fill: var(--vignette-bundle); stroke: none; }
+.drawing .line__parcel text { font-size: calc(13px / var(--small)); font-weight: 600; opacity: calc(var(--split) * 4 - 3); translate: 0 calc(38px / var(--small) + 14px); }
+
+/* ---- The end: the swans come back ------------------------------------------------------------------------------------------- */
+[data-motion="column"] .finale__water { display: none; }
+[data-motion="column"] .finale__lake { display: block; position: relative; height: 60vw; }
+[data-motion="column"] .finale__inner { padding-top: var(--space-6); }
+[data-motion="column"] .finale__lake canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-motion="column"] .finale__swans { position: absolute; top: 0; left: 0; }
+[data-motion="column"] .finale__swans svg { display: block; width: 100%; }
+
+@media (min-width: 600px) {
+  [data-motion="column"] .overture__stage { --title: 330px; }
+  [data-motion="column"] .overture__reason p { font: var(--text-reading-body); }
+  [data-motion="column"] .talk__way p { font-size: 17px; line-height: 26px; }
+  [data-motion="column"] .talk__line { font-size: 14px; line-height: 20px; }
+  [data-motion="column"] .tool__stage { --line: 21px; }
+  [data-motion="column"] .tool__text p:not(.tool__command) { font-size: 17px; line-height: 26px; }
+  [data-motion="column"] .tool__text .tool__command { font-size: 14px; }
+  [data-motion="column"] .line__caret { width: 8px; height: 16px; }
+  [data-motion="column"] .line__list { row-gap: 24px; }
+  [data-motion="column"] .line__type { font-size: 16px; line-height: 26px; }
+  [data-motion="column"] :is(.line__files, .line__page) { font-size: 15px; line-height: 22px; }
+  [data-motion="column"] .line__files li { height: 40px; }
+}

@@ -1,0 +1,45 @@
+---
+// The window of the vending machine for a narrow window of the browser, 360 × 322: what it shows is what MachinePage shows
+// in the wide one, with the tray under the sodas, and room on the right for the receipt.
+import Can from "./Can.astro"
+import { credits, sodas as sold } from "./sodas"
+
+const sodas = sold.map((soda, index) => ({ ...soda, x: 52.5 + 74 * index }))
+const cola = sodas[0]
+---
+<svg class="drawing machine overture__tall" viewBox="0 0 360 322" role="img" aria-label="Vending machine window showing three sodas, selection buttons, a credit display, and a pickup tray">
+  <g class="machine__frame secondo">
+    <rect class="ground" x=".5" y=".5" width="359" height="321" rx="10" /><path d="M.5 28.5h359" />
+    <circle cx="18" cy="14.5" r="5" /><circle cx="36" cy="14.5" r="5" /><circle cx="54" cy="14.5" r="5" /><text class="strong middle" x="180" y="19">Vending machine</text>
+  </g>
+  <g class="machine__page primo" transform="translate(0 28)">
+    <rect x="16.5" y="16.5" width="220" height="130" rx="4" /><path d="M16.5 139.5h220M16.5 142.5h220" />
+    {sodas.map(soda => (
+      <Fragment>
+        <Can x={soda.x} y={23} label={soda.label} />
+        <rect x={soda.x - 34} y="158.5" width="68" height="34" rx="6" />
+        <text class="machine__button middle" x={soda.x} y="180.5">{soda.name}</text>
+      </Fragment>
+    ))}
+    <text class="muted" x="252.5" y="28">Credit</text><rect x="252.5" y="36.5" width="91" height="50" rx="6" />
+    {Object.entries(credits).map(([state, text]) => <text class="machine__credit middle" data-credit={state} x="298" y="70">{text}</text>)}
+    <text class="muted" x="252.5" y="108">Every soda: €2</text>
+    <rect x="16.5" y="206.5" width="220" height="72" rx="4" /><path d="M16.5 215.5h220" />
+    <defs>
+      <clipPath id="machine-tall-glass"><rect x="17" y="17" width="219" height="122" /></clipPath>
+      <clipPath id="machine-tall-tray"><rect x="17" y="216" width="219" height="62" /></clipPath>
+    </defs>
+    <rect class="machine__press machine__press--cola" x={cola.x - 31} y="161.5" width="62" height="28" rx="4" />
+    <g clip-path="url(#machine-tall-glass)"><g class="machine__falls"><Can x={cola.x} y={23} label={cola.label} /></g></g>
+    <g clip-path="url(#machine-tall-tray)"><g class="machine__rolls"><Can x={0} y={-57.5} label={cola.label} /></g></g>
+    <g class="machine__question">
+      <rect class="ground rule" x="30.5" y="62.5" width="299" height="128" rx="10" /><rect class="machine__inner" x="33.5" y="65.5" width="293" height="122" rx="8" />
+      <text class="machine__ask strong middle" x="180" y="104">Do you want a receipt?</text>
+      <rect x="78.5" y="128.5" width="94" height="38" rx="6" /><text class="machine__button middle" x="125.5" y="152.5">No</text>
+      <rect x="188.5" y="128.5" width="94" height="38" rx="6" /><rect x="191.5" y="131.5" width="88" height="32" rx="4" />
+      <rect class="machine__press machine__press--yes" x="194.5" y="134.5" width="82" height="26" rx="2" />
+      <text class="machine__button middle" x="235.5" y="152.5">Yes</text>
+    </g>
+    <path class="machine__pointer ground" d="M0 0v18l4.8-4.4 3 7 3-1.3-3-6.9 6.4-.2z" />
+  </g>
+</svg>

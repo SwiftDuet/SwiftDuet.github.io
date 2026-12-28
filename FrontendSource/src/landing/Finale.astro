@@ -1,5 +1,6 @@
 ---
-// The end of the home page: the lines of a stave are the emblem's water again, over the ways to start.
+// The end of the home page: the lines of a stave are the emblem's water again, over the ways to start. In a narrow window,
+// the water is the lake of the opening, and the swans come back to it: see column/finale.ts.
 import Code from "../components/Code.astro"
 import SystemLogos from "../components/SystemLogos.astro"
 import emblem from "../design/emblem.svg?raw"
@@ -21,6 +22,7 @@ const dependency = `// Package dependencies
   <svg class="finale__water" viewBox={`0 0 ${water.width} ${water.height.toFixed(2)}`} aria-hidden="true" focusable="false">
     {voices.map(voice => <path data-voice={voice} d={paths[voice]} />)}
   </svg>
+  <div class="finale__lake" aria-hidden="true"><canvas></canvas><div class="finale__swans"></div></div>
   <div class="finale__inner">
     <div class="finale__text">
       <h2 class="display-lg">Build your first app</h2>

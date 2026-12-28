@@ -7,6 +7,7 @@ import { href, links } from "../site"
 import SystemLogos from "../components/SystemLogos.astro"
 import Tagline from "../components/Tagline.astro"
 import MachinePage from "./MachinePage.astro"
+import MachineTall from "./MachineTall.astro"
 import SampleDownload from "./SampleDownload.astro"
 
 /** The lines of a piece of code, each with the moment of the conversation when it's at work. */
@@ -53,15 +54,16 @@ const ways = [
   },
 ]
 
-/** The messages that cross from one side to the other, with the voice of the one that sends each. */
+/** The messages that cross from one side to the other, with the voice of the one that sends each, whose arrow says to where it goes. */
 const messages = [
-  { name: "first", voice: "secondo", text: "credit: 1 →" },
-  { name: "second", voice: "secondo", text: "credit: 2 →" },
-  { name: "buy", voice: "primo", text: "← buy(\"cola\")" },
-  { name: "paid", voice: "secondo", text: "credit: 0 →" },
-  { name: "asks", voice: "secondo", text: "wantsReceipt() →" },
-  { name: "yes", voice: "primo", text: "← true" },
+  { name: "first", voice: "secondo", text: "credit: 1" },
+  { name: "second", voice: "secondo", text: "credit: 2" },
+  { name: "buy", voice: "primo", text: "buy(\"cola\")" },
+  { name: "paid", voice: "secondo", text: "credit: 0" },
+  { name: "asks", voice: "secondo", text: "wantsReceipt()" },
+  { name: "yes", voice: "primo", text: "true" },
 ]
+const indentationOf = (line: string) => line.length - line.trimStart().length
 const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
 ---
 <section class="overture">
@@ -98,7 +100,7 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
             <span class="sd-duet__voice">{pane.name}</span>
             <span class="sd-duet__file">{pane.file}</span>
           </div>
-          <pre class="sd-duet__code" tabindex="0"><code>{pane.lines.map(line => <span class="overture__line" data-moment={line.moment}>{line.text}</span>)}</code></pre>
+          <pre class="sd-duet__code" tabindex="0"><code>{pane.lines.map(line => <span class="overture__line" data-moment={line.moment} style={line.text.trim() === "" ? undefined : `--indent: ${indentationOf(line.text)}`}>{line.text}</span>)}</code></pre>
         </section>
       ))}
       <figcaption class="sd-duet__bridge">
@@ -147,11 +149,17 @@ const receipt = [["Coins", "€2"], ["Cola", "€2"], ["Credit", "€0"]]
         </svg>
         <div class="overture__messages" aria-hidden="true">
           <span class="overture__side overture__side--swift">Swift</span><span class="overture__side overture__side--web">Web</span>
-          {messages.map(message => <span class={`sd-badge sd-badge--${message.voice} message`} data-message={message.name}>{message.text}</span>)}
+          {messages.map(message => (
+            <span class={`sd-badge sd-badge--${message.voice} message`} data-message={message.name}>
+              <span>{message.voice === "primo" && <Fragment><span class="message__arrow">←</span> </Fragment>}{message.text}{message.voice === "secondo" && <Fragment> <span class="message__arrow">→</span></Fragment>}</span>
+            </span>
+          ))}
         </div>
+        <MachineTall />
       </div>
     </div>
 
     <svg class="overture__water" aria-hidden="true" focusable="false"><path data-voice="secondo" /><path data-voice="primo" /></svg>
+    <canvas class="overture__lake" aria-hidden="true"></canvas>
   </div>
 </section>

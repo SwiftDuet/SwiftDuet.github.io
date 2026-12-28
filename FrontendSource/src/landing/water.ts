@@ -34,6 +34,12 @@ export function readWaves(data: string): Wave[] {
   }).sort((a, b) => Math.round(a[0].y / 3) - Math.round(b[0].y / 3) || a[0].x - b[0].x)
 }
 
+/** The point of a wave at a part of its length, from 0 to 1. */
+export function pointOn(wave: Wave, along: number): Wave[number] {
+  const at = along * 8, step = Math.min(7, Math.floor(at)), between = at - step, near = wave[step], far = wave[step + 1]
+  return { x: mix(near.x, far.x, between), y: mix(near.y, far.y, between), thickness: mix(near.thickness, far.thickness, between) }
+}
+
 /** Draws a line of some thickness through the points, as the data of a path. */
 export function brush(points: Wave): string {
   const side = (sign: number) => points.map(({ x, y, thickness }) => `${x.toFixed(2)} ${(y + sign * thickness).toFixed(2)}`)

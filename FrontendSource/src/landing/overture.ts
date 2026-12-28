@@ -1,11 +1,13 @@
 // The opening of the home page. The emblem's water becomes the code of a vending machine, with the reasons for each side
 // beside the swans; then the swans swim away, and the machine works: its messages cross from one side to the other.
 
-import { clamp, ease, length, mix, part, progress, within, type Beats, type Progress, type Span } from "./beats"
+import { clamp, ease, length, mix, part, progress, type Beats, type Progress } from "./beats"
+import { conversation, conversationBeats, type Times } from "./conversation"
 import type { Follow, Scene } from "./motion"
 import { brush, emblem as drawing, type Voice, type Wave } from "./water"
+import { pair, readWords, type Piece } from "./words"
 
-const tell: Span = [4.2, 5.2], invoke: Span = [5.2, 6.6], ask: Span = [6.6, 8]
+const times: Times = { tell: [4.2, 5.2], invoke: [5.2, 6.6], ask: [6.6, 8], end: 8.3 }
 
 const beats = {
   leave: [0, 0.3], // the headline goes
@@ -15,24 +17,11 @@ const beats = {
   web: [2.3, 2.9], // why the web, and its code
   bridge: [2.9, 3.1], // what joins them
   change: [3.3, 4.2], // the swans swim away, and the window opens
-  ...within(tell, { "coin-1": [0, 0.28], first: [0.26, 0.48], "coin-2": [0.5, 0.78], second: [0.76, 0.98] }),
-  ...within(invoke, { point: [0, 0.2], "press-cola": [0.2, 0.24], buy: [0.24, 0.48], paid: [0.58, 0.82], can: [0.82, 1] }),
-  ...within(ask, { asks: [0.04, 0.28], question: [0.28, 0.4], answer: [0.4, 0.56], "press-yes": [0.56, 0.6], yes: [0.6, 0.82], receipt: [0.82, 1] }),
-  rest: [8, 8.3],
+  ...conversationBeats(times),
+  rest: [8, times.end],
 } satisfies Beats
 
 type Beat = keyof typeof beats
-
-/** From which side to which each message goes, in hundredths of the way between the two ends. */
-const messages = {
-  first: [25, 75], second: [25, 75], buy: [75, 25], paid: [25, 75], asks: [25, 75], yes: [75, 25],
-} satisfies Partial<Record<Beat, Span>>
-
-/** A word of the code, with its place on the stage. */
-interface Word { from: number; to: number; y: number; line: number }
-
-/** A piece of a wave, from `start` to `end` along it, and the piece of a word that it becomes. */
-interface Piece { wave: Wave; start: number; end: number; word: Word; from: number; to: number }
 
 /** Where the emblem is: its corner, and its scale. */
 interface Place { x: number; y: number; scale: number }
@@ -41,13 +30,16 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
   const find = (selector: string) => section.querySelector<HTMLElement>(selector)!
   const stage = find(".overture__stage"), emblem = find(".overture__emblem"), title = find(".overture__title"), hint = find(".overture__hint"), duet = find(".sd-duet")
   const ways = [...section.querySelectorAll<HTMLElement>(".talk__way")]
-  const lines = [...duet.querySelectorAll<HTMLElement>("[data-moment]")]
-  const tags = Object.fromEntries(Object.keys(messages).map(name => [name, find(`[data-message="${name}"]`)]))
+  const talk = conversation(section, times, {
+    messages: { first: [25, 75], second: [25, 75], buy: [75, 25], paid: [25, 75], asks: [25, 75], yes: [75, 25] },
+    pointer: { start: [430, 300], cola: [90, 230], yes: [332, 174] },
+  })
   const panes = ([["secondo", "swift", 0], ["primo", "web", 0.08]] as const).map(([voice, beat, wait]) => ({
     beat, wait,
     waves: water[voice],
     path: find(`.overture__water [data-voice="${voice}"]`),
     code: find(`.sd-duet__pane--${voice} .sd-duet__code`),
+    text: section.querySelectorAll(`.sd-duet__pane--${voice} .overture__line`),
     top: 0, height: 1, lines: 1, pieces: [] as Piece[],
     at: undefined as number | undefined,
   }))
@@ -56,7 +48,6 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
 
   let width = 0
   let first: Place = { x: 0, y: 0, scale: 1 }, last = first
-  let lit = ""
 
   function measure() {
     const height = stage.clientHeight, inner = Math.min(stage.clientWidth - 48, 1072), floor = clamp((height - 620) / 2.1, 24, 320)
@@ -79,7 +70,7 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
 
     const top = stage.getBoundingClientRect().top
     for (const pane of panes) {
-      const box = pane.code.getBoundingClientRect(), words = readWords(pane.code, stage)
+      const box = pane.code.getBoundingClientRect(), words = readWords(pane.text, stage)
       Object.assign(pane, { top: box.top - top, height: box.height, lines: words.at(-1)!.line + 1, pieces: pair(pane.waves, words) })
     }
   }
@@ -106,44 +97,11 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
     }
   }
 
-  /** The machine at work, the messages, and the lines of code that send them and take them. */
-  function drawConversation(now: Progress<Beat>, at: number) {
-    stage.dataset.way = at < tell[0] || at > ask[1] + 0.1 ? "" : at < invoke[0] ? "tell" : at < ask[0] ? "invoke" : "ask"
-    stage.dataset.credit = now.paid === 1 ? "paid" : now.second === 1 ? "2" : now.first === 1 ? "1" : "0"
-    for (const [name, [from, to]] of Object.entries(messages)) {
-      const t = now[name as keyof typeof messages]
-      tags[name].style.setProperty("--at", mix(from, to, ease(t)).toFixed(2))
-      tags[name].style.setProperty("--seen", Math.min(part(t, 0, 0.12), 1 - part(t, 0.88, 1)).toFixed(3))
-    }
-    const there = ease(now.point), back = ease(now.answer)
-    set("pointer", Math.min(part(now.point, 0, 0.3), 1 - part(now.yes, 0.4, 0.9)))
-    set("pointer-x", `${mix(mix(430, 90, there), 332, back).toFixed(1)}px`)
-    set("pointer-y", `${mix(mix(300, 230, there), 174, back).toFixed(1)}px`)
-    set("pressed-cola", now["press-cola"] > 0 && now.buy < 0.4 ? 1 : 0)
-    set("pressed-yes", now["press-yes"] > 0 ? 1 : 0)
-    set("asked", Math.min(now.question, 1 - part(now.yes, 0.3, 0.6)))
-    light(...momentsAt(now, at))
-  }
-
-  /** What each side is doing, by the name that its lines have in `data-moment`. */
-  function momentsAt(now: Progress<Beat>, at: number): [swift: string, web: string] {
-    if (at < tell[0] || at >= beats.rest[1]) return ["", ""]
-    if (at < invoke[0]) return [now["coin-1"] > 0.9 ? "tell" : "", now.first > 0.8 ? "tell" : ""]
-    if (at < ask[0]) return now.paid > 0 ? ["tell", "tell"] : [now.buy > 0.8 ? "order" : "", now["press-cola"] > 0 ? "request" : ""]
-    return [now.yes > 0.8 ? "receipt" : "ask", now.asks > 0.8 ? "ask" : ""]
-  }
-
-  function light(swift: string, web: string) {
-    if (lit === `${swift} ${web}`) return
-    lit = `${swift} ${web}`
-    for (const line of lines) line.classList.toggle("is-lit", line.dataset.moment === (line.closest(".sd-duet__pane--secondo") ? swift : web))
-  }
-
   function draw(at: number) {
     const now = progress(beats, at)
     for (const [name, value] of Object.entries(now)) set(name, value.toFixed(4))
     drawOpening(now)
-    drawConversation(now, at)
+    talk.draw(now, at)
   }
 
   /** In a narrow or a short window, the code comes out of its lines as each pane arrives, and the ways play as they pass. */
@@ -154,7 +112,7 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
       if (!follow(pane, part(innerHeight - box.top, innerHeight * 0.2, innerHeight * 0.2 + box.height * 1.1), 0.001)) continue
       pane.code.style.setProperty("--shown", pane.at!.toFixed(4))
       const end = box.right - origin.left - 16
-      pane.path.setAttribute("d", readWords(pane.code, stage).filter(word => word.from < end).map(word => {
+      pane.path.setAttribute("d", readWords(pane.text, stage).filter(word => word.from < end).map(word => {
         const thickness = 0.6 * (1 - clamp((pane.at! * 1.25 - (word.y + origin.top - box.top) / box.height) / 0.25))
         return thickness > 0.01 ? brush([word.from, Math.min(word.to, end)].map(x => ({ x, y: word.y, thickness }))) : ""
       }).join(""))
@@ -163,61 +121,29 @@ export function overture(section: HTMLElement, water: Record<Voice, Wave[]>): Sc
     // A way is read from when it comes into the room that the window leaves it, to when it's about to leave
     const scene = find(".overture__scene").getBoundingClientRect(), isBeside = scene.left > ways[0].getBoundingClientRect().left + 40
     const reading = isBeside ? innerHeight * 0.8 : mix(scene.bottom, innerHeight, 0.8)
-    const at = [tell, invoke, ask].reduce((sum, [from, to], index) => {
+    const at = [times.tell, times.invoke, times.ask].reduce((sum, [from, to], index) => {
       const box = ways[index].getBoundingClientRect()
       return sum + part(reading, box.top, box.bottom) * (to - from)
-    }, tell[0])
+    }, times.tell[0])
     if (!follow(play, at, 0.0005)) return
     const now = progress(beats, play.at!)
     set("can", now.can.toFixed(4))
-    drawConversation(now, play.at!)
+    talk.draw(now, play.at!)
   }
 
   function reset() {
     for (const element of [stage, emblem, title, hint]) element.removeAttribute("style")
-    for (const name of ["credit", "way", "water", "tall"]) delete stage.dataset[name]
+    for (const name of ["water", "tall"]) delete stage.dataset[name]
     for (const pane of panes) {
       pane.at = undefined
       pane.path.setAttribute("d", "")
       pane.code.style.removeProperty("--shown")
     }
     play.at = undefined
-    light("", "")
+    talk.reset()
   }
 
   return { section, stage, screens: length(beats), measure, draw, flow, reset }
-}
-
-/** The words of a piece of code, with the place of each on the stage. */
-function readWords(code: HTMLElement, stage: HTMLElement): Word[] {
-  const origin = stage.getBoundingClientRect(), range = document.createRange()
-  return [...code.querySelectorAll(".overture__line")].flatMap((element, line) => {
-    const text = element.firstChild as Text
-    return [...text.data.matchAll(/\S+/g)].map(word => {
-      range.setStart(text, word.index)
-      range.setEnd(text, word.index + word[0].length)
-      const box = range.getBoundingClientRect()
-      return { from: box.left - origin.left, to: box.right - origin.left, y: (box.top + box.bottom) / 2 - origin.top, line }
-    })
-  })
-}
-
-/** Cuts the waves and the words into pieces, in order, so that each piece of a wave has one of a word to become. */
-function pair(waves: Wave[], words: Word[]): Piece[] {
-  const waveWidth = (wave: Wave) => wave[8].x - wave[0].x, wordWidth = (word: Word) => word.to - word.from
-  const allWaves = waves.reduce((sum, wave) => sum + waveWidth(wave), 0), allWords = words.reduce((sum, word) => sum + wordWidth(word), 0)
-  const pieces: Piece[] = []
-  let i = 0, j = 0, start = 0, from = 0
-  while (i < waves.length && j < words.length) {
-    const step = Math.min((1 - start) * waveWidth(waves[i]) / allWaves, (1 - from) * wordWidth(words[j]) / allWords)
-    const end = start + step * allWaves / waveWidth(waves[i]), to = from + step * allWords / wordWidth(words[j])
-    pieces.push({ wave: waves[i], start, end, word: words[j], from, to })
-    start = end
-    from = to
-    if (start > 1 - 1e-6) { i += 1; start = 0 }
-    if (from > 1 - 1e-6) { j += 1; from = 0 }
-  }
-  return pieces
 }
 
 /** A piece on its way from the water of the emblem, at 0, to its word, at 1. `left` is how much of its thickness it still has. */

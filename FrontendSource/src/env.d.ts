@@ -7,5 +7,5 @@ interface Window {
     choose(choice: string): void
   }
   /** The way in which the home page moves in this window, which index.astro defines before the page is drawn. */
-  chooseMotion(): "stage" | "flow" | "still"
+  chooseMotion(): "stage" | "column" | "flow" | "still"
 }
