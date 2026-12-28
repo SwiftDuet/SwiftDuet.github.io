@@ -1,6 +1,6 @@
 # SwiftDuet's website
 
-The website of [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet), published at <https://swiftduet.github.io/>: the home page, and the lessons for learning SwiftDuet, at <https://swiftduet.github.io/Learn/>.
+The website of [SwiftDuet](https://github.com/SwiftDuet/SwiftDuet), published at <https://swiftduet.github.io/>: the home page, the lessons for learning SwiftDuet, at <https://swiftduet.github.io/Learn/>, and the sample applications, at <https://swiftduet.github.io/Samples/>.
 
 GitHub publishes it at that address only if the repository is called `SwiftDuet.github.io`.
 
@@ -57,6 +57,10 @@ The windows of the three systems are screenshots of one application, in `src/lan
 The button for the sample application offers the latest release of DuetPaint on GitHub: `sample`, in `src/site.ts`, says which repository. Under each system, it has a link for each format and processor, and finds the files by parts of their names, such as `-LinuxFlatpak-aarch64-`, or `-Windows-` and the ending `-arm64.zip`: the list is in `src/landing/SampleDownload.astro`, and that repository's workflow and `Distribute.yaml` give the names.
 
 Its code comes from `Examples/SodaMachine`, and its styles count on two limits: no more than 60 characters a line, and 12 lines, in the part of `VendingMachine.swift` that it shows.
+
+## The samples
+
+`src/pages/Samples/index.astro` lists the sample applications, each with a link to its repository. For a new one, add it to `samples`, and its windows to `src/figures/SampleDrawing.astro`.
 
 ## Writing a lesson
 

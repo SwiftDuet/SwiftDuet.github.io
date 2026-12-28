@@ -1,0 +1,49 @@
+---
+import ExternalIcon from "../../components/ExternalIcon.astro"
+import SampleDrawing from "../../figures/SampleDrawing.astro"
+import Layout from "../../layouts/Layout.astro"
+import { links } from "../../site"
+
+/** The sample applications, from the simplest. The name of each is that of its repository. */
+const samples = [
+  { name: "Clicker", frontend: "Plain HTML and JavaScript" },
+  { name: "DuetPaint", frontend: "React and TypeScript" },
+  { name: "CassetteApp", frontend: "Svelte and TypeScript, packed in a cassette" },
+  { name: "UUIDBar", frontend: "Plain HTML and JavaScript" },
+  { name: "SampleOAuthLogin", frontend: "Preact and TypeScript, packed in a cassette" },
+] as const
+---
+<Layout title="Samples — SwiftDuet" description="Run and read five complete SwiftDuet apps — a counter, a paint program, a cassette packer, a menu-bar utility and a Google sign-in — each in its own repository." section="samples">
+  <main id="content">
+    <section class="sd-hero sd-hero--solo">
+      <div class="sd-hero__inner">
+        <div class="sd-hero__text">
+          <h1 class="sd-hero__title">Sample apps, <em>to run and read</em></h1>
+          <p class="sd-hero__lead">Five complete SwiftDuet applications for macOS, Windows and Linux, ordered from the simplest to the most involved. Clone one, run <code class="sd-code-inline">Scripts/Run.py</code> in its directory, and read the Swift and the page side by side — each app shows one part of SwiftDuet clearly.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="samples">
+      <ul class="samples__list">
+        {samples.map(({ name, frontend }) => (
+          <li class="samples__item">
+            <SampleDrawing name={name} />
+            <div>
+              <h2 class="display-md samples__name">{name}</h2>
+              <p class="samples__frontend">{frontend}</p>
+              <p class="samples__text">
+                {name === "Clicker" && <Fragment>A counter in one window, and the buttons that change it in another. Start here: nothing stands between Swift and the page — no build step, and the JavaScript that <code class="sd-code-inline">sd-cli generate</code> writes is committed in the repository. Look for the <code class="sd-code-inline">@Exposed</code> window, the state it pushes with <code class="sd-code-inline">@Tell</code>, and the methods the page calls with <code class="sd-code-inline">@Invocable</code>.</Fragment>}
+                {name === "DuetPaint" && <Fragment>A bitmap paint program: a window for each document, and one shared window each for the tools, the colors and the stroke, so a change there reaches every canvas. Its pages are React and TypeScript, compiled with Vite, with TypeScript bindings that <code class="sd-code-inline">sd-cli generate</code> writes from the Swift windows — and windows that talk to one another through the application.</Fragment>}
+                {name === "CassetteApp" && <Fragment>An app that opens, lists, extracts and packs cassettes — and ships its own page inside one. Look for <code class="sd-code-inline">CassettePage</code>, for packing that page with <code class="sd-code-inline">sd-cli cassette</code>, and for the <code class="sd-code-inline">HotReloadable</code> trait, which swaps the cassette for Vite’s development server while you work.</Fragment>}
+                {name === "UUIDBar" && <Fragment>A status item in the menu bar or the system tray whose popover shows a UUID, makes a new one and copies it. Look for <code class="sd-code-inline">StatusItem</code>, and for <code class="sd-code-inline">sd-cli bundle</code> packaging the app with its model as a separate dynamic library, <code class="sd-code-inline">UUIDModel</code>.</Fragment>}
+                {name === "SampleOAuthLogin" && <Fragment>A Google sign-in done the native way: OAuth 2.0 with PKCE in the system’s browser, with the redirect caught on 127.0.0.1. Three windows keep every step in view — the developer’s credentials, the user’s button, and everything the app receives on its way back. Look for <code class="sd-code-inline">Desktop.openExternally</code>, the <code class="sd-code-inline">LoopbackRedirect</code> module, and several windows showing one model.</Fragment>}
+              </p>
+              <p class="samples__link"><a class="sd-link" href={`${links.organization}/${name}`} target="_blank" rel="noopener">{name} on GitHub<ExternalIcon /></a></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+</Layout>

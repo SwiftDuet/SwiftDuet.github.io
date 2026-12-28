@@ -1,0 +1,93 @@
+---
+// The Samples page: the windows of each sample application. Swift's lines are the windows; the web's, what is inside them.
+interface Props {
+  name: "Clicker" | "DuetPaint" | "CassetteApp" | "UUIDBar" | "SampleOAuthLogin"
+}
+const { name } = Astro.props
+
+const labels = {
+  Clicker: "A window with a counter, and a small tool window below it with the buttons Up and Down.",
+  DuetPaint: "A window with a painting, among small windows for the tools, the colors and the stroke.",
+  CassetteApp: "A window that shows a cassette and a list of the files inside it.",
+  UUIDBar: "An icon in the menu bar, with a popover that shows a UUID and the buttons Generate and Copy.",
+  SampleOAuthLogin: "Three windows side by side: Developer, User and Instance.",
+}
+
+/** A window's frame, its title bar and its buttons, on the half pixels where thin lines are sharp. */
+const frame = (x: number, y: number, width: number, height: number) =>
+  `M${x + 6} ${y}h${width - 12}a6 6 0 0 1 6 6v${height - 12}a6 6 0 0 1-6 6h${12 - width}a6 6 0 0 1-6-6v${12 - height}a6 6 0 0 1 6-6z M${x} ${y + 16}h${width}` +
+  [10, 19, 28].map(offset => ` M${x + offset - 2.5} ${y + 8}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0`).join("")
+---
+<svg class="drawing sample-drawing" viewBox="0 0 400 220" role="img" aria-label={labels[name]}>
+  {name === "Clicker" && <Fragment>
+    <path class="secondo" d={frame(90.5, 10.5, 220, 130)} />
+    <text class="value primo middle" x="200" y="76">12</text>
+    <text class="primo middle" x="200" y="98">Stride: 1</text>
+    <rect class="primo" x="148.5" y="108.5" width="104" height="22" rx="4" />
+    <text class="primo middle" x="200" y="123">Change stride</text>
+    <path class="secondo" d={frame(120.5, 154.5, 160, 54)} />
+    <rect class="primo" x="140.5" y="178.5" width="56" height="22" rx="4" /><text class="primo middle" x="168.5" y="193">Up</text>
+    <rect class="primo" x="204.5" y="178.5" width="56" height="22" rx="4" /><text class="primo middle" x="232.5" y="193">Down</text>
+  </Fragment>}
+
+  {name === "DuetPaint" && <Fragment>
+    <path class="secondo" d={frame(76.5, 10.5, 230, 198)} />
+    <circle class="primo" cx="250" cy="66" r="16" />
+    <path class="primo" d="M77 164c28-44 52-62 74-40 14 14 22 24 34 16 26-18 44-22 62-4 18 17 36 24 59 20M77 184c50-14 90 12 130 0s66-10 99-2" />
+    <path class="secondo" d={frame(8.5, 40.5, 52, 130)} />
+    <path class="primo" d="M27 80l12-12 4 4-12 12-5 1zM26.5 96.5h17v12h-17zM26 126a9 7 0 1 0 18 0a9 7 0 1 0-18 0M27 156l16-14" />
+    <path class="secondo" d={frame(322.5, 24.5, 69, 88)} />
+    <path class="primo" d="M331.5 49.5h51v54h-51zM348.5 49.5v54M365.5 49.5v54M331.5 67.5h51M331.5 85.5h51" />
+    <path class="secondo" d={frame(322.5, 128.5, 69, 60)} />
+    <path class="primo" d="M332 167h22M362 167h20" /><circle class="primo" cx="358" cy="167" r="4" />
+  </Fragment>}
+
+  {name === "CassetteApp" && <Fragment>
+    <path class="secondo" d={frame(50.5, 20.5, 300, 180)} />
+    <g class="primo">
+      <rect x="70.5" y="70.5" width="116" height="76" rx="6" />
+      <rect x="82.5" y="80.5" width="92" height="38" rx="3" />
+      <circle cx="108" cy="100" r="9" /><circle cx="149" cy="100" r="9" />
+      <circle cx="108" cy="100" r="3" /><circle cx="149" cy="100" r="3" />
+      <path d="M117 100h23M92 146l6-16h61l6 16" />
+      <path d="M206.5 37v163M222 84.5h112M222 112.5h112M222 140.5h112" />
+    </g>
+    <text class="primo code" x="222" y="76">index.html</text>
+    <text class="primo code" x="222" y="104">main.js</text>
+    <text class="primo code" x="222" y="132">style.css</text>
+    <text class="primo code" x="222" y="160">icon.svg</text>
+  </Fragment>}
+
+  {name === "UUIDBar" && <Fragment>
+    <path class="rule" d="M20 34.5h360" />
+    <text x="336" y="27">09:41</text>
+    <rect class="secondo" x="191.5" y="13.5" width="17" height="14" rx="3" /><path class="secondo" d="M196 18v5M200 18v5M204 18v5" />
+    <path class="secondo" d="M84.5 50.5h107.5l8-9 8 9h107.5a8 8 0 0 1 8 8v132a8 8 0 0 1-8 8h-231a8 8 0 0 1-8-8v-132a8 8 0 0 1 8-8z" />
+    <rect class="primo" x="96.5" y="68.5" width="207" height="66" rx="5" />
+    <text class="primo code middle" x="200" y="97">3F2504E0-4F89-41D3</text>
+    <text class="primo code middle" x="200" y="118">9A0C-0305E82C3301</text>
+    <rect class="primo" x="96.5" y="150.5" width="98" height="30" rx="4" /><text class="primo middle" x="145.5" y="169">Generate</text>
+    <rect class="primo" x="205.5" y="150.5" width="98" height="30" rx="4" /><text class="primo middle" x="254.5" y="169">Copy</text>
+  </Fragment>}
+
+  {name === "SampleOAuthLogin" && <Fragment>
+    {[["Developer", 8.5], ["User", 140.5], ["Instance", 272.5]].map(([title, x]) => <Fragment>
+      <path class="secondo" d={frame(Number(x), 30.5, 119, 160)} />
+      <text class="secondo middle" x={Number(x) + 72} y="42">{title}</text>
+    </Fragment>)}
+    <text class="primo" x="20" y="76">Client ID</text><rect class="primo" x="20.5" y="82.5" width="95" height="20" rx="4" />
+    <text class="primo" x="20" y="126">Secret</text><rect class="primo" x="20.5" y="132.5" width="95" height="20" rx="4" />
+    <circle class="primo" cx="200" cy="86" r="11" /><path class="primo" d="M181 120a19 17 0 0 1 38 0" />
+    <rect class="primo" x="164.5" y="136.5" width="71" height="24" rx="4" /><text class="primo middle" x="200" y="153">Log in</text>
+    <path class="primo" d="M288.5 66v104" />
+    {["Request", "Code", "Tokens", "Claims"].map((step, index) => <Fragment>
+      <circle class="primo ground" cx="288.5" cy={70 + 32 * index} r="4" /><text class="primo" x="302" y={74 + 32 * index}>{step}</text>
+    </Fragment>)}
+  </Fragment>}
+</svg>
+
+<style is:global>
+  .sample-drawing text { font-size: 12px; }
+  .sample-drawing .code { font-size: 12px; }
+  .sample-drawing .value { font-size: 26px; }
+</style>

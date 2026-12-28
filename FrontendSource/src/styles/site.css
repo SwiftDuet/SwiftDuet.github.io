@@ -162,6 +162,23 @@ install-choice[data-ready] .agents-install__name {
 .agents-steps > li > * { grid-column: 2; }
 .agents-steps p { margin: 0; font: var(--text-reading-body); }
 
+/* ---- Samples page: a row for each application, with its windows beside what it shows ------------------------------------- */
+.samples { box-sizing: border-box; max-width: var(--wide-width); margin: 0 auto; padding: 0 var(--space-5); }
+.samples__list { list-style: none; margin: 0; padding: 0; }
+.samples__item {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--space-7); align-items: center;
+  padding: var(--space-7) 0; border-top: var(--line-width) solid var(--rule);
+}
+.samples__item .drawing { max-width: 400px; }
+.samples__name { margin: 0; }
+.samples__frontend { margin: var(--space-1) 0 0; font: var(--text-ui-body); color: var(--ink-muted); }
+.samples__text { margin: var(--space-4) 0 0; font: var(--text-reading-body); }
+.samples__link { margin: var(--space-4) 0 0; font: var(--text-ui-body); }
+@media (max-width: 880px) {
+  .samples__item { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-5); padding: var(--space-6) 0; }
+  .samples__item .drawing { margin: 0; }
+}
+
 /* The pelican on its bicycle (Pelican.astro): lines and flat colours, natural ones, soft enough for the paper. */
 pelican-ride {
   display: block; width: 100%;

@@ -13,7 +13,7 @@ export const sample = { name: "DuetPaint", repository: "SwiftDuet/DuetPaint" }
 /** The addresses outside this site. */
 export const links = {
   documentation: "https://swiftduet.github.io/SwiftDuet/",
-  samples: "https://github.com/SwiftDuet/SwiftDuet/blob/main/Documentation/SampleApps.md",
+  organization: "https://github.com/SwiftDuet",
   skills: "https://github.com/SwiftDuet/SwiftDuet/tree/main/skills",
   skillsSh: "https://skills.sh",
   gitHub: "https://github.com/SwiftDuet/SwiftDuet",
