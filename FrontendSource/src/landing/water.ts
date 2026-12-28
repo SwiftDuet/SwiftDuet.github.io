@@ -40,6 +40,12 @@ export function brush(points: Wave): string {
   return `M${side(-1).join(" ")} ${side(1).reverse().join(" ")}Z`
 }
 
+/** A wave at a moment: it drifts to and fro along its row. A `strength` of 0 leaves it still. */
+export function ripple(wave: Wave, seconds: number, strength: number): Wave {
+  const drift = strength * 0.6 * Math.sin(seconds * 0.6 + wave[0].y * 0.7)
+  return wave.map(point => ({ ...point, x: point.x + drift }))
+}
+
 /** The water at the end of the page, as wide as it, in the emblem's units: five lines of a stave that go back to being waves. */
 export function closingWater(water: Record<Voice, Wave[]>) {
   const waves = voices.flatMap(voice => water[voice].map(wave => ({ voice, wave })))
@@ -49,14 +55,15 @@ export function closingWater(water: Record<Voice, Wave[]>) {
   return {
     width: emblem.width,
     height,
-    /** The paths at `t`, from the stave, 0, to the waves, 1. */
-    draw(t: number): Record<Voice, string> {
+    /** The paths at `t`, from the stave, 0, to the waves, 1. With `seconds`, the water moves, and the stave doesn't. */
+    draw(t: number, seconds?: number): Record<Voice, string> {
       const paths = { rule: "", primo: "", secondo: "" }
       for (const [index, { voice, wave }] of waves.entries()) {
         // Each wave comes from a place of its own in one of the five lines
         const line = height / 2 + ((index * 7) % 5 - 2) * 1.45
         const middle = ((index * 0.618) % 1) * emblem.width * 1.1 - emblem.width * 0.05
-        paths[voice] += brush(wave.map((point, step) => ({
+        const moving = seconds === undefined ? wave : ripple(wave, seconds, t)
+        paths[voice] += brush(moving.map((point, step) => ({
           x: mix(middle + (step / 8 - 0.5) * emblem.width * 0.09, point.x - emblem.x, t),
           y: mix(line, point.y - top, t),
           thickness: mix(0.12, point.thickness / 2, t),

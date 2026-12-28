@@ -24,6 +24,15 @@
 }
 .overture__emblem { width: min(100%, 760px, max(240px, (100vh - 400px) * 1.98)); }
 .overture__emblem :is(.sd-emblem, .sd-emblem__art) { display: block; width: 100%; }
+/* The swans float: each glides to and fro in its own time, and so does the small wave behind them. The rest of the
+   water is moved by motion.ts. */
+@media (prefers-reduced-motion: no-preference) {
+  .overture__emblem .sd-emblem__art > svg > g { animation: overture-float 5s ease-in-out infinite alternate; }
+  .overture__emblem .sd-emblem__art > svg > g:nth-of-type(1) { animation-duration: 5.8s; animation-delay: -3.5s; }
+  .overture__emblem .sd-emblem__art > svg > path:nth-of-type(4) { animation: overture-wake 4.5s ease-in-out infinite alternate; }
+}
+@keyframes overture-float { from { transform: translateX(-0.7px); } to { transform: translateX(0.7px); } }
+@keyframes overture-wake { from { transform: translateX(-0.5px); } to { transform: translateX(0.5px); } }
 .overture__title { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
 .overture__title h1 { color: var(--ink); text-wrap: balance; }
 .overture__title .lead { max-width: 30em; color: var(--ink-muted); text-wrap: balance; }
@@ -117,7 +126,7 @@
 /* While its water is on its way to the code, the emblem keeps the swans. */
 [data-motion="stage"] .overture__stage[data-water="free"] .sd-emblem__art > svg > path:nth-of-type(-n + 3) { visibility: hidden; }
 
-/* The one thing that moves by itself: two lines, one of each voice, run down to say that there's more. */
+/* Two lines, one of each voice, run down to say that there's more. */
 [data-motion="stage"] .overture__hint {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-1); position: absolute; left: 0; right: 0; bottom: 0;
   color: var(--ink-muted); opacity: calc(1 - var(--leave) * 2); pointer-events: none;
