@@ -7,7 +7,7 @@ const { name } = Astro.props
 
 const labels = {
   Clicker: "A window with a counter, and a small tool window below it with the buttons Up and Down.",
-  DuetPaint: "A window with a painting, among small windows for the tools, the colors and the stroke.",
+  DuetPaint: "A window with a painting; on its left, small windows for the tools and the stroke, and below it, one for the colors.",
   CassetteApp: "A window that shows a cassette and a list of the files inside it.",
   UUIDBar: "An icon in the menu bar, with a popover that shows a UUID and the buttons Generate and Copy.",
   SampleOAuthLogin: "Three windows side by side: Developer, User and Instance.",
@@ -17,6 +17,21 @@ const labels = {
 const frame = (x: number, y: number, width: number, height: number) =>
   `M${x + 6} ${y}h${width - 12}a6 6 0 0 1 6 6v${height - 12}a6 6 0 0 1-6 6h${12 - width}a6 6 0 0 1-6-6v${12 - height}a6 6 0 0 1 6-6z M${x} ${y + 16}h${width}` +
   [10, 19, 28].map(offset => ` M${x + offset - 2.5} ${y + 8}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0`).join("")
+
+/** The frame of a small window of DuetPaint: a title bar with no buttons. */
+const panel = (x: number, y: number, width: number, height: number) => frame(x, y, width, height).split(" M").slice(0, 2).join(" M")
+
+/** Some of DuetPaint's tools, two to a row, as its icons.tsx draws them in a box of 24 × 24. */
+const tools = [
+  { shape: "M4 5h16v14H4z", dashes: "2.5 2.5" },
+  { shape: "M6 19L12 5l6 14M8.5 14h7" },
+  { shape: "M5 19l1-4L17 4l3 3L9 18zM15 6l3 3" },
+  { shape: "M4 16l8-9 7 6-5 6H8zM9 11l7 6" },
+  { shape: "M5 19L19 5" },
+  { shape: "M4 6h16v12H4z" },
+  { shape: "M4 12a8 6 0 1 0 16 0a8 6 0 1 0-16 0z" },
+  { shape: "M5 17l3-10 8-2 3 9-6 5z" },
+]
 ---
 <svg class="drawing sample-drawing" viewBox="0 0 400 220" role="img" aria-label={labels[name]}>
   {name === "Clicker" && <Fragment>
@@ -31,15 +46,35 @@ const frame = (x: number, y: number, width: number, height: number) =>
   </Fragment>}
 
   {name === "DuetPaint" && <Fragment>
-    <path class="secondo" d={frame(76.5, 10.5, 230, 198)} />
-    <circle class="primo" cx="250" cy="66" r="16" />
-    <path class="primo" d="M77 164c28-44 52-62 74-40 14 14 22 24 34 16 26-18 44-22 62-4 18 17 36 24 59 20M77 184c50-14 90 12 130 0s66-10 99-2" />
-    <path class="secondo" d={frame(8.5, 40.5, 52, 130)} />
-    <path class="primo" d="M27 80l12-12 4 4-12 12-5 1zM26.5 96.5h17v12h-17zM26 126a9 7 0 1 0 18 0a9 7 0 1 0-18 0M27 156l16-14" />
-    <path class="secondo" d={frame(322.5, 24.5, 69, 88)} />
-    <path class="primo" d="M331.5 49.5h51v54h-51zM348.5 49.5v54M365.5 49.5v54M331.5 67.5h51M331.5 85.5h51" />
-    <path class="secondo" d={frame(322.5, 128.5, 69, 60)} />
-    <path class="primo" d="M332 167h22M362 167h20" /><circle class="primo" cx="358" cy="167" r="4" />
+    <path class="secondo" d={panel(8.5, 8.5, 52, 112)} />
+    <text class="secondo middle" x="34.5" y="21">Tools</text>
+    {tools.map(({ shape, dashes }, index) => (
+      <path class="primo tool" d={shape} stroke-dasharray={dashes} transform={`translate(${15.1 + 22 * (index % 2)} ${29.6 + 22 * Math.floor(index / 2)}) scale(.7)`} />
+    ))}
+    {/* Two lines mark the chosen tool, the pencil, as they do any choice in the design system. */}
+    <rect class="primo" x="13" y="49.5" width="21" height="21" rx="4" /><rect class="primo" x="16" y="52.5" width="15" height="15" rx="2" />
+
+    <rect class="secondo" x="8.5" y="132.5" width="52" height="79" rx="6" />
+    <path class="primo" d="M18 146.5h33" />
+    <rect class="primo" x="17.5" y="155.5" width="34" height="4" rx="2" />
+    <rect class="primo" x="17.5" y="168.5" width="34" height="8" rx="4" />
+    <rect class="primo" x="17.5" y="185.5" width="34" height="13" rx="6.5" />
+
+    <path class="secondo" d={frame(72.5, 8.5, 319, 144)} />
+    <text class="secondo middle" x="232" y="21">untitled</text>
+    <rect class="primo" x="172.5" y="34.5" width="120" height="90" />
+    <circle class="primo" cx="262" cy="56" r="9" />
+    <path class="primo" d="M173 106c17-30 32-34 45-20 9 9 15 9 24 2 14-10 26-3 50 12" />
+    <path class="primo" d="M73 134.5h318" />
+    <text class="primo" x="82" y="148">640 × 480</text>
+    <text class="primo" x="382" y="148" text-anchor="end">100%</text>
+
+    <path class="secondo" d={panel(144.5, 164.5, 175, 47)} />
+    <text class="secondo middle" x="232" y="177">Colors</text>
+    <rect class="primo" x="161.5" y="192.5" width="14" height="14" rx="2" /><rect class="primo ground" x="154.5" y="185.5" width="14" height="14" rx="2" />
+    {Array.from({ length: 20 }, (_, index) => (
+      <rect class="primo" x={189.5 + 12 * (index % 10)} y={185.5 + 12 * Math.floor(index / 10)} width="9" height="9" rx="1" />
+    ))}
   </Fragment>}
 
   {name === "CassetteApp" && <Fragment>
@@ -89,5 +124,6 @@ const frame = (x: number, y: number, width: number, height: number) =>
 <style is:global>
   .sample-drawing text { font-size: 12px; }
   .sample-drawing .code { font-size: 12px; }
+  .sample-drawing .tool { stroke-width: 1.43; } /* 1px, once scaled */
   .sample-drawing .value { font-size: 26px; }
 </style>
