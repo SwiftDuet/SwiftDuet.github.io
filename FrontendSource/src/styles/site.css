@@ -180,23 +180,23 @@ install-choice[data-ready] .agents-install__name {
   .samples__item .drawing { margin: 0; }
 }
 
-/* The pelican on its bicycle (Pelican.astro): lines and flat colours, natural ones, soft enough for the paper. */
+/* The pelican on its bicycle (Pelican.astro): lines and flat colors, natural ones, soft enough for the paper. */
 pelican-ride {
   display: block; width: 100%;
   --pelican-outline: #5a4d3e; --pelican-plumage: #fbf6ea; --pelican-wing: #c9d6e2; --pelican-beak: #f4bd45; --pelican-pouch: #e79a3c;
-  --pelican-legs: #e2782c; --pelican-frame: #cf4a38; --pelican-saddle: #3d3630; --pelican-tyre: #34393f; --pelican-spokes: #8b939c;
+  --pelican-legs: #e2782c; --pelican-frame: #cf4a38; --pelican-saddle: #3d3630; --pelican-tire: #34393f; --pelican-spokes: #8b939c;
   --pelican-chain: #6f7780; --pelican-hub: #d8dde2;
 }
 [data-theme="dark"] pelican-ride {
   --pelican-outline: #7a6a56; --pelican-plumage: #f1e9d8; --pelican-wing: #b3c3d3; --pelican-beak: #f2b33a; --pelican-pouch: #e08f33;
-  --pelican-legs: #f08a3c; --pelican-frame: #e85a45; --pelican-saddle: #2a2521; --pelican-tyre: #c3cad2; --pelican-spokes: #77808a;
+  --pelican-legs: #f08a3c; --pelican-frame: #e85a45; --pelican-saddle: #2a2521; --pelican-tire: #c3cad2; --pelican-spokes: #77808a;
   --pelican-chain: #98a0a9; --pelican-hub: #3a3f46;
 }
 .pelican { display: block; width: 100%; height: auto; overflow: visible; stroke-width: 1.5; }
 .pelican__stave { stroke: var(--rule); stroke-width: 1; }
 .pelican__bars { stroke: var(--rule-strong); stroke-width: 1; }
 .pelican__far { stroke: var(--pelican-legs); stroke-opacity: 0.55; }
-.pelican__wheels { stroke: var(--pelican-tyre); stroke-width: 2.5; }
+.pelican__wheels { stroke: var(--pelican-tire); stroke-width: 2.5; }
 .pelican__wheels .pelican__fine { stroke: var(--pelican-spokes); stroke-width: 1; }
 .pelican__wheels .pelican__hidden { fill: var(--pelican-hub); stroke-width: 1.5; }
 .pelican__drive { stroke: var(--pelican-chain); }
@@ -264,7 +264,7 @@ pelican-ride {
   .lesson { padding: var(--space-6) 0 0; }
 }
 
-/* ---- Drawings: lines in the voices' colours, with the system's text ------------------------------------------------ */
+/* ---- Drawings: lines in the voices' colors, with the system's text ------------------------------------------------ */
 .figure, .animation { display: block; margin: var(--space-5) 0; border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); }
 .figure__stage, .animation__stage { padding: var(--space-5) var(--space-4); overflow-x: auto; }
 .figure__caption { padding: var(--space-2) var(--space-4); border-top: var(--line-width) solid var(--rule); font: var(--text-ui-caption); color: var(--ink-muted); }

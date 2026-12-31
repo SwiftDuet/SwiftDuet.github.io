@@ -9,7 +9,7 @@ export const restingTurn = 0.7
 export const secondsPerTurn = 2.4
 
 /** The bottom bracket, where the cranks turn, and the length of a crank. */
-const crankCentre = { x: 226, y: 276 }
+const crankCenter = { x: 226, y: 276 }
 const crankLength = 31
 
 /** The hip, where both legs start, and the lengths of the thigh and the shin. */
@@ -56,8 +56,8 @@ function knee(from: Point, to: Point): Point {
 
 /** The pose after `turn` radians of the cranks. */
 export function pose(turn: number): Pose {
-  const near = { x: crankCentre.x + crankLength * Math.cos(turn), y: crankCentre.y + crankLength * Math.sin(turn) }
-  const far = { x: crankCentre.x - crankLength * Math.cos(turn), y: crankCentre.y - crankLength * Math.sin(turn) }
+  const near = { x: crankCenter.x + crankLength * Math.cos(turn), y: crankCenter.y + crankLength * Math.sin(turn) }
+  const far = { x: crankCenter.x - crankLength * Math.cos(turn), y: crankCenter.y - crankLength * Math.sin(turn) }
   // The pelican rises a little with each stroke of the pedals, twice a turn.
   const lift = 1.2 * Math.sin(2 * turn)
   const top = { x: hip.x, y: hip.y + lift }
@@ -83,7 +83,7 @@ export function pose(turn: number): Pose {
     nearFoot: foot(near),
     farFoot: foot(far),
     crank: `M${number(far.x)} ${number(far.y)}L${number(near.x)} ${number(near.y)}`,
-    ring: `rotate(${degrees(turn)} ${crankCentre.x} ${crankCentre.y})`,
+    ring: `rotate(${degrees(turn)} ${crankCenter.x} ${crankCenter.y})`,
     rearSpokes: `rotate(${degrees(wheelTurn)} 128 268)`,
     frontSpokes: `rotate(${degrees(wheelTurn)} 352 268)`,
     rider: `translate(0 ${number(lift)})`,

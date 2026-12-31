@@ -1,13 +1,13 @@
 /* SwiftDuet design system — generated from tokens.json */
 :root, [data-theme="light"] {
-  --paper: #f6f3ec; /* The one ground of the site: every page, code block, input and popover. Nothing sits on a coloured or tinted fill. */
+  --paper: #f6f3ec; /* The one ground of the site: every page, code block, input and popover. Nothing sits on a colored or tinted fill. */
   --rule: #d9d2c5; /* Hairlines that structure: one around code blocks and the Duet, under the header, above each feature, the five staff lines. Decorative only; never the sole edge of a control. */
   --rule-strong: #8a8274; /* Lines that must be seen: the edge of text fields, secondary buttons, neutral badges and key caps. At least 3:1 on paper in both themes. */
   --ink: #1d1a16; /* Body text, headings and icons on paper. */
   --ink-muted: #5d564b; /* Secondary text on paper: the hero lead, feature descriptions, hints, captions, the footer note, DocsNav headings (5.8:1 or more in both themes). */
-  --primo: #0b6b65; /* The web voice, and the one colour for action, as text and as lines: links, the double line of a primary button, the double underline of the current page, the focus ring, the Web side of a Duet. On paper. */
+  --primo: #0b6b65; /* The web voice, and the one color for action, as text and as lines: links, the double line of a primary button, the double underline of the current page, the focus ring, the Web side of a Duet. On paper. */
   --primo-hover: #085a55; /* Links and the lines and text of primary buttons on hover or press. */
-  --secondo: #9a4215; /* The Swift voice, as text and as lines: the Swift side of a Duet, the secondo badge, the outer line of a two-voice double line, the Swift half of the coloured wordmark. Never a link or a button. On paper. */
+  --secondo: #9a4215; /* The Swift voice, as text and as lines: the Swift side of a Duet, the secondo badge, the outer line of a two-voice double line, the Swift half of the colored wordmark. Never a link or a button. On paper. */
   --success: #2f6a1c; /* Added, done, supported: the lines and text of success badges and callouts. Always beside a word or icon. */
   --warning: #835400; /* Deprecated, needs attention: the lines and text of warning badges and callouts. */
   --danger: #b0173e; /* Breaking, removed, failed: the lines and text of danger badges and callouts, and of a field's error. */
@@ -62,7 +62,7 @@
   --text-display-lg: 500 40px/44px var(--font-display); /* Page titles in documentation and on every other page of the site. */
   --text-display-md: 500 28px/34px var(--font-display); /* Section headings in documentation and on the home page. */
   --text-ui-title: 600 20px/26px var(--font-ui); /* Feature titles, small block titles, h3 in documentation. */
-  --text-ui-headline: 600 15px/20px var(--font-ui); /* Footer column titles, table headings, emphasised labels. */
+  --text-ui-headline: 600 15px/20px var(--font-ui); /* Footer column titles, table headings, emphasized labels. */
   --text-ui-body: 400 15px/22px var(--font-ui); /* Interface text on the site: header and footer links, buttons, DocsNav, short descriptions. */
   --text-ui-label: 600 12px/16px var(--font-ui); /* Form labels, DocsNav section headings, badges, CodeBlock headers. */
   --text-ui-caption: 400 13px/18px var(--font-ui); /* Captions under figures, hints under fields, the footer note. In ink-muted. */

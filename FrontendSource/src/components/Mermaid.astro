@@ -19,7 +19,7 @@ const { code, caption } = Astro.props
   if (diagrams.length > 0) {
     const { default: mermaid } = await import("mermaid")
     const fontFamily = getComputedStyle(document.body).fontFamily
-    // The colours come from site.css, so that they follow the theme.
+    // The colors come from site.css, so that they follow the theme.
     mermaid.initialize({
       startOnLoad: false,
       theme: "base",

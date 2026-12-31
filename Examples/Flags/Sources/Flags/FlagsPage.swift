@@ -15,8 +15,8 @@ struct FlagsPage: Page {
         if request.path == "/" {
             return PageResponse(Data(index.utf8), fileExtension: "html")
         }
-        if let colours = flags[request.path] {
-            return PageResponse(Data(drawing(of: colours).utf8), fileExtension: "svg")
+        if let colors = flags[request.path] {
+            return PageResponse(Data(drawing(of: colors).utf8), fileExtension: "svg")
         }
         return .notFound
     }
@@ -33,16 +33,16 @@ private extension FlagsPage {
         <title>Flags</title>
         <style>
           body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
-          body { margin: 16px; background: lightgrey }
+          body { margin: 16px; background: lightgray }
         </style>
         \(images.joined(separator: "\n"))
         """
     }
 
-    // Three stripes, each with its colour
-    func drawing(of colours: [String]) -> String {
-        let stripes = colours.enumerated().map { index, colour in
-            "<rect x=\"\(index)\" width=\"1\" height=\"2\" fill=\"\(colour)\"/>"
+    // Three stripes, each with its color
+    func drawing(of colors: [String]) -> String {
+        let stripes = colors.enumerated().map { index, color in
+            "<rect x=\"\(index)\" width=\"1\" height=\"2\" fill=\"\(color)\"/>"
         }
         return """
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2">

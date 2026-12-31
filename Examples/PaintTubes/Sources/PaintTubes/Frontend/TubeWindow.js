@@ -4,7 +4,7 @@
  * The state of `TubeWindow`, which the page can only read.
  *
  * @typedef {object} TubeWindowState
- * @property {string} colour
+ * @property {string} color
  */
 
 export const TubeWindow = Object.freeze({

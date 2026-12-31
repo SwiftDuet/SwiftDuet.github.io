@@ -6,8 +6,8 @@ import SwiftDuet
 final class AppDelegate: DesktopDelegate {
     func didFinishLaunching() {
         let tubes = Desktop.shared.makeWebProcessGroup()
-        for colour in ["crimson", "gold", "teal"] {
-            Desktop.shared.attach(TubeWindow(colour: colour), in: tubes)
+        for color in ["crimson", "gold", "teal"] {
+            Desktop.shared.attach(TubeWindow(color: color), in: tubes)
         }
     }
 }

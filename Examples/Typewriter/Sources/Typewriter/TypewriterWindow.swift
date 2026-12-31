@@ -13,7 +13,7 @@ final class TypewriterWindow: Window {
     @Invocable func open() {
         Task {
             guard let file = await present(.openFile.types([textFiles])) else {
-                return    // the user cancelled
+                return    // the user canceled
             }
             do {
                 text = try String(contentsOf: file, encoding: .utf8)

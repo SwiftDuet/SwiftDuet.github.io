@@ -9,23 +9,23 @@ private let logger = SDLogger(subsystem: "org.example.RainGauge", category: "Gau
 
 @Exposed("Frontend/RainGaugeWindow.js")
 final class RainGaugeWindow: Window {
-    @Tell var millimetres = 0
+    @Tell var millimeters = 0
 
     @Invocable func rain() {
-        guard millimetres < 50 else {
+        guard millimeters < 50 else {
             logger.error("It rained, but the gauge is full")
             return
         }
-        millimetres += 10
-        logger.info("The gauge has \(millimetres) mm")
-        if millimetres == 50 {
+        millimeters += 10
+        logger.info("The gauge has \(millimeters) mm")
+        if millimeters == 50 {
             logger.warning("The gauge is full: empty it")
         }
     }
 
     @Invocable func empty() {
         logger.notice("Someone emptied the gauge")
-        millimetres = 0
+        millimeters = 0
     }
 
     // MARK: The page

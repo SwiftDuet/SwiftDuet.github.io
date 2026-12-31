@@ -3,7 +3,7 @@
 
 import { voices, type Voice, type Wave } from "../water"
 
-const colours: Record<Voice, string> = { rule: "--rule-strong", primo: "--primo", secondo: "--secondo" }
+const colors: Record<Voice, string> = { rule: "--rule-strong", primo: "--primo", secondo: "--secondo" }
 
 export class Ink {
   readonly canvas: HTMLCanvasElement
@@ -21,7 +21,7 @@ export class Ink {
     this.#clear()
   }
 
-  /** Takes the size of the canvas's box, and the colours of the theme. */
+  /** Takes the size of the canvas's box, and the colors of the theme. */
   measure() {
     // More than twice the pixels of the page is more than the eye sees in lines that move
     const { clientWidth, clientHeight } = this.canvas, density = Math.min(2, devicePixelRatio)
@@ -32,7 +32,7 @@ export class Ink {
     this.#context.lineWidth = 1.2
     this.#context.lineCap = "round"
     const style = getComputedStyle(this.canvas)
-    for (const voice of voices) this.#inks[voice] = style.getPropertyValue(colours[voice])
+    for (const voice of voices) this.#inks[voice] = style.getPropertyValue(colors[voice])
     this.#isBlank = true
   }
 

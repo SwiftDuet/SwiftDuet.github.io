@@ -1,5 +1,5 @@
 ---
-// A pelican riding a bicycle along a stave, drawn in lines and flat colours, each part in its own: the cream body, the
+// A pelican riding a bicycle along a stave, drawn in lines and flat colors, each part in its own: the cream body, the
 // yellow beak, the orange legs, the red frame, the dark wheels. It pedals while it's on the screen, and keeps still for a reader
 // who asked for less motion. pelican.ts works out its poses.
 import { pose, restingTurn } from "./pelican"
@@ -7,7 +7,7 @@ import { pose, restingTurn } from "./pelican"
 const resting = pose(restingTurn)
 ---
 <pelican-ride>
-  <svg class="pelican" viewBox="16 32 448 330" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A pelican pedalling a bicycle along a stave.">
+  <svg class="pelican" viewBox="16 32 448 330" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A pelican pedaling a bicycle along a stave.">
     <path class="pelican__stave" d="M24 328H456M24 334H456M24 340H456M24 346H456M24 352H456" />
     <g class="pelican__bars">
       {resting.bars.map(bar => <path d={bar ?? "M0 0"} visibility={bar === undefined ? "hidden" : undefined} />)}

@@ -19,7 +19,7 @@ import { overture } from "./overture"
 import { systems } from "./systems"
 import { brush, closingWater, readWater, ripple, voices, type Voice } from "./water"
 
-/** Takes `thing` towards `target`, and says if it moved. */
+/** Takes `thing` toward `target`, and says if it moved. */
 export type Follow = (thing: { at: number | undefined }, target: number, closeness: number) => boolean
 
 /** A part of the page that the scroll plays. */
@@ -39,7 +39,7 @@ export interface Scene {
   /** Draws the water of the scene at a moment, in seconds, while its surface is on the screen. */
   sway?(seconds: number): void
   surface?: Element
-  /** Takes the colours of the theme again, when it changes. */
+  /** Takes the colors of the theme again, when it changes. */
   dye?(): void
   /** Takes away what the others left, so that the page is whole again. */
   reset(): void

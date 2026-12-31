@@ -10,7 +10,7 @@ final class TicketWindow: Window {
         date: try! Date("2027-05-08T20:00:00Z", strategy: .iso8601),
         zone: .floor,
         gate: 4,
-        extras: ["Programme"],
+        extras: ["Program"],
         status: .valid
     )
 

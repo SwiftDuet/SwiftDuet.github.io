@@ -1,15 +1,15 @@
 ---
 // Lesson 41: three windows with a web process each, and the same three sharing one.
-const colours = ["crimson", "gold", "teal"]
+const colors = ["crimson", "gold", "teal"]
 ---
 <svg class="drawing processes" viewBox="0 0 520 190" role="img" aria-label="On the left, three windows, each with a web process of its own. On the right, the same three windows, which share one.">
   {[0, 280].map((left, group) => (
     <Fragment>
-      {colours.map((colour, index) => (
+      {colors.map((color, index) => (
         <Fragment>
           <rect class="rule" x={left + 0.5 + index * 82} y="8.500" width="72" height="58" rx="5" />
           <path class="rule" d={`M${left + 0.5 + index * 82} 20.5h72`} />
-          <text class="middle" x={left + 36.5 + index * 82} y="48">{colour}</text>
+          <text class="middle" x={left + 36.5 + index * 82} y="48">{color}</text>
           {group === 0 && <path d={`M${36.5 + index * 82} 72v28M${31.5 + index * 82} 94l5 6 5-6`} />}
           {group === 0 && <rect class="primo" x={0.5 + index * 82} y="106.500" width="72" height="34" rx="5" />}
           {group === 0 && <text class="middle" x={36.5 + index * 82} y="128">process</text>}

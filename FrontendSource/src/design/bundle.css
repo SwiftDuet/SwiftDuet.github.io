@@ -1,5 +1,5 @@
 /* SwiftDuet website components. Load tokens.css first; every value here is a token or derived from one.
-   Lines, not fills: colour is only ever a line or a letter on paper. */
+   Lines, not fills: color is only ever a line or a letter on paper. */
 
 /* Page ground: put on <body>. */
 .sd-page {
@@ -20,8 +20,8 @@
 
 /* ---- Lines ----------------------------------------------------------------
    One, two or three thin lines around a box: the first is the border, the others are drawn inside it,
-   var(--line-gap) apart. --sd-line colours them; --sd-line-2 and --sd-line-3 colour the inner ones
-   (two voices: secondo outside, primo inside). --sd-ground is the colour between the lines (paper). */
+   var(--line-gap) apart. --sd-line colors them; --sd-line-2 and --sd-line-3 color the inner ones
+   (two voices: secondo outside, primo inside). --sd-ground is the color between the lines (paper). */
 .sd-lines-1, .sd-lines-2, .sd-lines-3 { border: var(--line-width) solid var(--sd-line, var(--rule)); }
 .sd-lines-2, .sd-popover,
 .sd-button--primary, .sd-button--secondary:hover, .sd-button--danger:hover,
@@ -300,7 +300,7 @@
 }
 .sd-code-highlight .sd-code-comment { font-weight: 400; }
 
-/* ---- Duet: each voice's name stands over two lines of its colour ---------------------- */
+/* ---- Duet: each voice's name stands over two lines of its color ---------------------- */
 .sd-duet {
   display: grid; grid-template-columns: 1fr 1fr; margin: 0;
   border: var(--line-width) solid var(--rule); border-radius: var(--radius-lg); overflow: hidden;

@@ -44,7 +44,7 @@ Notice three things:
 
 ## Assert on business errors
 
-When an `@Invocable` method throws a Swift error, the bridge serialises its type name and message—just as `be.BeError` receives them in JavaScript (<Lesson number={8} />). Assert on it with `BeError`:
+When an `@Invocable` method throws a Swift error, the bridge serializes its type name and message—just as `be.BeError` receives them in JavaScript (<Lesson number={8} />). Assert on it with `BeError`:
 
 <Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="Business errors" highlight={["BeError(type:"]} />
 
@@ -73,8 +73,8 @@ Sometimes you want to inspect the window's intermediate state *while* a question
 <Code file="AuctionHouse/Tests/AuctionHouseTests/AuctionWindowTests.swift" section="Page reloads" highlight={["page.reload()", "confirmation.isPending"]} />
 
 - `page.reload()` cancels in-flight `@Ask` questions with `AskError.cancelled`, sends `hello`, and re-receives the window's `@Tell` state (keeping registered `page.answer` handlers active).
-- `page.failNavigation()` simulates a failed navigation, cancelling pending questions and resending state to the existing page.
-- `page.disconnect()` simulates closing the window, cancelling pending questions while leaving `state`, `history`, and raw JSON `messages` readable for assertions.
+- `page.failNavigation()` simulates a failed navigation, canceling pending questions and resending state to the existing page.
+- `page.disconnect()` simulates closing the window, canceling pending questions while leaving `state`, `history`, and raw JSON `messages` readable for assertions.
 
 ## Good to know
 

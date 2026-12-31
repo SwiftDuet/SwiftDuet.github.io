@@ -18,7 +18,7 @@ final class AtlasWindow: Window {
         map.frame = NSRect(x: x, y: y, width: width, height: height)
     }
 
-    // MARK: Travelling
+    // MARK: Traveling
 
     @Invocable func visit(latitude: Double, longitude: Double) {
         map.region = MKCoordinateRegion(

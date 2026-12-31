@@ -70,7 +70,7 @@
 .talk__way h3 { font: 600 15px/20px var(--font-mono); }
 .talk__way p { margin-top: var(--space-1); max-width: 30em; font-size: 15px; line-height: 22px; color: var(--ink-muted); text-wrap: pretty; }
 
-/* The window is Swift's, and the page inside it, the web's: each in the colour of its voice. What moves has its last
+/* The window is Swift's, and the page inside it, the web's: each in the color of its voice. What moves has its last
    place without a beat: the can in the tray, and nobody asking. */
 .drawing.machine { max-width: none; overflow: visible; }
 .drawing.machine text { font-size: 13px; }
@@ -251,7 +251,7 @@
 .finale { margin-top: var(--space-9); }
 .finale__lake { display: none; }
 .finale__water { display: block; width: max(100%, 900px); margin-left: 50%; transform: translateX(-50%); overflow: visible; }
-/* The lines of the stave take the voices' colours as they become water. */
+/* The lines of the stave take the voices' colors as they become water. */
 .finale__water [data-voice="rule"] { fill: color-mix(in srgb, var(--rule-strong) calc(var(--drawn) * 100%), var(--rule)); }
 .finale__water [data-voice="secondo"] { fill: color-mix(in srgb, var(--secondo) calc(var(--drawn) * 100%), var(--rule)); }
 .finale__water [data-voice="primo"] { fill: color-mix(in srgb, var(--primo) calc(var(--drawn) * 100%), var(--rule)); }

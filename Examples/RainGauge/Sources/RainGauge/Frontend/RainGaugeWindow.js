@@ -4,7 +4,7 @@
  * The state of `RainGaugeWindow`, which the page can only read.
  *
  * @typedef {object} RainGaugeWindowState
- * @property {number} millimetres
+ * @property {number} millimeters
  */
 
 export const RainGaugeWindow = Object.freeze({
