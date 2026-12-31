@@ -6,7 +6,7 @@ let package = Package(
     name: "AlarmClock",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.8.0"),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.9.0"),
     ],
     targets: [
         .executableTarget(
