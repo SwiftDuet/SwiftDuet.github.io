@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from "astro:content"
+import Callout from "../../components/Callout.astro"
+import CliNav from "../../components/CliNav.astro"
+import Code from "../../components/Code.astro"
+import Lesson from "../../components/Lesson.astro"
+import Layout from "../../layouts/Layout.astro"
+import { cliPages } from "../../cli"
+import { inlineHTML, plainText } from "../../plan"
+
+export async function getStaticPaths() {
+  const entries = await getCollection("cli")
+  return cliPages.map(page => {
+    const entry = entries.find(item => item.id === page.slug)
+    if (entry === undefined) throw new Error(`Missing src/content/cli/${page.slug}.mdx`)
+    return { params: { slug: page.slug }, props: { entry, page } }
+  })
+}
+
+const components = { Callout, Code, Lesson }
+
+const { entry, page } = Astro.props
+const { Content } = await render(entry)
+const index = cliPages.findIndex(other => other.slug === page.slug)
+const previous = cliPages[index - 1]
+const next = cliPages[index + 1]
+---
+<Layout title={`${entry.data.title} · SwiftDuet CLI Tools`} description={plainText(entry.data.description)} section="cli">
+  <div class="lesson-page">
+    <CliNav current={page.slug} />
+    <main id="content" class="lesson">
+      <article class="sd-prose">
+        <p class="lesson__number">{page.kicker}</p>
+        <h1>{entry.data.title}</h1>
+        <p class="sd-prose__lead" set:html={inlineHTML(entry.data.description)} />
+        <Content components={components} />
+      </article>
+      <nav class="lesson__pager" aria-label="Next and previous CLI reference pages">
+        {previous && (
+          <a class="lesson__pager-link" rel="prev" href={previous.href}>
+            <span class="lesson__pager-label">Previous</span>
+            <span class="lesson__pager-title">{previous.navTitle}</span>
+          </a>
+        )}
+        {next && (
+          <a class="lesson__pager-link lesson__pager-link--next" rel="next" href={next.href}>
+            <span class="lesson__pager-label">Next</span>
+            <span class="lesson__pager-title">{next.navTitle}</span>
+          </a>
+        )}
+      </nav>
+    </main>
+  </div>
+</Layout>

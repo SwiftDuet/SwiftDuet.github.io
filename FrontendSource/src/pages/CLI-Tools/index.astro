@@ -1,0 +1,54 @@
+---
+import Layout from "../../layouts/Layout.astro"
+import { cliGroups, cliPages } from "../../cli"
+import { inlineHTML } from "../../plan"
+import { href } from "../../site"
+
+const first = cliPages[0]
+---
+<Layout
+  title="CLI Tools (sd-cli) · SwiftDuet"
+  description="Complete reference for sd-cli: generate TypeScript and JavaScript bindings, pack asset cassettes, and bundle native macOS, Windows, and Linux apps with Distribute.yaml."
+  section="cli"
+>
+  <main id="content">
+    <section class="sd-hero sd-hero--solo">
+      <div class="sd-hero__inner">
+        <div class="sd-hero__text">
+          <h1 class="sd-hero__title">SwiftDuet <em>CLI Tools</em></h1>
+          <p class="sd-hero__lead"><code>sd-cli</code> is SwiftDuet's command-line tool for generating typed frontend bindings, packing web assets into embedded cassettes, and building native distributables for macOS, Windows, and Linux.</p>
+          <div class="sd-hero__actions">
+            {first && <a class="sd-button sd-button--primary sd-button--lg" href={first.href}>Get Started with sd-cli</a>}
+            <a class="sd-button sd-button--secondary sd-button--lg" href={href("CLI-Tools/distribute-yaml/")}>Distribute.yaml Reference</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="plan">
+      <p class="plan__note">Always invoke <code>sd-cli</code> from your project directory with <code>swift run sd-cli</code> so it matches the exact SwiftDuet version in your <code>Package.swift</code>. No separate global installation is required.</p>
+      {cliGroups.map((group, index) => (
+        <Fragment>
+          {index > 0 && <div class="sd-staff" role="separator"></div>}
+          <section class="plan__group" aria-labelledby={`cli-group-${index}`}>
+            <h2 id={`cli-group-${index}`} class="display-md">{group.name}</h2>
+            <p class="plan__description">{group.description}</p>
+            <ol class="plan__lessons">
+              {group.pages.map(page => (
+                <li class="plan__lesson">
+                  <span class="plan__number" aria-hidden="true">→</span>
+                  <div>
+                    <h3 class="plan__title">
+                      <a class="sd-link" href={page.href}>{page.title}</a>
+                    </h3>
+                    <p class="plan__summary" set:html={inlineHTML(page.summary)} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </Fragment>
+      ))}
+    </div>
+  </main>
+</Layout>

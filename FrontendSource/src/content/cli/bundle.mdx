@@ -1,0 +1,100 @@
+---
+title: Building distributable applications
+description: Compile release builds into native distributables for macOS, Windows, and Linux, and keep `AppIdentity.swift` in sync with your profiles.
+---
+
+export const appIdentitySwift = `public struct AppIdentity: Sendable {
+    public static let appID: String
+    public static let name: String
+    public static let version: String        // Full Version, e.g. "1.2.0-beta.1"
+    public static let numericVersion: String // Leading X.Y.Z prefix, e.g. "1.2.0"
+    public static let buildNumber: Int?
+    public static let copyright: String?
+    public static let urlSchemes: [String]
+    public static let documentTypes: [(name: String, extensions: [String], mimeType: String?, iconID: UInt16?)]
+    public static let profile: String        // Selected Distribute.yaml profile name
+}`
+
+export const mailboxUsageSwift = `import SDBundlerMailbox
+import SwiftDuet
+
+Desktop.shared.applicationID = AppIdentity.appID
+Desktop.shared.urlSchemes = AppIdentity.urlSchemes`
+
+`sd-cli bundle` builds your SwiftDuet application in release (or debug) mode and packages it into a native distributable according to a profile in `Distribute.yaml`:
+
+- **macOS (`MacOSAppBundle`)**: `.app` bundle, optional code signing, notarization, `.dmg` disk image, App Store `.pkg` installer, or `.zip` archive.
+- **Windows (`WindowsExeFolder`)**: Self-contained `.exe` folder (x86_64, ARM64, or both), single-file `wrappe` executable, code signing, `.msix` / `.msixbundle` package, or `.zip` archive.
+- **Linux (`LinuxElfFolder`)**: Self-contained ELF folder with `.desktop` entry and hicolor icons, single-file `wrappe` executable, `.tar.xz`/`.tar.gz` archive, or Flatpak manifest / `.flatpak` bundle.
+
+## `sd-cli bundle`
+
+<Code language="shell" title="Usage" code="swift run sd-cli bundle [Package.swift] [Distribute.yaml...] -p <profile> -o <directory> [-f|--force] [-c|--clean] [--apple-compliance-check true|false] [--color auto|always|never] [-q|--quiet] [--json]" />
+
+| Argument / Flag | Default | Description |
+|---|---|---|
+| `[files...]` | `Package.swift` and `Distribute.yaml` in CWD | Paths to `Package.swift` and one or more `.yaml`/`.yml` configuration files, in any order (identified by extension). Multiple YAML files layer in the order given. Relative paths inside profiles resolve against the **first** YAML file's directory. |
+| `-p`, `--profile <name>` | — | Concrete profile name to build (must resolve to exactly one platform format key after inheritance). |
+| `-o`, `--output <directory>` | Required | Destination directory (created if missing). On macOS, holds `<Name>.app` (or the final `.dmg`/`.pkg`/`.zip`). On Windows and Linux, acts as the app folder itself (or holds `<arch>/` subfolders / archives / `.msix` / `.flatpak`). |
+| `-f`, `--force` | `false` | Overwrites an existing distributable at the output path. Without `-f`, `sd-cli bundle` checks for existing outputs before building and fails if one is present. |
+| `-c`, `--clean` | `false` | Deletes `.bundlerBuild` after a successful build (left intact if the build fails so you can inspect or resume). |
+| `--apple-compliance-check <true\|false>` | `true` | Enables or disables the pre-signing macOS compliance check (required-reason APIs, usage descriptions, and `plutil -lint`). Has no effect on Windows or Linux. |
+| `--color <mode>` | `auto` | Controls ANSI color output (`auto`, `always`, or `never`). |
+| `-q`, `--quiet` | `false` | Suppresses progress lines and external build-tool streaming (`swift build`, `flatpak-builder`) while keeping warnings and errors. |
+| `--json` | `false` | Captures build-tool output and emits a single JSON result (`ok`, `outputs`, `warnings`, `progress`, `error`) on `stdout`. |
+
+Errors print `sd-cli: error: <message>` to `stderr` and exit with status `1`. Warnings print `sd-cli: warning: <message>` to `stderr`, with `sd-cli:` repeated on every line of multi-line messages.
+
+### How `.bundlerBuild` works
+
+`sd-cli bundle` always compiles inside `.bundlerBuild` at your package root instead of `.build`. This keeps release flags and packaging builds isolated from your everyday development builds and avoids SwiftPM lock conflicts when invoked through the command plugin.
+
+Before invoking `swift build`, the bundler copies already-fetched dependencies from `.build` into `.bundlerBuild` so SwiftPM does not re-download packages, cleans stale resource bundles left by removed targets, and strips `.gitignore` files from copied resources. Add `/.bundlerBuild` and `/Distributables` to your `.gitignore`.
+
+### Pre-build tool verification and platform rules
+
+Before compiling, `sd-cli bundle` checks that every external tool required by the selected profile is available (such as `swift`, `otool`/`ldd`, `magick`, `rc`, `wrappe`, `codesign`, `signtool`, `flatpak-builder`, etc.) and exits immediately with installation guidance if anything is missing.
+
+- **No cross-OS bundling:** Build `MacOSAppBundle` on macOS, `WindowsExeFolder` on Windows, and `LinuxElfFolder` on Linux.
+- **Cross-architecture bundling:**
+  - **macOS:** Builds universal (`arm64` + `x86_64`) or single-architecture bundles on either Apple silicon or Intel Macs.
+  - **Windows:** Builds `x86_64`, `arm64`, or both from either Windows PC. Cross-architecture builds use `--build-system native`, require MSVC build tools for the target architecture, require Swift's merge-module redistributables for `Packaging: copy`, and cannot use `Packaging: wrappe`.
+
+## `sd-cli bundle mailbox` (`AppIdentity.swift`)
+
+To keep your Swift code in sync with `Distribute.yaml` metadata (app ID, version, build number, URL schemes, document types), add a small SwiftPM target named one of the following (checked in priority order):
+
+1. `SDBundlerMailbox`
+2. `SDBundleMailbox`
+3. `SDMailbox`
+
+Before building, `sd-cli bundle` automatically generates `AppIdentity.swift` inside that target's source directory (rewriting it only when its contents change):
+
+<Code language="swift" title="Generated AppIdentity.swift" code={appIdentitySwift} />
+
+You can also regenerate `AppIdentity.swift` on its own—without compiling or packaging—using `sd-cli bundle mailbox`:
+
+<Code language="shell" title="Usage" code="swift run sd-cli bundle mailbox [Package.swift] [Distribute.yaml...] -p <profile> [--color auto|always|never] [-q|--quiet] [--json]" />
+
+`bundle mailbox` accepts any platform's profile regardless of your host OS and fails if the package has no mailbox target. Commit the generated `AppIdentity.swift` so ordinary `swift build` and `swift run` invocations compile without running `sd-cli bundle` first, and read its properties at startup before `Desktop.shared.run()`:
+
+<Code language="swift" title="App startup" code={mailboxUsageSwift} />
+
+<Callout title="Linking the mailbox target">
+Make sure your executable target depends on the mailbox target in `Package.swift`. `sd-cli bundle` prints a warning if a mailbox target exists in the package but the built product does not depend on it.
+</Callout>
+
+## SwiftPM command plugin
+
+Both `bundle` and `bundle mailbox` can be invoked via `SwiftDuetCommand`:
+
+<Code language="shell" title="Terminal" code={`swift package --allow-writing-to-package-directory sd-cli bundle [Distribute.yaml...] -p <profile> -o <directory> [-f] [-c]
+swift package --allow-writing-to-package-directory sd-cli bundle mailbox [Distribute.yaml...] -p <profile>`} />
+
+## Next steps
+
+- Read the [`Distribute.yaml` configuration reference](/CLI-Tools/distribute-yaml/) for profile inheritance, macros, identity, licenses, and compiler options.
+- Configure platform-specific packaging, signing, and store distribution:
+  - [Packaging and distributing for macOS (`MacOSAppBundle`)](/CLI-Tools/macos/)
+  - [Packaging and distributing for Windows (`WindowsExeFolder`)](/CLI-Tools/windows/)
+  - [Packaging and distributing for Linux (`LinuxElfFolder`)](/CLI-Tools/linux/)

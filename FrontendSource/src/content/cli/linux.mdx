@@ -1,0 +1,178 @@
+---
+title: Packaging and distributing for Linux
+description: Configure Linux application folders, `.desktop` entries, `wrappe` executables, `.tar` archives, and sandboxed Flatpak packages.
+---
+
+export const tarYaml = `"Linux: Base":
+  LinuxElfFolder:
+    Packaging: copy
+    Categories: [Graphics, Utility]
+    DesktopEntry:
+      Comment: "Fast native vector editor"
+      "Comment[pt]": "Editor vetorial nativo"
+    TapeArchive:
+      FileName: Sketchpad-#GitTag.tar.xz
+      RootDirectory: Sketchpad-#GitTag
+      Compress:
+        Compressor: xz`
+
+export const flatpakYaml = `"LinuxFlatpak: Base":
+  AppID: org.example.sketchpad
+  LinuxElfFolder:
+    Packaging: copy
+    Categories: [Graphics, Utility]
+    Flatpak:
+      FileName: Sketchpad.flatpak
+      RuntimeVersion: "51"
+      Branch: stable
+      Permissions:
+        - Network
+        - StatusItems
+      MetaInfo: Linux/org.example.sketchpad.metainfo.xml`
+
+export const flatpakTree = `Distributables/
+  org.example.sketchpad.yml          # Flatpak manifest
+  org.example.sketchpad/             # Files installed by the manifest
+    bin/Sketchpad                    # Symlink to the executable
+    lib/org.example.sketchpad/       # Executable, shared libraries, resource bundles
+    share/applications/              # .desktop entry
+    share/icons/, share/mime/        # App icons and DocumentTypes MIME XML
+    share/metainfo/                  # AppStream MetaInfo
+    share/licenses/org.example.sketchpad/
+  Sketchpad.flatpak                  # Single-file bundle (when FileName is set)`
+
+Adding a `LinuxElfFolder` block to a profile in `Distribute.yaml` tells `sd-cli bundle` to compile your SwiftDuet app on Linux, gather its shared libraries and resources, generate a freedesktop.org `.desktop` entry and hicolor icons, and optionally pack a single-file `wrappe` executable, a `.tar.xz`/`.tar.gz` archive, or a sandboxed Flatpak package.
+
+## Folder, desktop entry, and icon options
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `ExecutableName` | `string` | `Product` name | Executable filename and `.desktop` `StartupWMClass` (Flatpak builds use `AppID` for `StartupWMClass`). |
+| `Packaging` | `choice` | `copy` | How Swift runtime libraries ship: `copy`, `wrappe`, `static`, or `system` (detailed below). |
+| `WrappeCompressionLevel` | `integer` (`0`–`22`) | `22` | Zstandard compression level when `Packaging: wrappe`. |
+| `Categories` | `string[]` | `nil` | freedesktop.org application menu categories (for example, `[Utility, Development]`). |
+| `DesktopEntry` | `object` | `nil` | Extra or override keys under `[Desktop Entry]` in the generated `.desktop` file. Supports localized keys (such as `"Comment[pt]"`), joins lists with `;`, and automatically appends `URLSchemes` and `DocumentTypes` to `MimeType`. |
+| `FreeDesktopIcon` | `string` or `object` | `nil` | Path to a scalable `.svg` icon, or `{ SVGIcon: string, PNGIcons: { size: path } }`. Valid hicolor PNG sizes: `16`, `22`, `24`, `32`, `36`, `48`, `64`, `72`, `96`, `128`, `192`, `256`, `512`. *(The deprecated top-level `SVGIcon` and `PNGIcons` keys still work with a warning, and are ignored when `FreeDesktopIcon` is set.)* |
+| `TapeArchive` | `object` | `nil` | Packs the folder into a `.tar`, `.tar.xz`, or `.tar.gz` archive. Incompatible with `Flatpak`. |
+| `Flatpak` | `object` | `nil` | Generates a Flatpak manifest, install tree, and optional single-file `.flatpak` bundle. Incompatible with `TapeArchive`. |
+
+### Choosing a `Packaging` mode
+
+| Mode | What it produces | When to use it |
+|---|---|---|
+| `copy` *(default)* | Self-contained folder containing the executable, Swift shared libraries, resource bundles, `.desktop` file, icons, and `Licenses/`. | Standard choice for `.tar.xz` releases and Flatpak packages. |
+| `wrappe` | Single self-extracting executable compressed with Zstandard that unpacks into `~/.local/share/<AppID>/<version>[-<build>]-<sha256_8>` on first run (the build component appears only when `BuildNumber` is set). | Convenient portable single binary for direct downloads. Cannot be used with `Flatpak`. |
+| `static` | Links the Swift runtime statically into the ELF executable. | Works for both standalone folders and `Flatpak`. |
+| `system` | Expects the Swift runtime libraries to already be installed on the machine. | Internal developer machines only. Cannot be used with `Flatpak`. |
+
+<Callout tone="warning" title="Do not name your output folder 'Linux'">
+Avoid naming the Linux output directory or `TapeArchive.RootDirectory` literally `Linux`—Foundation mistakes an executable inside a directory named `Linux` for a bundle layout and looks for resources two levels up, causing apps with resources to fail on startup. `sd-cli bundle` warns if it sees this (not applicable to `Packaging: wrappe`).
+</Callout>
+
+## Tape archives (`TapeArchive`)
+
+`TapeArchive` packs the finished folder into a single `.tar`, `.tar.xz`, or `.tar.gz` file in the output directory, leaving no loose executable or libraries beside it. Other files already in the output directory (such as `.gitignore`) never enter the archive; replacing an existing archive requires `--force`.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `FileName` | `string` | **Required** | Single filename (no `/`, `.`, or `..`; macros expand; warns if the extension does not match `.tar`, `.tar.xz`/`.txz`, or `.tar.gz`/`.tgz`). |
+| `RootDirectory` | `string` | `nil` | Optional top-level folder inside the archive (for example, `Sketchpad-#GitTag`). |
+| `Compress` | `object` | Uncompressed `.tar` | `{ Compressor: xz \| gz (required), Level: integer (0–9 for xz, 1–9 for gz; default 9) }`. |
+
+Archive entries are written with numeric user and group `0` (so no builder username leaks into the tarball) while preserving executable permissions. `gzip` runs with `--no-name` so neither the filename nor timestamp is embedded in the header.
+
+<Code language="yaml" title="Distribute.yaml (compressed tarball)" code={tarYaml} />
+
+## Flatpak packaging (`Flatpak`)
+
+Because Linux distributions ship different versions of GTK, WebKitGTK, and glibc, a plain binary built on one distro may not start on another. **Flatpak** solves this by running your app inside a sandbox against a consistent `org.gnome.Platform` runtime that includes the exact GTK and WebKitGTK stack SwiftDuet needs.
+
+Adding `Flatpak` writes a Flatpak manifest (`<AppID>.yml`) and install tree (`<AppID>/`) into your output directory—and when `FileName` is set, runs `flatpak-builder` to produce a single installable `.flatpak` file:
+
+<Code language="text" title="Output directory layout" code={flatpakTree} />
+
+Without `--force`, `sd-cli bundle` fails if any of those outputs already exist. With `--force`, it recreates the `<AppID>/` directory from scratch, so do not store your own files inside it.
+
+### Keys
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `FileName` | `string` | `nil` (manifest + tree only) | Output filename for a single-file `.flatpak` bundle (must end in `.flatpak`). |
+| `RuntimeVersion` | `string` | `"51"` | Version of `org.gnome.Platform` and `org.gnome.Sdk` (ASCII letters, digits, `.`, `-`, `_`, not starting with `.`). |
+| `Branch` | `string` | `"stable"` | Flatpak branch name used to distinguish release streams such as `stable` and `beta`. |
+| `Permissions` | `choice[]` | `[]` | High-level sandbox permissions: `Network`, `StatusItems`, and `Audio` (detailed below). |
+| `FinishArguments` | `string[]` | `[]` | Extra `flatpak build-finish` flags (each must start with `--` and contain no newlines, such as `["--filesystem=xdg-download"]`). Appended after built-in window flags and `Permissions`, deduplicated in order. |
+| `MetaInfo` | `string` | `nil` | Path to an AppStream XML file (describing your app's summary, screenshots, and releases), installed as `<AppID>.metainfo.xml`. Its `<id>` must match `AppID`. Software centers display it and Flathub requires it; omitting it emits a warning. |
+
+### Constraints
+
+- **`AppID` format:** Flatpak requires at least three dot-separated segments (≤ 255 bytes) using ASCII letters, digits, and `_`, with no segment starting with a digit and `-` allowed only in the final segment (e.g. `org.example.sketchpad`). Your runtime `Desktop.shared.applicationID` must match `AppID` (use [`AppIdentity.appID`](/CLI-Tools/bundle/#sd-cli-bundle-mailbox-appidentityswift)).
+- **Packaging and archives:** `Packaging` must be `copy` or `static` (the GNOME runtime does not include Swift libraries, and `wrappe` is incompatible). `TapeArchive` cannot be combined with `Flatpak`.
+- **Host architecture:** The built Flatpak matches the architecture of the Linux machine running `sd-cli bundle`.
+- **Document icons:** `DocumentTypes` icons are prefixed with `<AppID>` so Flatpak exposes them to the host desktop. `FreeDesktopIcon` on a `Declaration: System` document type is omitted with a warning.
+
+### Sandbox permissions and XDG Desktop Portals
+
+Every SwiftDuet Flatpak automatically receives the display flags needed to open windows (`--share=ipc`, `--socket=wayland`, `--socket=fallback-x11`, `--device=dri`).
+
+Request additional access through `Permissions`:
+
+| Permission | Needed for | Flatpak flag added |
+|---|---|---|
+| `Network` | Remote web pages (`ExternalPage`), HTTP requests from Swift or JavaScript, and `LoopbackRedirect`. | `--share=network` |
+| `StatusItems` | Tray icons (`StatusItem`). Without it, `StatusItem.isAvailable` is `false`. | `--talk-name=org.kde.StatusNotifierWatcher` |
+| `Audio` | Audio playback inside web pages. | `--socket=pulseaudio` |
+
+The following SwiftDuet features work inside the sandbox **without any extra permissions**, routed securely through XDG Desktop Portals:
+
+- **File dialogs** and files opened via the host file manager (your app only accesses files the user explicitly picks).
+- **External links and files** opened with `Desktop.openExternally(_:)`.
+- **Notifications** (note: clicks reach the app only while it is running).
+- **Global hotkeys** (`Desktop.shared.globalHotkeys`), where supported by the desktop's portal.
+- **Secrets** (stored in an encrypted file inside the sandbox, keyed by the desktop keyring; secrets created outside the Flatpak are separate, and resetting the keyring clears them).
+- **Printing with the system print dialog** (silent printing with `showsDialog(false)` fails inside the sandbox because the app cannot enumerate host printers directly).
+
+Inside a Flatpak, `UserSettings` and all application data live under `~/.var/app/<AppID>`.
+
+### Complete Flatpak example
+
+<Code language="yaml" title="Distribute.yaml (Flatpak profile)" code={flatpakYaml} />
+
+### Installing tools, building, and testing locally
+
+Generating only the manifest and install tree (`FileName` omitted) requires no Flatpak tools. Building a single-file `.flatpak` bundle (`FileName` set) requires `flatpak`, `flatpak-builder`, and the matching GNOME runtime and SDK from Flathub:
+
+<Code language="shell" title="One-time setup (Debian / Ubuntu)" code={`sudo apt install flatpak flatpak-builder
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51`} />
+
+If `MetaInfo` is set, also install `appstreamcli` with its `compose` subcommand (for example, `sudo apt install appstream appstream-compose`).
+
+To install and run a single-file `.flatpak` bundle locally:
+
+<Code language="shell" title="Terminal" code={`flatpak install --user Distributables/Sketchpad.flatpak
+flatpak run org.example.sketchpad`} />
+
+Or to build and install directly from the generated manifest without `FileName`:
+
+<Code language="shell" title="Terminal" code={`cd Distributables
+flatpak-builder --user --install --force-clean Build org.example.sketchpad.yml`} />
+
+<Callout title="glibc compatibility and Flathub submissions">
+Because your binary compiles against the build host's glibc, the generated manifest runs an `ldd` check inside `org.gnome.Sdk` and stops `flatpak-builder` if the host's glibc or shared libraries are newer than the chosen `RuntimeVersion`. If that happens, raise `RuntimeVersion` or build on an older Linux distribution (such as an LTS container).
+
+Note also that the generated manifest installs a prebuilt executable: it is ideal for direct `.flatpak` downloads and serves as a starting point for Flathub, where open-source apps must instead declare source repositories and compile offline on Flathub's builders.
+</Callout>
+
+## Required Linux tools
+
+Checked automatically before compiling (only tools used by your profile are required):
+
+| Tool | Needed for |
+|---|---|
+| `ldd`, `objcopy`, `strip` | Library bundling and `DebugSymbols` handling. |
+| `magick` | Generating hicolor PNG icons from top-level `Icon`. |
+| `wrappe`, `sha256sum` | `Packaging: wrappe`. |
+| `tar`, `xz`, `gzip` | `TapeArchive`. |
+| `flatpak`, `flatpak-builder`, GNOME Platform & SDK | `Flatpak` with `FileName`. |
+| `appstreamcli` (with `compose`) | `Flatpak` with `MetaInfo`. |

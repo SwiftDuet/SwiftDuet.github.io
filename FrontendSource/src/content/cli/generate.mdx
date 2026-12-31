@@ -1,0 +1,179 @@
+---
+title: Generating frontend bindings and test helpers
+description: Generate typed TypeScript or JavaScript frontend bindings and `SwiftDuetTesting` test helpers from your `@Exposed` window classes.
+---
+
+export const pluginGenPackage = `.executableTarget(
+    name: "Editor",
+    dependencies: [
+        .product(name: "SwiftDuet", package: "SwiftDuet"),
+    ],
+    resources: [.process("Web")],
+    plugins: [
+        .plugin(name: "SwiftDuetGenPlugin", package: "SwiftDuet"),
+    ]
+)`
+
+export const pluginTestPackage = `.testTarget(
+    name: "EditorTests",
+    dependencies: [
+        "Editor",
+        .product(name: "SwiftDuetTesting", package: "SwiftDuet"),
+    ],
+    plugins: [
+        .plugin(name: "SwiftDuetTestPagePlugin", package: "SwiftDuet"),
+    ]
+)`
+
+`sd-cli generate` statically parses your Swift source files, finds every `@Exposed` window class, and generates either:
+
+- **TypeScript bindings (`--emit ts`)** — Strongly typed ES modules wrapping SwiftDuet's `be` bridge.
+- **JavaScript bindings (`--emit js`)** — ES modules with complete JSDoc type annotations (checkable with `tsc --checkJs`).
+- **Swift test helpers (`--emit swift`)** — Typed `TestPage` extensions for `SwiftDuetTesting`.
+
+Because generation is purely syntactic, it runs without compiling your app first.
+
+## Syntax and options
+
+<Code language="shell" title="Usage" code="swift run sd-cli generate <inputs>... [-e ts|js|swift] [-r <dir>] [-o <dir>] [--module <name>] [--testable] [-w] [--color auto|always|never] [-q|--quiet] [--json]" />
+
+| Argument / Flag | Default | Description |
+|---|---|---|
+| `<inputs>...` | Required (at least 1) | Swift source files or directories to scan. Directories are walked recursively, following symlinks. Only `.swift` files are read, and dot-prefixed entries (`.build`, `.git`, etc.) are skipped. Each canonical file is read once even if reached via multiple symlinks. |
+| `-e`, `--emit <format>` | `ts` | Output format: `ts` (TypeScript), `js` (JavaScript with JSDoc), or `swift` (`TestPage` extensions for `SwiftDuetTesting`). |
+| `--module <name>` | — | **Required** with `--emit swift`; disallowed with `ts` or `js`. Names the Swift module declaring the windows and the output file (`<module>TestPages.swift`). |
+| `--testable` | `false` | Valid only with `--emit swift`. Emits `@testable import <module>` so test targets can access `internal` window declarations. |
+| `-r`, `--emit-root <dir>` | Current directory | Base directory used to resolve `@Exposed` paths that start with `/`. Relative values resolve against the current working directory. |
+| `-o`, `--output-directory <dir>` | — | In `ts`/`js` mode, writes all generated files flat into this directory using only each `@Exposed` path's filename. In `swift` mode, sets the output directory for `<module>TestPages.swift` (defaults to the current directory). |
+| `-w`, `--watch` | `false` | Generates once, then watches `<inputs>` and regenerates whenever Swift files change. Works with `ts`, `js`, and `swift`. |
+| `--color <mode>` | `auto` | Controls ANSI color output (`auto`, `always`, or `never`). |
+| `-q`, `--quiet` | `false` | Suppresses progress lines (`Wrote …`, `Watching …`, `Up to date`) while keeping errors. |
+| `--json` | `false` | Writes machine-readable JSON to `stdout` (`ok`, `written`, `diagnostics`, `error`), or newline-delimited JSON events in `--watch` mode (`watching`, `upToDate`, `written`, `diagnostics`, `error`). |
+
+### Write semantics and exit codes
+
+- **Idempotent writes:** Only files whose generated contents actually changed are written (atomically, creating parent directories as needed) and logged as `sd-cli: Wrote <path>`. Unchanged files are untouched so bundlers and SwiftPM do not trigger unnecessary rebuilds.
+- **Atomic on errors:** In non-watch mode, if any diagnostic occurs, **no files are written** and the command exits with status `1`. Diagnostics are printed to `stderr` in clang-style format (`sd-cli: <path>:<line>:<col>: error: <message>`) with a source snippet and caret (`^`) when a line number is available.
+- **No deletion:** `sd-cli generate` never deletes previously generated files when you rename or remove an `@Exposed` path.
+
+## Path resolution for `@Exposed`
+
+The string literal passed to `@Exposed("...")` controls where a window's TypeScript or JavaScript binding file is written:
+
+- **Relative path** (e.g. `@Exposed("../Web/Main.ts")`): Resolved relative to the directory of the declaring `.swift` file (after symlink canonicalization). Always use `/` as the path separator on all platforms.
+- **Rooted path** (e.g. `@Exposed("/Frontend/src/Main.ts")`): A leading `/` resolves relative to `--emit-root` (which defaults to the current working directory, or the package root when run via `SwiftDuetCommand`).
+- **Flat output (`--output-directory`)**: Directory components in the `@Exposed` path are ignored; only the filename is placed inside `--output-directory`.
+- **Extension normalization**: Missing extensions get `.ts` or `.js` appended automatically (`"Main"` → `Main.ts` or `Main.js`). An existing extension is replaced to match `--emit` (`"Main.ts"` with `-e js` → `Main.js`).
+- **Shared files**: Multiple `@Exposed` classes resolving to the same canonical output path share one file; referenced Swift types are emitted once and each window is exported by name.
+- **Pathless `@Exposed`**: A class annotated with `@Exposed` (without a path) still works at runtime and is included in `--emit swift`, but emits nothing in `ts`/`js` mode.
+- **Validation**: The path must be a non-empty string literal without interpolation and must name a file (e.g. `""` and `"Web/"` are errors).
+
+## What gets generated
+
+### TypeScript (`--emit ts`) and JavaScript (`--emit js`)
+
+Both modes produce identical runtime behavior: each `@Exposed("path")` class becomes a frozen exported object (`export const MyWindow = Object.freeze({ ... })`). Members inherited from `@Exposed` superclasses are flattened into the subclass (the superclass does not need a path, but its `.swift` file must be included in `<inputs>`). Duplicate JavaScript member names across a class hierarchy are reported as errors.
+
+| Swift declaration | Generated export | Behavior |
+|---|---|---|
+| `@Exposed("path")` | `MyWindow.ready` | `Promise<void>` that resolves once initial window state has arrived from Swift. |
+| `@Tell` | `MyWindow.state`, `MyWindow.listen(name, cb)`, `MyWindowState` | Emitted when the window has at least one `@Tell` property. `state` exposes read-only current values; `listen` invokes `cb` immediately if a value is present and on every subsequent update, returning an unsubscribe `() => void`. |
+| `@Invocable` | `MyWindow.<method>(...)` | Returns `Promise<R>`. Rejects with `be.BeError` (`type`, `message`) if Swift throws. Default arguments are positional; `@Invocable(arguments: .object)` accepts a single object parameter (optional itself if all fields are optional). Trailing optional arguments can be omitted. |
+| `@Ask` | `MyWindow.answer(name, handler)`, `MyWindowAnswers` | Emitted when the window has at least one `@Ask` method. Registers a handler returning `R \| Promise<R>` and returns an unregister `() => void`. Swift omits `nil` arguments so handlers receive `undefined` (never `null`). |
+
+**Key details:**
+
+- **TypeScript vs. JavaScript:** TypeScript emits `export interface` and `export type` with a local `be` declaration (no global augmentation). JavaScript emits ES modules with JSDoc `@typedef`, `@property`, and `@template` tags and reads `be` from `globalThis` at call time so modules can be imported in Node unit tests without a browser bridge.
+- **Parameter names:** Uses the Swift external argument label, or the internal parameter name when the label is `_`. JavaScript reserved words (plus `arguments` and `eval`) receive a trailing `_` in positional signatures while preserving the Swift key name in JSON payloads.
+- **Documentation comments:** `///` and `/** ... */` comments directly attached to windows, `@Tell`, `@Invocable`, `@Ask`, structs, enums, and fields are copied into the generated output.
+
+### Swift test helpers (`--emit swift`)
+
+`--emit swift` writes `<module>TestPages.swift` containing constrained extensions (`where W: <Window>`) on `SwiftDuetTesting`'s `TestPage` namespaces for every non-private, non-generic `@Exposed` window in `<inputs>`:
+
+| Swift declaration | Generated `TestPage` member |
+|---|---|
+| `@Tell var count: Int` | `TestPage.State.count` (`Int`) and `TestPage.History.count` (`[Int]`) — uses the Swift property name even if `@Tell("jsName")` renames it. |
+| `@Invocable func save(...) -> Bool` | `TestPage.Invocations.save(...) throws -> Bool` — preserves Swift labels, parameter names, and types. |
+| `@Ask func confirm(...) -> Bool` | `TestPage.Answers.confirm(_ handler: (@MainActor (...) async throws -> Bool)?)` and `TestPage.Questions.confirm() -> TestQuestion<Args, Bool>`. Passing `nil` removes the handler. |
+
+Because extensions constrain `where W: <Window>`, subclasses inherit their superclass's `TestPage` members automatically. Referencing a `private` or `fileprivate` type in an exposed member is a generation error.
+
+## Swift-to-TypeScript/JavaScript type mappings
+
+| Swift type | TypeScript / JSDoc | Notes |
+|---|---|---|
+| `String`, `Character`, `Substring`, `Date`, `URL`, `UUID`, `Data` | `string` | `Date` encodes as ISO 8601; `Data` encodes as Base64. |
+| `Int`, `Int8`–`Int64`, `UInt`–`UInt64`, `Float`, `Float16`, `Float32`, `Float64`, `Double`, `CGFloat`, `Decimal` | `number` | JavaScript safe integer range is ±(2⁵³ − 1). Debug builds trap on out-of-range integers; `Decimal` loses precision. |
+| `Bool` | `boolean` | |
+| `T?`, `Optional<T>`, `T!` | `T \| null` (or `prop?: T` on struct/enum fields) | `JSONEncoder` omits `nil` object properties. Nested `T??` flattens to `T \| null`. |
+| `[T]`, `Array<T>`, `Set<T>`, `ContiguousArray<T>`, `ArraySlice<T>` | `readonly T[]` | Parenthesized when needed: `readonly (number \| null)[]`. |
+| `[String: T]`, `[Int: T]` | `{ readonly [key: string]: T }` | Only `String` and `Int` dictionary keys are supported (`Int64`, `UInt8`, etc. are errors because `JSONEncoder` encodes them as alternating arrays). |
+| `enum` with `String` or `Character` raw value | `"a" \| "b" \| ...` | Raw values must be plain string literals (defaulting to the case name). |
+| `enum` with integer raw value | `0 \| 1 \| ...` | Raw values must be integer literals (`decimal`, `-`, `0x`, `0o`, `0b`), auto-incrementing like Swift. |
+| `enum` with associated values | Union of single-key objects | `{ readonly caseA: { readonly [key: string]: never } } \| { readonly caseB: { readonly _0: T; readonly label?: U } }`. Respects `CodingKeys` and `<Case>CodingKeys`, generics, and `indirect` recursion. |
+| `struct`, `class`, `actor` | `export interface Name<T> { readonly ... }` | Includes stored instance properties (including `willSet`/`didSet`), skips computed and `static`/`class` properties, respects `CodingKeys`, and preserves generics. |
+| Non-generic `typealias` | Underlying type | Self-referential and generic type aliases are errors. |
+| Nested types (`Outer.Inner`) | `OuterInner` | Flattened; name collisions (e.g. `A.Item` vs `AItem`) are errors. |
+
+Standard module qualifiers (`Swift.*`, `Foundation.*`, `CoreFoundation.*`, `CoreGraphics.*`) are recognized automatically.
+
+### Type inference for unannotated properties
+
+Unannotated `@Tell` and struct properties can infer their type from:
+- Integer, float (including unary `-`), string, or boolean literals
+- Non-empty homogeneous array or dictionary literals of those literals (with string or integer keys)
+- Initializer calls such as `Model()`, `Model.init(...)`, or `[Model]()`
+
+All other initializers (such as `.case`, `[]`, `[:]`, or function calls) require an explicit type annotation.
+
+### Unsupported constructs
+
+`sd-cli generate` reports an error for:
+- Types declared outside the scanned `<inputs>` (it does not inspect compiled modules) or declared ambiguously in multiple files
+- Protocols, `any`/`some` types, `Any`, `AnyObject`, `Void`, `Never`, function types, and multi-element tuples
+- Enums with neither raw values nor associated values, or non-literal raw values
+- Types with custom `encode(to:)` or `init(from:)` implementations
+- `lazy` stored properties and generic `typealias`
+- Generated types named `Promise` or `be`, or colliding with `<Window>`, `<Window>State`, `<Window>Answers`, or `<window>AnswerKeys` in the same file
+
+## Watch mode (`--watch`)
+
+Pass `-w` or `--watch` to regenerate bindings automatically as you edit Swift files:
+
+<Code language="shell" title="Terminal" code="swift run sd-cli generate Sources/App --watch" />
+
+- **Backends:** Uses `FSEvents` on macOS, `inotify` on Linux (automatically falling back to 0.5-second polling if unavailable or watch limits are reached), and 0.5-second polling on Windows.
+- **Debouncing & filtering:** Bursts of edits settle for 200 ms before regenerating once. Non-Swift files (including generated `.ts`/`.js` outputs) never retrigger the watcher.
+- **Error recovery:** Generation errors print timestamped diagnostics to `stderr` without stopping the watcher or overwriting previously generated files.
+- **Clean exit:** Exits with status `0` on `Ctrl+C`, `SIGTERM`, or when the parent process exits. Exits with status `1` only if an input path is missing at startup or CLI arguments are invalid.
+
+## SwiftPM plugins
+
+### `SwiftDuetGenPlugin` (automatic JS bindings during `swift build`)
+
+Add `SwiftDuetGenPlugin` to an executable or library target to regenerate JavaScript bindings on every build without committing generated files:
+
+<Code language="swift" title="Package.swift" code={pluginGenPackage} />
+
+**Constraints to know:**
+- Always emits JavaScript (`--emit js`), regardless of the extension in `@Exposed("...")`.
+- Outputs are placed flat at the root of the target's resource bundle, so bundle your HTML with `.process("Web")` rather than `.copy("Web")`.
+- Scans only the target's own `.swift` files (superclasses and referenced types must live in the same target).
+- `@Exposed("...")` paths must be single-line string literals without escape sequences.
+
+### `SwiftDuetTestPagePlugin` (automatic `TestPage` extensions)
+
+Add `SwiftDuetTestPagePlugin` to any test target using `SwiftDuetTesting`:
+
+<Code language="swift" title="Package.swift" code={pluginTestPackage} />
+
+It automatically scans the test target (without `--testable`) and every direct local SwiftPM target dependency (with `--testable`), generating `<Module>TestPages.swift` directly into the test build. No generated test code ever enters your application targets.
+
+### `SwiftDuetCommand` (command plugin)
+
+You can also invoke `generate` via the SwiftPM command plugin without listing source directories manually:
+
+<Code language="shell" title="Terminal" code="swift package --allow-writing-to-package-directory sd-cli generate [--target <name>]... [-e ts|js] [-r <dir>] [-w]" />
+
+Without `--target`, it scans every non-test source target in the package and defaults `--emit-root` to the package root.

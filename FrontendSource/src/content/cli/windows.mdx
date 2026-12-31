@@ -1,0 +1,192 @@
+---
+title: Packaging and distributing for Windows
+description: Configure Windows application folders, single-file `wrappe` executables, `.zip` archives, Authenticode signing, and `.msix` or `.msixbundle` installers.
+---
+
+export const zipYaml = `"Windows: Base":
+  WindowsExeFolder:
+    Architectures: [x86_64]
+    Packaging: copy
+    AddVisualC++Runtime: true
+    CompanyName: Example Corp
+    ZipArchive:
+      FileName: Sketchpad-Windows-#GitTag.zip
+      RootDirectory: Sketchpad`
+
+export const wrappeYaml = `"WindowsSingleFile: Base":
+  WindowsExeFolder:
+    Packaging: wrappe
+    AddVisualC++Runtime: true
+    Signature:
+      File: Signing/Release.pfx
+      Password: "($WINDOWS_PFX_PASSWORD)"`
+
+export const artifactSigningYaml = `"WindowsSigned: Base":
+  WindowsExeFolder:
+    Packaging: copy
+    AddVisualC++Runtime: true
+    Signature:
+      ArtifactSigning:
+        Metadata: Signing/metadata.json
+        Dlib: C:/Tools/ArtifactSigning/bin/x64/Azure.CodeSigning.Dlib.dll`
+
+export const sideloadMsixYaml = `"WindowsSideload: Base":
+  WindowsExeFolder:
+    Architectures: [x86_64, arm64]
+    Packaging: copy
+    AddVisualC++Runtime: true
+    CompanyName: Example Corp
+    Signature:
+      Thumbprint: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
+    MSIX:
+      FileName: Sketchpad.msixbundle
+      Distribution: Sideload
+      Publisher: "CN=Example Corp, C=US"
+      PublisherDisplayName: Example Corp`
+
+export const storeMsixYaml = `"WindowsStore: Base":
+  WindowsExeFolder:
+    Architectures: [x86_64, arm64]
+    Packaging: copy
+    CompanyName: Example Corp
+    MSIX:
+      FileName: Sketchpad-Store.msixbundle
+      Distribution: Store
+      Publisher: "CN=01234567-89AB-CDEF-0123-456789ABCDEF"
+      PublisherDisplayName: Example Corp
+      IdentityName: ExampleCorp.Sketchpad`
+
+Adding a `WindowsExeFolder` block to a profile in `Distribute.yaml` tells `sd-cli bundle` to compile your SwiftDuet app on Windows, embed its icon, version metadata, and DPI manifest into the `.exe`, bundle the Swift runtime DLLs and resources, and optionally pack a `.zip`, sign binaries with Authenticode, or create an `.msix` / `.msixbundle` installer.
+
+## Folder and executable options
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `Ico` | `string` | `nil` | Pre-built `.ico` file embedded in the `.exe` (takes precedence over top-level `Icon`). |
+| `ExecutableName` | `string` | `Product` name | Filename of the executable in the output folder (with or without `.exe`). |
+| `Architectures` | `choice[]` | Host PC's architecture | One or both of `x86_64` and `arm64`. Building both from a single PC outputs `<arch>/` subfolders, one `<Name>-<arch>.zip` per architecture, or a single combined `.msixbundle`. |
+| `Packaging` | `choice` | `copy` | How Swift runtime libraries ship: `copy`, `wrappe`, `static`, or `system` (detailed below). |
+| `WrappeCompressionLevel` | `integer` (`0`–`22`) | `22` | Zstandard compression level when `Packaging: wrappe`. |
+| `AddVisualC++Runtime` | `bool` | `false` | Copies imported Microsoft Visual C++ runtime DLLs alongside your `.exe` so end users don't need to install the VC++ Redistributable separately (ignored with `Packaging: system`). |
+| `Console` | `bool` | `false` | When `false`, sets the Windows GUI subsystem so launching the `.exe` never flashes a black console window. Set `true` for CLI debugging. |
+| `DPIAwareness` | `choice` | `PerMonitorV2` | Embedded Windows application manifest DPI mode: `Unaware`, `System`, `PerMonitor`, or `PerMonitorV2`. |
+| `CompanyName` | `string` | `nil` | PE version-info `CompanyName` (also used as the default for `MSIX.PublisherDisplayName`). |
+| `FileDescription` | `string` | Profile `Name` | PE version-info `FileDescription` (shown in Task Manager and Explorer Properties). |
+| `ZipArchive` | `object` | `nil` | Packs the folder into a `.zip` archive using PowerShell 7 (`pwsh`). Incompatible with `MSIX`. |
+| `Signature` | `object` | Not signed | Authenticode code signing via `signtool`. |
+| `MSIX` | `object` | `nil` | Packages the app into an `.msix` or `.msixbundle` installer. |
+
+### Choosing a `Packaging` mode
+
+| Mode | What it produces | When to use it |
+|---|---|---|
+| `copy` *(default)* | A self-contained folder containing your `.exe`, required Swift runtime DLLs, resource bundles, and `Licenses/`. | Best general-purpose choice for `.zip` downloads, external installers, and `MSIX` packages. |
+| `wrappe` | A single self-extracting `.exe` compressed with Zstandard that unpacks into the user's local app data folder on first run. | Ideal when you want to distribute a single double-clickable `.exe` without an installer. Incompatible with `MSIX` and cross-architecture Windows builds. |
+| `static` | Links the Swift runtime statically into the `.exe` (no Swift DLLs beside it). | Smaller folder layout in `release` builds. In `debug` builds, Swift cannot link statically, so `sd-cli bundle` warns and falls back to `wrappe`. |
+| `system` | Ships only your `.exe` and resources, expecting the Swift runtime to already be installed on the machine. | Internal developer machines that already have the Swift toolchain installed. |
+
+<Callout title="Cross-architecture builds on Windows">
+You can build both `x86_64` and `arm64` from either an x64 or ARM64 Windows PC by setting `Architectures: [x86_64, arm64]`. Non-host architectures compile via `--build-system native`, require the Visual Studio MSVC build tools for the target architecture, require Swift's merge-module redistributables for `Packaging: copy`, and cannot use `Packaging: wrappe`.
+</Callout>
+
+## Zip archives (`ZipArchive`)
+
+`ZipArchive` packs the finished folder into a single `.zip` in the output directory (leaving no loose `.exe` or DLLs behind, and keeping unrelated files such as `.gitignore` out of the archive). When `Architectures` includes both `x86_64` and `arm64`, `sd-cli bundle` writes two archives named with the architecture before the extension (for example, `Sketchpad-x86_64.zip` and `Sketchpad-arm64.zip`). Replacing an existing archive requires `--force`.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `FileName` | `string` | **Required** | Single filename (no `/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`, `.`, or `..`; macros expand; warns if not ending in `.zip`). |
+| `Level` | `Optimal` \| `Fastest` \| `NoCompression` | `Optimal` | Compression level names passed to PowerShell's `Compress-Archive` (note: names, not numbers). |
+| `RootDirectory` | `string` | `nil` | Optional top-level directory inside the `.zip` (for example, `Sketchpad-1.0.0`) so extracting does not scatter files into the current folder. |
+
+`sd-cli bundle` requires **PowerShell 7 (`pwsh`)** rather than built-in Windows PowerShell 5.1, because PowerShell 5.1 writes `\` path separators inside `.zip` entries that break extraction on non-Windows tools.
+
+<Code language="yaml" title="Distribute.yaml (ZIP release)" code={zipYaml} />
+
+## Code signing (`Signature`)
+
+Unsigned Windows executables downloaded from the internet trigger Windows SmartScreen warnings and are blocked outright by Smart App Control. Adding `Signature` signs every unsigned `.exe` and `.dll` in your output folder in a single `signtool sign /fd SHA256` call (already-signed third-party DLLs, such as Microsoft's Visual C++ runtime, keep their original signatures).
+
+With `Packaging: wrappe`, `sd-cli bundle` signs the inner executable and DLLs *before* packing them (since they execute from disk after unpacking), and then signs the packed single-file executable as well. Any warning or error from `signtool` fails the build.
+
+Specify **exactly one** certificate source (`Thumbprint`, `Subject`, `File`, or `ArtifactSigning`):
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `Thumbprint` | `string` | — | 40-hex-digit SHA-1 thumbprint of a certificate in the Windows store (`Get-ChildItem Cert:\CurrentUser\My`). Spaces and invisible direction marks copied from Windows dialogs are stripped automatically. Passed via `/sha1`. |
+| `Subject` | `string` | — | Certificate subject name (or substring) in the Windows certificate store. Passed via `/n`. |
+| `MachineStore` | `bool` | `false` | Valid only with `Thumbprint` or `Subject`. Searches the Local Machine store (`/sm`) instead of the Current User store. |
+| `File` | `string` | — | Path to a `.pfx` certificate file (relative to the first YAML file). Passed via `/f`. |
+| `Password` | `string` | `nil` | Valid only with `File`. Non-empty PFX password passed via `/p` and **redacted** from logs and error messages. Pass it through an environment variable macro (`"($WINDOWS_PFX_PASSWORD)"`) instead of committing it. |
+| `ArtifactSigning` | `object` | — | Microsoft Artifact Signing (formerly Trusted Signing). Requires both `Metadata` (JSON file containing `Endpoint`, `CodeSigningAccountName`, and `CertificateProfileName`, passed via `/dmdf`) and `Dlib` (path to `Azure.CodeSigning.Dlib.dll` from `Microsoft.ArtifactSigning.Client` matching `signtool`'s architecture, passed via `/dlib`). Needs `signtool` ≥ 10.0.22621.755 (not SDK 10.0.20348) and the .NET 8 Runtime. |
+| `Timestamp` | `bool` | `true` | Countersigns via `/tr <server> /td SHA256` so signatures stay valid after the certificate expires. Cannot be `false` with `ArtifactSigning` (whose certificates expire after 3 days) or when `TimestampServer` is set. |
+| `TimestampServer` | `string` | See notes | RFC 3161 timestamp server URL (`http://` or `https://`). Defaults to `http://timestamp.digicert.com` for `Thumbprint`/`Subject`/`File`, and `http://timestamp.acs.microsoft.com` for `ArtifactSigning`. |
+
+<Code language="yaml" title="Signed single-file executable (PFX)" code={wrappeYaml} />
+
+<Code language="yaml" title="Signed folder (Microsoft Artifact Signing)" code={artifactSigningYaml} />
+
+## MSIX packaging (`MSIX`)
+
+An MSIX package gives Windows native installation, clean uninstallation, Start menu integration, file associations, URL schemes, and automatic updates—either for direct download (**sideloading**) or for the **Microsoft Store**. When `MSIX` is set, the output directory receives only the `.msix` or `.msixbundle` file.
+
+Choose the filename extension based on how many architectures you ship:
+- **`.msix`**: Holds a **single** architecture (`Architectures` must have one entry).
+- **`.msixbundle`**: Combines one or more architectures (such as `[x86_64, arm64]`) into a single installer so each PC installs its native binary automatically.
+
+### Keys
+
+| Key | Type | Default / Required | Description |
+|---|---|---|---|
+| `FileName` | `string` | **Required** | Output filename ending in `.msix` or `.msixbundle`. |
+| `Distribution` | `Sideload` \| `Store` | `Sideload` | Controls signing and versioning rules (explained below). |
+| `Publisher` | `string` | **Required** | X.500 distinguished name starting with a valid attribute (usually `CN=`). For `Sideload`, must match your signing certificate's subject **exact string and attribute order**. For `Store`, copy the exact Publisher ID from Microsoft Partner Center (e.g. `CN=01234567-…`). |
+| `PublisherDisplayName` | `string` | `CompanyName` | Human-readable publisher name shown during install. Required if `CompanyName` is not set (1–256 chars, single line). |
+| `IdentityName` | `string` | Profile `AppID` | Package identity name paired with `Publisher` (3–50 ASCII letters, digits, `.`, or `-`; cannot end with `.`). For `Store`, use the exact Identity Name from Partner Center. |
+| `Description` | `string` | `FileDescription` or `Name` | Application description in the MSIX manifest (1–2048 chars, single line). |
+| `MinimumSystemVersion` | `string` | `10.0.19041.0` | Four-part minimum Windows version (lowest supported is `10.0.19041.0`, Windows 10 version 2004). |
+
+### `Sideload` vs. `Store`
+
+- **`Sideload` (default):** Windows refuses to install unsigned MSIX packages from outside the Store, so `Signature` is **required**—`sd-cli bundle` signs the inner `.exe`/DLLs and then the `.msix`/`.msixbundle` with the same certificate. The package version is `X.Y.Z.<BuildNumber|0>` (Windows only upgrades an installed MSIX when the version increases). Set `AddVisualC++Runtime: true` so the installer does not depend on Microsoft's external `VCLibs` framework package (`sd-cli bundle` warns if it is `false`).
+- **`Store`:** Leaves the outer `.msix`/`.msixbundle` unsigned because the Microsoft Store signs it after certification (if `Signature` is also present, the inner binaries are still signed). The version is forced to `X.Y.Z.0` (the Store reserves the 4th component, so `BuildNumber` alone cannot distinguish submissions) and `X` must be at least `1`. The manifest declares `runFullTrust`, which Partner Center will ask you to justify during submission.
+
+### Prerequisites and constraints
+
+- **PNG `Icon` required:** You must set the top-level PNG `Icon` so `sd-cli bundle` can generate Start menu, taskbar, Store, and document-type visual assets. `Ico` alone is not sufficient.
+- **Incompatible options:** `MSIX` cannot be combined with `ZipArchive`, `Packaging: wrappe`, or `Packaging: static` in a `debug` build.
+
+### What changes at runtime inside an MSIX package
+
+Your Swift code stays the same, with three Windows runtime differences to keep in mind:
+
+1. **Read-only installation directory:** The app is installed under `C:\Program Files\WindowsApps`, which cannot be written to at runtime.
+2. **Private app data and registry:** Writes to `UserSettings` (registry) and `AppData` (including WebView2 profiles) are isolated to the package and deleted cleanly when the user uninstalls the app. Users migrating from a `.zip` install start with fresh settings.
+3. **Manifest-driven associations and notifications:** `URLSchemes`, `DocumentTypes`, and toast notification activation are declared statically in `AppxManifest.xml`. Make sure `Desktop.shared.applicationID` matches your profile's `AppID` (using [`AppIdentity.appID`](/CLI-Tools/bundle/#sd-cli-bundle-mailbox-appidentityswift)), or clicks on Windows notifications will not route back to your app.
+
+### Testing an MSIX locally without buying a certificate
+
+You can test a sideloaded `.msix` or `.msixbundle` on your own PC with a temporary self-signed certificate in PowerShell (run as Administrator to trust it, and remove it afterwards):
+
+<Code language="shell" title="PowerShell" code={`New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Example Corp, C=US" -CertStoreLocation Cert:\\CurrentUser\\My
+# Copy the printed Thumbprint into Signature.Thumbprint in Distribute.yaml,
+# export the public .cer (without the private key), and import it into LocalMachine\\TrustedPeople.`} />
+
+## Complete MSIX examples
+
+<Code language="yaml" title="Signed multi-architecture MSIX bundle for sideloading" code={sideloadMsixYaml} />
+
+<Code language="yaml" title="Microsoft Store MSIX bundle" code={storeMsixYaml} />
+
+## Required Windows tools
+
+Checked automatically before compiling (only tools used by your profile are required):
+
+| Tool | Needed for | Where it comes from |
+|---|---|---|
+| `rc`, `llvm-objdump` | Every Windows build (version info, icons, DLL inspection) | Windows SDK and Swift toolchain (beside `swift.exe`). |
+| `pwsh` | `ZipArchive` | PowerShell 7 (`winget install Microsoft.PowerShell`). |
+| `wrappe` | `Packaging: wrappe` | On `PATH`. |
+| `signtool` | `Signature` | Windows SDK (on `PATH` or auto-discovered from the newest `KitsRoot10` registry entry). |
+| `makeappx`, `makepri` | `MSIX` | Windows SDK (auto-discovered alongside `signtool`). |
+| `magick` | `Icon` conversion and `MSIX` visual assets | ImageMagick 7 (`winget install ImageMagick.ImageMagick`). |

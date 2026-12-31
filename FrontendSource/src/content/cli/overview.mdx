@@ -1,0 +1,76 @@
+---
+title: Getting started with sd-cli
+description: Run `sd-cli` through SwiftPM, see what each subcommand does, and decide when to use the SwiftPM plugins.
+---
+
+`sd-cli` is the command-line companion to the SwiftDuet framework. It handles three build-time and release tasks:
+
+1. **Generating typed bindings (`sd-cli generate`)** — Scans `@Exposed` Swift window classes and emits TypeScript or JavaScript bindings for your frontend, or `TestPage` extensions for `SwiftDuetTesting`.
+2. **Packing asset cassettes (`sd-cli cassette`)** — Compresses a directory of web assets into a single `.cassette` archive that can be loaded from disk or embedded directly inside your compiled executable.
+3. **Building distributables (`sd-cli bundle`)** — Compiles release binaries and packages native applications for macOS (`.app`, `.dmg`, `.pkg`), Windows (`.exe` folder, single-file `wrappe`, `.msix`/`.msixbundle`), and Linux (ELF folder, `wrappe`, `.tar.xz`/`.tar.gz`, `.flatpak`).
+
+## Running `sd-cli`
+
+Always invoke `sd-cli` through SwiftPM from your project root (the directory containing `Package.swift`):
+
+<Code language="shell" title="Terminal" code={`swift run sd-cli --version
+swift run sd-cli --help`} />
+
+SwiftPM resolves `sd-cli` from the exact version of `SwiftDuet` declared in your `Package.swift`. You never need to install `sd-cli` globally on your `PATH`, and different projects on the same machine can safely use different SwiftDuet versions.
+
+The first invocation compiles `sd-cli` into `.build/`; subsequent runs reuse the compiled binary and start immediately.
+
+<Callout title="Why swift run sd-cli instead of a global binary?">
+Because `sd-cli` generates code, validates `Distribute.yaml` keys, and packs cassettes against the exact runtime contract of the SwiftDuet version in your package. Running it via `swift run sd-cli` guarantees the CLI and framework never drift out of sync.
+</Callout>
+
+## Command summary
+
+| Command | Purpose |
+|---|---|
+| `sd-cli generate` | Emit TypeScript (`.ts`), JavaScript (`.js` with JSDoc), or Swift (`TestPage`) bindings from `@Exposed` windows. Supports `--watch`. |
+| `sd-cli cassette pack` | Compress a directory of web assets into a `.cassette` archive and optionally generate a C23 `#embed` source file (`--c-source`). |
+| `sd-cli cassette list` | List files, sizes, CRC-32 checksums, compression methods, and MIME types inside a `.cassette` archive. |
+| `sd-cli cassette unpack` | Extract files from a `.cassette` archive into a directory while verifying integrity. |
+| `sd-cli bundle` | Build a Swift package product and package a native distributable according to a `Distribute.yaml` profile. |
+| `sd-cli bundle mailbox` | Write `AppIdentity.swift` into your package's mailbox target using a profile's metadata, without running a full build. |
+
+Pass `--help` to any subcommand (for example, `swift run sd-cli bundle --help`) to inspect its flags directly in the terminal.
+
+## Output, colors, and scripting
+
+Every human-readable status, warning, and error line from `sd-cli` starts with `sd-cli:` (repeated on every line of multi-line messages), so scripts can separate `sd-cli`'s own messages from `swift build` or other tools with `grep '^sd-cli:'`:
+
+- **Terminal styling:** When writing to a terminal, `sd-cli:` renders in bold, messages in SwiftDuet's teal (`#5CCABF`), and clang-style severity labels (`error:` in bold red, `warning:` in bold magenta, `note:` in bold cyan) alongside source excerpts and carets (`^`) for generator diagnostics. When piped or redirected, ANSI escapes are stripped automatically.
+- **Raw data commands:** `sd-cli --version`, `--help`, and `sd-cli cassette list` (without `--json`) print raw, unprefixed output so they pipe cleanly into shell scripts.
+
+Every subcommand shares three scripting flags:
+
+| Flag | Default | Description |
+|---|---|---|
+| `--color <auto\|always\|never>` | `auto` | Controls ANSI color output. In `auto` mode, colors turn on for terminals unless `NO_COLOR`, `CLICOLOR=0`, or `TERM=dumb` is set, and are forced when `CLICOLOR_FORCE` is set to a non-zero value. |
+| `-q`, `--quiet` | `false` | Suppresses routine progress lines (and external build-tool output during `sd-cli bundle`) while still reporting warnings and errors. |
+| `--json` | `false` | Emits machine-readable JSON on `stdout` (or newline-delimited JSON events for `sd-cli generate --watch --json`). |
+
+## CLI vs. SwiftPM plugins
+
+In addition to the `sd-cli` executable, the `SwiftDuet` package exports three SwiftPM plugins:
+
+| Tool / Plugin | Type | Best used for |
+|---|---|---|
+| `swift run sd-cli ...` | Executable | Scripts, CI pipelines, Vite/TypeScript frontends, writing outputs outside the package directory, and `--watch` mode with native macOS FSEvents. |
+| `SwiftDuetCommand` | Command plugin | Running `generate`, `cassette`, or `bundle` via `swift package --allow-writing-to-package-directory sd-cli ...` with automatic target discovery inside the package directory. |
+| `SwiftDuetGenPlugin` | Build-tool plugin | Plain HTML/JS apps bundled via `.process(...)` resources that want JavaScript bindings regenerated automatically on every `swift build` without committing generated files. |
+| `SwiftDuetTestPagePlugin` | Build-tool plugin | Test targets using `SwiftDuetTesting` — automatically generates typed `TestPage` extensions for the test target and its local SwiftPM dependencies. |
+
+### Command plugin syntax
+
+Because `SwiftDuetCommand` is provided by the `SwiftDuet` package, no target-level configuration is required to invoke it:
+
+<Code language="shell" title="Terminal" code={`swift package --allow-writing-to-package-directory sd-cli generate
+swift package --allow-writing-to-package-directory sd-cli cassette pack
+swift package --allow-writing-to-package-directory sd-cli bundle -p Mac -o Distributables`} />
+
+<Callout tone="warning" title="SwiftPM command plugin sandbox on macOS">
+On macOS, SwiftPM runs command plugins inside a sandbox that restricts writes to the package directory and blocks FSEvents (causing `generate --watch` to fall back to 0.5-second polling). If your output directory is outside the package or you want instant FSEvents watch updates, use `swift run sd-cli` directly.
+</Callout>

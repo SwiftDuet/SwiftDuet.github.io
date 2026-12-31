@@ -1,0 +1,214 @@
+---
+title: Distribute.yaml configuration reference
+description: Define reusable profiles, inheritance, macros, identity, licenses, and compiler options shared across platforms in `Distribute.yaml`.
+---
+
+export const exampleYaml = `Base:
+  AppID: com.example.sketchpad
+  Name: Sketchpad
+  Version: "#GitTag"
+  Copyright: "Copyright © 2026 Example Corp."
+  Icon: Artwork/AppIcon.png
+  URLSchemes:
+    - sketchpad
+  DocumentTypes:
+    - Name: Sketchpad Document
+      Extensions: [skp]
+      UTI: com.example.sketchpad.document
+      MIMEType: application/x-sketchpad
+      Declaration: Exported
+      Role: Editor
+
+"Mac: Base":
+  MacOSAppBundle:
+    Architectures: [arm64, x86_64]
+    Category: public.app-category.graphics-design
+    ZipArchive:
+      FileName: Sketchpad-macOS.zip
+
+"Windows: Base":
+  WindowsExeFolder:
+    Architectures: [x86_64]
+    Packaging: copy
+    AddVisualC++Runtime: true
+    ZipArchive:
+      FileName: Sketchpad-Windows.zip
+
+"Linux: Base":
+  LinuxElfFolder:
+    Packaging: copy
+    Categories: [Graphics]
+    TapeArchive:
+      FileName: Sketchpad-Linux.tar.xz
+      Compress:
+        Compressor: xz`
+
+`Distribute.yaml` defines named **profiles** that describe how `sd-cli bundle` compiles and packages your application across macOS, Windows, and Linux.
+
+All keys use `PascalCase` with uppercase acronyms (`AppID`, `LTO`, `MSIX`, `ICF`). Unknown keys emit a warning (with a typo suggestion) and are ignored; type mismatches are errors.
+
+## Profile structure and inheritance
+
+At the top level, `Distribute.yaml` is a dictionary mapping profile names to profile definitions:
+
+<Code language="yaml" title="Distribute.yaml" code={exampleYaml} />
+
+### Inheritance rules
+
+- **Syntax:** Quote keys that inherit from one or more parent profiles: `"Child: Parent1, Parent2"`. Quotes are required because YAML treats an unquoted `: ` as a key-value separator.
+- **Precedence:** Parents merge left to right (`Parent1`, then `Parent2`, then `Child`). Dictionaries deep-merge recursively by key; scalars and lists replace parent values wholesale.
+- **Virtual vs. concrete profiles:** A profile without a platform format key (`MacOSAppBundle`, `WindowsExeFolder`, or `LinuxElfFolder`) after inheritance is **virtual** and can only be inherited from. A concrete profile must resolve to **exactly one** platform format key.
+- **Validation:** Parent names are case-sensitive. Missing parents, inheritance cycles, and duplicate profile definitions in the same file are errors.
+
+### Multi-file layering
+
+You can pass multiple YAML files to `sd-cli bundle` (for example, `Distribute.yaml` followed by `Signing.yaml` in CI). Files merge in argument order:
+- Later files can add new profiles or inherit from profiles defined in earlier files — and the other way round: a profile in an earlier file can inherit from one defined in a later file.
+- Redeclaring an existing profile in a later file preserves its earlier parents and keys, then layers the redeclaration's parents and keys on top. A later file can therefore add or change keys, or add parents, but takes none away.
+- All relative paths in every file resolve against the **first** YAML file's directory.
+
+### Macros and environment variables
+
+Three macros are expanded in string values and list elements at any depth **after** inheritance and **before** validation (never in dictionary keys, and never recursively):
+
+| Macro | Expands to | Notes |
+|---|---|---|
+| `#GitTag` | Latest reachable Git tag (`git describe --tags --abbrev=0`) | Automatically strips a leading `v` or `V` when followed by a digit (`v2.4.0` → `2.4.0`; `release-3` is unchanged). Quote values starting with `#` in YAML. |
+| `#GitCommit` | 12-character short commit hash (`git rev-parse --short=12 HEAD`) | Quote values starting with `#` in YAML. |
+| `($VAR)` | Value of environment variable `VAR` | Fails if `VAR` is unset; empty values expand to `""`. Only variables referenced by the selected profile and its parents must be set. |
+
+<Callout tone="warning" title="Environment variable syntax">
+Only `($VAR)` is expanded. Shell-style `$VAR`, `${VAR}`, and `$(VAR)` are treated as literal text. Never place secrets in keys other than Windows `Signature.Password`, which is the only value redacted from logs.
+</Callout>
+
+## Top-level profile keys
+
+### Application identity and metadata
+
+| Key | Type | Default / Required | Description |
+|---|---|---|---|
+| `AppID` | `string` | **Required** | Reverse-DNS identifier (`CFBundleIdentifier`, Linux `.desktop` and icon name, Flatpak ID, and the directory `wrappe` unpacks into). |
+| `Name` | `string` | **Required** | Human-readable display name (`<Name>.app`, `CFBundleName`, Windows `ProductName`, `.desktop` `Name`). |
+| `Version` | `string` | **Required** | Must start with `X.Y.Z` (may include a suffix such as `-beta.1`; supports `#GitTag`). On Windows, each of `X`, `Y`, and `Z` must also be ≤ `65535`. |
+| `BuildNumber` | `integer` (≥ 0) | `nil` | macOS `CFBundleVersion` (defaults to full `Version`); Windows 4th version component (defaults to `0`, max `65535`). |
+| `Product` | `string` | Sole executable product | SwiftPM executable product to build. Required if `Package.swift` defines more than one executable product. |
+| `Icon` | `string` | Generic OS icon | Path to a 1024 × 1024 PNG icon, automatically converted into platform icon formats unless overridden per platform. |
+| `Copyright` | `string` | `nil` | macOS `NSHumanReadableCopyright` and Windows `LegalCopyright`. |
+| `URLSchemes` | `string[]` | `[]` | Custom URL schemes handled by the app: an ASCII letter followed by ASCII letters, digits, `+`, `-`, and `.`. Reserved schemes (`http`, `https`, `file`, `mailto`) are rejected. |
+| `DocumentTypes` | `object[]` | `[]` | File associations registered with the OS (see [`DocumentTypes`](#documenttypes) below). |
+| `Licenses` | `bool` or `object` | `{ SwiftDuetLicenses: true }` | Controls the bundled `Licenses/` folder (see [`Licenses`](#licenses) below). Shorthand `Licenses: true\|false` sets `SwiftDuetLicenses`. |
+
+### `DocumentTypes`
+
+Each item in `DocumentTypes` registers a file type with macOS, Windows, and Linux:
+
+| Key | Type | Required / Default | Description |
+|---|---|---|---|
+| `Name` | `string` | **Required** | Display name for the document type. |
+| `Extensions` | `string[]` | **Required** | File extensions without dots, spaces, or wildcards. Must be unique across entries (compared case-insensitively). |
+| `Declaration` | `Exported` \| `Imported` \| `System` | **Required** | Whether your app defines the type (`Exported`), uses a third-party type (`Imported`), or opens a built-in OS type (`System`). |
+| `UTI` | `string` | **Required on macOS** | Uniform Type Identifier; must also be unique across entries. `Exported` and `Imported` UTIs cannot start with `public.`, `dyn.`, or `com.apple.`. |
+| `MIMEType` | `string` | **Required on Linux** | MIME type registered in `.desktop` and freedesktop MIME XML. |
+| `ConformsTo` | `string[]` | `[public.data, public.content]` | Parent UTIs on macOS, for `Exported` and `Imported` types. |
+| `Role` | `Editor` \| `Viewer` | `Editor` | Application role for this document type on macOS. |
+| `Icon` | `string` | `nil` | 1024 × 1024 PNG document icon converted per platform. |
+| `MacOSIcon` | `string` or `object` | `nil` | Path to `.icns`, `"auto"`, or `{ Background, Image, Text }` icon layers (at least one layer; layers are part of the type's declaration, so a `System` type takes only an `.icns` file or `"auto"`). |
+| `WindowsIcon` | `string` | `nil` | Path to `.ico` file for Windows. |
+| `FreeDesktopIcon` | `string` or `object` | `nil` | Path to `.svg` or `{ SVGIcon, PNGIcons }` for Linux. Unlike the application icon, no hicolor size is made from `Icon` here. |
+
+### `Licenses`
+
+`Licenses` chooses which license texts travel with the application. `sd-cli bundle` copies them into the distributable's `Licenses/` folder — `Contents/Resources/Licenses` in a macOS bundle, and the folder's own `Licenses` on Windows and Linux. SwiftDuet's own come from the SwiftDuet it was built with. By default, only SwiftDuet's licenses go in, and nothing else:
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `SwiftDuetLicenses` | `bool` | `true` | Whether the licenses of what SwiftDuet brings go with the application (see below). |
+| `Copy` | `string[]` | `[]` | Additional license files or directories of your own to copy into the same folder. |
+
+A plain Boolean stands for `SwiftDuetLicenses`: `Licenses: true` and `Licenses: false` are `{ SwiftDuetLicenses: true }` and `{ SwiftDuetLicenses: false }`. Set it to `false` to show SwiftDuet's licenses some other way instead, such as in an About window, and copy them yourself; with `false` and an empty `Copy`, no `Licenses/` folder is created at all.
+
+With `SwiftDuetLicenses: true`, `sd-cli bundle` copies the files the application actually needs:
+
+- `SwiftDuet.txt`, always.
+- `WebView2.txt`, on Windows.
+- `LZ4.txt`, if the product depends on the `Cassette` or `CassettePacking` product.
+- `Yams.txt`, `LibYAML.txt`, and `PathWorks.txt`, if the product depends on the `SwiftDuetBundler` product.
+- `SwiftLog.txt` and `SwiftLogNotice.txt`, on Windows and Linux, if SwiftDuet has its `WithAppleSwiftLog` trait.
+- `Wrappe.txt`, on Windows and Linux with `Packaging: wrappe`.
+
+`Copy` is for the licenses of your own dependencies, which `SwiftDuetLicenses` does not cover. Each path is relative to the configuration file's directory (the first file's, when there are several), and every path must exist:
+
+- A **file** is copied under its own name.
+- A **directory's** contents, subdirectories included, go directly into `Licenses/`, without the directory's own name.
+
+<Code language="yaml" title="Distribute.yaml" code={`Licenses:
+  Copy:
+    - ThirdParty/Licenses        # LICENSE-Foo.txt, … go into Licenses/
+    - Artwork/LICENSE.txt        # goes into Licenses/LICENSE.txt`} />
+
+Two copied files that would be written to the same place — whatever the case of their letters — or one of them and a license of SwiftDuet's, are an error naming both files. This is checked before building, so rename one of them or leave it out of `Copy`. An empty `Copy` path is also an error.
+
+As with any profile key, a child's `Licenses` dictionary adds its keys to its parent's, but `Copy` is a list: a child's `Copy` replaces its parent's whole. Macros such as `#GitTag` and `($VAR)` are expanded in `Copy` paths like any other string.
+
+### Build and compiler options
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `Configuration` | `release` \| `debug` | `release` | SwiftPM build configuration. |
+| `Traits` | `string[]` or `"all"` | Default traits only | Package traits to enable, besides the default traits. `"all"` cannot be combined with `DefaultTraits: false`. |
+| `DefaultTraits` | `bool` | `true` | Whether to enable default SwiftPM package traits. |
+| `Optimization` | `none` \| `speed` \| `size` \| `unchecked` | SwiftPM default (`speed` in `release`, `none` in `debug`) | Maps to `-Onone`/`-O0`, `-O`/`-O2`, `-Osize`/`-Os`, or `-Ounchecked`/`-O3`. |
+| `DeadStrip` | `bool` | `true` (release), `false` (debug) | Passes `--enable-dead-strip` / `--disable-dead-strip` (plus `/OPT:REF` on Windows). |
+| `CrossModuleOptimization` | `bool` | `false` | Passes `-Xswiftc -cross-module-optimization`. |
+| `LTO` | `none` \| `thin` \| `full` | `none` | Enables `--experimental-lto-mode=thin\|full`. |
+| `Defines` | `string[]` | `[]` | Compilation condition names passed as `-D` to Swift, C, and C++ (see below). |
+| `DebugSymbols` | `embedded` \| `separate` \| `none` | SwiftPM default | `separate` places `.dSYM` / `.debug` / `.pdb` files beside the distributable in the output directory (never inside bundles, archives, or `wrappe` executables) and strips macOS/Linux binaries; `none` also strips them. |
+| `ScrubBuildPaths` | `bool` | `true` (release), `false` (debug) | Strips local build paths via `-file-prefix-map` / `-ffile-prefix-map` / `-fmacro-prefix-map` (and `/PDBALTPATH:%_PDB%` on Windows). |
+| `Sanitizers` | `choice[]` | `[]` | Runtime sanitizers passed as `--sanitize` to `swift build`: `address`, `thread`, or `undefined` (see below). |
+| `SwiftFlags` | `string[]` | `[]` | Each element passed with `-Xswiftc` (the wrapper is added for you; do not repeat it). |
+| `CFlags` | `string[]` | `[]` | Each element passed with `-Xcc` (the wrapper is added for you; do not repeat it). |
+| `CxxFlags` | `string[]` | `[]` | Each element passed with `-Xcxx` (the wrapper is added for you; do not repeat it). |
+| `LinkerFlags` | `string[]` | `[]` | Each element passed with `-Xlinker` (the wrapper is added for you; do not repeat it). |
+| `SwiftBuildFlags` | `string[]` | `[]` | Raw arguments appended last to `swift build`. |
+
+**`Defines`.** Each entry is a compilation condition name, as in `Defines: [APP_STORE, BETA]`: it makes `#if APP_STORE` true in Swift and `#ifdef APP_STORE` true in C and C++. `sd-cli bundle` passes every name three ways to `swift build` — `-Xswiftc -DNAME`, `-Xcc -DNAME`, and `-Xcxx -DNAME` — so the same condition is visible to Swift, C, and C++ targets alike.
+
+- Write the **name alone**: an ASCII identifier (`[A-Za-z_][A-Za-z0-9_]*`, starting with a letter or `_`). Duplicate entries are removed.
+- An entry starting with `-D` is an error: write `NAME`, without the `-D`.
+- An entry with a value (`NAME=VALUE`) is an error too: Swift's `-D` takes only a name. For a C preprocessor value, use the flag lists instead — `CFlags: ["-DLEVEL=2"]` for C, and the same in `CxxFlags` for C++.
+- A blank entry, or one that is not such an identifier (such as `123BAD`), is an error.
+
+**`Sanitizers`.** Each entry turns on a runtime checker in the built product, passed to `swift build` as `--sanitize <name>` (once per sanitizer, duplicates removed):
+
+- `address` — AddressSanitizer, for memory safety errors.
+- `thread` — ThreadSanitizer, for data races.
+- `undefined` — UndefinedBehaviorSanitizer, for undefined behavior.
+
+Only those three values are accepted. The combinations are restricted:
+
+- `address` and `thread` cannot be enabled together: choosing both is an error.
+- `thread` is not supported on Windows.
+- On macOS, any sanitizer is rejected unless `Distribution` is `Internal` (the default): Apple does not accept sanitizer runtimes in `DeveloperID` or `AppStore` applications.
+- On a `release` build, sanitizers are a warning rather than an error: they add runtime overhead and should not be shipped to end users, so in practice they belong in a `debug` or QA profile — for example, `Sanitizers: [address, undefined]` with `Configuration: debug`.
+
+### Platform-specific build blocks
+
+All three blocks accept `SwiftFlags`, `CFlags`, `CxxFlags`, and `LinkerFlags` (appended after the profile's top-level flags), plus platform-specific options:
+
+- **`MacOSBuilding`**: `SwiftFlags`, `CFlags`, `CxxFlags`, `LinkerFlags`.
+- **`LinuxBuilding`**:
+  - `Linker`: `default` | `lld` | `mold` | `gold` (default `default`; a non-default linker must be on the `PATH`).
+  - `AsNeeded` (`bool`, default `true` in release, `false` in debug): links only directly used shared libraries (`-Xlinker --as-needed`).
+  - `Hardening` (`bool`, default `true` in release, `false` in debug): enables `-z relro -z now -z noexecstack`.
+- **`WindowsBuilding`**:
+  - `ICF` (`bool`, default `false`): identical COMDAT folding (`/OPT:ICF`). Requires dead-code stripping, so it cannot be combined with `DeadStrip: false`.
+  - `Hardening` (`bool`, default `true` in release, `false` in debug): enables `/DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA`.
+  - `StackSize` (`integer`, ≥ 65536 bytes): sets `/STACK:<bytes>`; a value that is not a multiple of 4096 warns and is rounded up.
+
+## Platform format blocks
+
+Each concrete profile must specify **exactly one** platform format block to define what `sd-cli bundle` produces. All format-specific keys—icons, architectures, runtime packaging, archives, code signing, and store distribution—are documented in each platform's guide:
+
+- **[macOS (`MacOSAppBundle`)](/CLI-Tools/macos/)** — `.app` bundles, `Info.plist`, App Transport Security, capabilities, privacy manifests, code signing, notarization, `.dmg` disk images, `.pkg` installers, and `.zip` archives.
+- **[Windows (`WindowsExeFolder`)](/CLI-Tools/windows/)** — Application folders, x86_64/ARM64 builds, `wrappe` single-file executables, `.zip` archives, Authenticode signing, and `.msix`/`.msixbundle` packages.
+- **[Linux (`LinuxElfFolder`)](/CLI-Tools/linux/)** — Application folders, `.desktop` entries, hicolor icons, `wrappe` single-file executables, `.tar` archives, and Flatpak packages.

@@ -11,4 +11,13 @@ const lessons = defineCollection({
   }),
 })
 
-export const collections = { lessons }
+/** The CLI Tools reference pages. Their order and navigation groups live in src/cli.ts. */
+const cli = defineCollection({
+  loader: glob({ base: "./src/content/cli", pattern: "*.mdx" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+  }),
+})
+
+export const collections = { lessons, cli }

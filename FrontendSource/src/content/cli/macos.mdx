@@ -1,0 +1,346 @@
+---
+title: Packaging and distributing for macOS
+description: Configure `.app` bundles, `Info.plist`, App Sandbox capabilities, privacy manifests, code signing, notarization, `.dmg` disk images, and Mac App Store `.pkg` installers.
+---
+
+export const devIdYaml = `"Mac: Base":
+  MacOSAppBundle:
+    Architectures: [arm64, x86_64]
+    Category: public.app-category.productivity
+
+"MacDirect: Mac":
+  MacOSAppBundle:
+    Distribution: DeveloperID
+    Capabilities:
+      Camera: "Take a photo to attach to your note."
+    Signature:
+      Identity: "Developer ID Application: Example Corp (ABCDE12345)"
+    Notarization:
+      KeychainProfile: "ExampleNotary"
+    DiskImage:
+      FileName: Sketchpad-#GitTag.dmg`
+
+export const appStoreYaml = `"MacStore: Mac":
+  MacOSAppBundle:
+    Distribution: AppStore
+    Category: public.app-category.productivity
+    Capabilities:
+      NetworkClient: true
+      UserSelectedFiles: ReadWrite
+    Signature:
+      Identity: "Apple Distribution: Example Corp (ABCDE12345)"
+      ProvisioningProfile: Provisioning/AppStore.provisionprofile
+    InstallerPackage:
+      FileName: Sketchpad.pkg
+      Identity: "3rd Party Mac Developer Installer: Example Corp (ABCDE12345)"`
+
+export const atsYaml = `MacOSAppBundle:
+  AppTransportSecuritySettings:
+    AllowsLocalNetworking: true
+    ExceptionDomains:
+      example.org:
+        NSExceptionAllowsInsecureHTTPLoads: true`
+
+export const infoPlistYaml = `MacOSAppBundle:
+  InfoPlist:
+    LSEnvironment:
+      EXAMPLE_MODE: demo`
+
+export const privacyYaml = `MacOSAppBundle:
+  PrivacyManifest:
+    Tracking: false
+    TrackingDomains: []
+    CollectedDataTypes:
+      - Type: NSPrivacyCollectedDataTypeEmailAddress
+        Linked: true
+        Tracking: false
+        Purposes: [NSPrivacyCollectedDataTypePurposeAppFunctionality]
+    AccessedAPITypes:
+      FileTimestamp: [C617.1]`
+
+export const notaryCiYaml = `"MacCI: Mac":
+  MacOSAppBundle:
+    Distribution: DeveloperID
+    Signature:
+      Identity: "Developer ID Application: Example Corp (ABCDE12345)"
+    Notarization:
+      APIKey: AuthKey.p8                 # written from a CI secret, never committed
+      APIKeyID: ABCDE12345
+      APIIssuer: 69a6de7e-0000-47e3-e053-5b8c7c11a4d1`
+
+export const dmgYaml = `MacOSAppBundle:
+  DiskImage:
+    FileName: Sketchpad-#GitTag.dmg
+    Copy:
+      - Distribution/ReadMe.rtf          # copied to the volume root as ReadMe.rtf
+      - Distribution/DiskImage           # its contents (.DS_Store, .background/, …) go into the root`
+
+export const zipYaml = `"Mac: Base":
+  MacOSAppBundle:
+    ZipArchive:
+      FileName: Sketchpad-macOS.zip`
+
+Adding a `MacOSAppBundle` block to a profile in `Distribute.yaml` tells `sd-cli bundle` to build a native macOS `.app` bundle—and, when you are ready to ship to other Macs or the Mac App Store, to configure entitlements, merge privacy manifests, sign the bundle, notarize it with Apple, and wrap it in a `.dmg`, `.pkg`, or `.zip`.
+
+## Bundle basics
+
+A minimal macOS profile only needs `MacOSAppBundle: {}` (plus the required top-level `AppID`, `Name`, and `Version` keys from [`Distribute.yaml`](/CLI-Tools/distribute-yaml/)). Everything below is optional until you need to customize the bundle or ship outside your own Mac:
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `AppIcon` | `string` | `nil` | Icon Composer `.icon` bundle compiled with `actool` into `Assets.car` (and fallback `.icns`). Takes precedence over `Icns` and top-level `Icon`. |
+| `Icns` | `string` | `nil` | Pre-built `.icns` file. Takes precedence over top-level `Icon`. |
+| `ExecutableName` | `string` | `Product` name | Executable filename inside `Contents/MacOS/`. |
+| `Architectures` | `choice[]` | `[arm64, x86_64]` | One or both of `arm64` (Apple silicon) and `x86_64` (Intel). Passing both builds a universal binary on either Mac. |
+| `MinimumSystemVersion` | `string` | `Package.swift` macOS floor (or SwiftDuet's) | Sets `LSMinimumSystemVersion` and the `actool` deployment target. Must be numeric (such as `14.0`) and at least the package's macOS platform minimum. |
+| `Category` | `string` | `nil` | Sets `LSApplicationCategoryType` (for example, `public.app-category.productivity`). Required for `Distribution: AppStore`. |
+| `ApplicationIsAgent` | `bool` | `nil` | Sets `LSUIElement` so the app runs without a Dock icon or menu bar—ideal for status-item (menu bar) apps. |
+| `ApplicationProhibitsMultipleInstances` | `bool` | `nil` | Sets `LSMultipleInstancesProhibited`. |
+| `DefaultLocalization` | `string` | `"en"` | Sets `CFBundleDevelopmentRegion`. |
+| `Localizations` | `string[]` | `nil` | Sets `CFBundleLocalizations`. |
+| `SupportsAutomaticTermination` | `bool` | `nil` | Sets `NSSupportsAutomaticTermination`. |
+| `SupportsSuddenTermination` | `bool` | `nil` | Sets `NSSupportsSuddenTermination`. |
+| `AppTransportSecuritySettings` | `object` | `nil` | Exceptions to macOS App Transport Security (`NSAppTransportSecurity`), detailed below. |
+| `InfoPlist` | `object` | `nil` | Arbitrary extra keys merged into `Info.plist` last, detailed below. |
+| `Distribution` | `choice` | `Internal` | Release channel (`Internal`, `DeveloperID`, or `AppStore`). |
+| `Capabilities` | `object` | `nil` | App Sandbox, device access, and privacy usage descriptions. |
+| `PrivacyManifest` | `string` or `object` | SwiftDuet's manifests only | Extra declarations merged into `Contents/Resources/PrivacyInfo.xcprivacy`. |
+| `Signature` | `object` | Not signed | Code signing certificate, entitlements, hardened runtime, and provisioning profile. |
+| `Notarization` | `object` | Not notarized | Apple notary service submission and ticket stapling. |
+| `DiskImage` | `object` | `nil` | Compressed APFS `.dmg` disk image for direct downloads. |
+| `InstallerPackage` | `object` | `nil` | Signed `.pkg` installer for App Store Connect. |
+| `ZipArchive` | `object` | `nil` | Clean `.zip` archive made with `ditto`. |
+
+### `AppTransportSecuritySettings`
+
+macOS App Transport Security blocks plain HTTP connections by default. Use `AppTransportSecuritySettings` to declare `NSAppTransportSecurity` exceptions in `Info.plist`—prefer the narrowest switch that meets your needs. Note Apple's spelling: two keys begin with `Allow`, and two begin with `Allows`:
+
+| Key | Type | `Info.plist` key | Meaning |
+|---|---|---|---|
+| `AllowsLocalNetworking` | `bool` | `NSAllowsLocalNetworking` | Allows loading resources on the local network. |
+| `ExceptionDomains` | `object` | `NSExceptionDomains` | Per-domain exceptions keyed by hostname, each holding Apple's own `NS…` keys (such as `NSIncludesSubdomains` and `NSExceptionAllowsInsecureHTTPLoads`). |
+| `AllowArbitraryLoadsInWebContent` | `bool` | `NSAllowsArbitraryLoadsInWebContent` | Relaxes HTTPS restrictions for web pages loaded inside webviews. |
+| `AllowsArbitraryLoadsForMedia` | `bool` | `NSAllowsArbitraryLoadsForMedia` | Relaxes HTTPS restrictions for media loaded through AV Foundation. |
+| `AllowArbitraryLoads` | `bool` | `NSAllowsArbitraryLoads` | Relaxes restrictions for all connections except domains in `ExceptionDomains`. Avoid unless no narrower switch works. |
+
+<Code language="yaml" title="Distribute.yaml" code={atsYaml} />
+
+Only the keys you specify are written: omitting a switch leaves its `NS…` key out entirely (and omitting `AppTransportSecuritySettings` writes no `NSAppTransportSecurity` dictionary), while an explicit `false` is written as `false`. Inside `ExceptionDomains`, values convert recursively to property-list types; null values are errors because property lists cannot store them.
+
+### `InfoPlist`
+
+A free-form dictionary of extra keys written into `Contents/Info.plist`. It is applied **last**—after all keys generated from profile metadata, icons, document types, `Capabilities` usage descriptions, and `AppTransportSecuritySettings`—so it adds new keys and **replaces** any generated key wholesale (providing `NSAppTransportSecurity` here replaces the dictionary generated by `AppTransportSecuritySettings` rather than merging into it).
+
+Values convert recursively from YAML (strings, numbers, Booleans, arrays, and dictionaries); null values at any depth are errors. Macros (`#GitTag`, `#GitCommit`, `($VAR)`) expand in string values, never in keys.
+
+<Code language="yaml" title="Distribute.yaml" code={infoPlistYaml} />
+
+## Choosing a distribution channel (`Distribution`)
+
+How you get the app onto users' Macs determines which Apple certificates, sandboxing rules, and containers are required. Set `Distribution` so `sd-cli bundle` validates your configuration before compiling:
+
+| Channel | When to use it | What you need | Output |
+|---|---|---|---|
+| `Internal` *(default)* | Running on your own Mac during development or QA. | Nothing. Compliance issues are warnings only. | `<Name>.app` (unsigned, or signed if `Signature` is set). |
+| `DeveloperID` | Direct download from your website or GitHub Releases. | `Signature` with a `Developer ID Application` certificate, plus `Notarization` (omitting `Notarization` warns because Gatekeeper blocks unnotarized downloads on other Macs). | Signed, notarized, and stapled `.app`, wrapped in a `.dmg` (`DiskImage`) or `.zip` (`ZipArchive`). |
+| `AppStore` | Publishing on the Mac App Store via App Store Connect. | `Signature` with an `Apple Distribution` (or `3rd Party Mac Developer Application`) certificate, `Signature.ProvisioningProfile` (Mac App Store profile), `Category`, App Sandbox (`Capabilities.Sandbox` defaults to `true`), and `InstallerPackage` signed with an installer certificate. | Signed `.pkg` ready for Transporter or `xcrun altool`. |
+
+### Channel guardrails
+
+`sd-cli bundle` catches common release mistakes early:
+
+- **`DeveloperID`** rejects `InstallerPackage` and `Sanitizers`.
+- **`AppStore`** rejects `Notarization` (App Store Connect reviews the app itself), `DiskImage`, `Sanitizers`, `Capabilities.Sandbox: false`, and SwiftDuet's `ApplePrivateAPIs` trait (whether enabled via `Traits` or `Package.swift`).
+- **`Internal`** warns if you add `Notarization` or `InstallerPackage` so you remember to switch `Distribution` to `DeveloperID` or `AppStore`.
+
+### Packaging pipeline
+
+`DiskImage` and `InstallerPackage` are mutually exclusive, and `ZipArchive` is always the final step. Your `-o` output directory receives **only the last artifact** in the chain:
+
+- **Direct download:** `App.app` → signed → notarized & stapled → `App.dmg` (signed, notarized & stapled) → `App.zip`
+- **Mac App Store:** `App.app` → signed for App Store → `App.pkg` → `App.zip`
+
+## App Sandbox, entitlements, and usage descriptions (`Capabilities`)
+
+macOS enforces two layers of protection that can break an app if you omit the right declarations:
+
+1. **Entitlements** tell macOS what the App Sandbox (required for the Mac App Store) and Hardened Runtime (required for notarization) permit your app to touch—network sockets, user-selected files, cameras, microphones, and so on.
+2. **Usage descriptions** (`NS*UsageDescription` in `Info.plist`) are the prompt strings macOS displays when asking the user for permission to access the camera, microphone, location, contacts, calendars, photos, Bluetooth, or Apple Events. If an app requests a protected resource without its usage description, **macOS terminates the app immediately**.
+
+`Capabilities` writes both the entitlements and the `Info.plist` usage descriptions for you. Because entitlements live inside the code signature, `Capabilities` requires `Signature` (for local testing, `Identity: "-"` signs ad hoc without an Apple Developer account).
+
+### Which SwiftDuet features need a capability?
+
+- **Local assets and cassettes (`LocalPage`, `CassettePage`)**: None.
+- **File open/save dialogs (`FileDialog`) in the App Sandbox**: `UserSelectedFiles: ReadOnly` or `ReadWrite`.
+- **Outgoing HTTP requests or remote pages (`ExternalPage`) in the App Sandbox**: `NetworkClient: true`.
+- **OAuth loopback server (`LoopbackRedirect`) in the App Sandbox**: `NetworkServer: true`.
+- **Web page `getUserMedia` camera or microphone access**: `Camera` and/or `Microphone` with a usage description string (needed both inside and outside the sandbox when Hardened Runtime is enabled).
+
+### Capability keys
+
+| Key | Value | Entitlements | `Info.plist` key(s) |
+|---|---|---|---|
+| `Sandbox` | `bool` (`false` by default; `true` for `AppStore`) | `com.apple.security.app-sandbox` | — |
+| `NetworkClient` | `bool` *(sandbox only)* | `com.apple.security.network.client` | — |
+| `NetworkServer` | `bool` *(sandbox only)* | `com.apple.security.network.server` | — |
+| `Printing` | `bool` *(sandbox only)* | `com.apple.security.print` | — |
+| `USB` | `bool` *(sandbox only)* | `com.apple.security.device.usb` | — |
+| `UserSelectedFiles` | `ReadOnly` \| `ReadWrite` *(sandbox only)* | `com.apple.security.files.user-selected.{read-only,read-write}` | — |
+| `Downloads` | `ReadOnly` \| `ReadWrite` *(sandbox only)* | `com.apple.security.files.downloads.{read-only,read-write}` | — |
+| `Pictures`, `Music`, `Movies` | `ReadOnly` \| `ReadWrite` *(sandbox only)* | `com.apple.security.assets.{pictures,music,movies}.{read-only,read-write}` | — |
+| `Camera` | Usage description string | `com.apple.security.device.camera` | `NSCameraUsageDescription` |
+| `Microphone` | Usage description string | `com.apple.security.device.audio-input` (+ `device.microphone` in sandbox) | `NSMicrophoneUsageDescription` |
+| `Location` | Usage description string | `com.apple.security.personal-information.location` | `NSLocationUsageDescription`, `NSLocationWhenInUseUsageDescription` |
+| `Contacts` | Usage description string | `com.apple.security.personal-information.addressbook` | `NSContactsUsageDescription` |
+| `Calendars` | Usage description string | `com.apple.security.personal-information.calendars` | `NSCalendarsUsageDescription`, `NSCalendarsFullAccessUsageDescription` |
+| `Photos` | Usage description string | `com.apple.security.personal-information.photos-library` | `NSPhotoLibraryUsageDescription` |
+| `AppleEvents` | Usage description string | `com.apple.security.automation.apple-events` | `NSAppleEventsUsageDescription` |
+| `Bluetooth` | Usage description string | `com.apple.security.device.bluetooth` *(sandbox only)* | `NSBluetoothAlwaysUsageDescription` |
+
+Sandbox-only keys (`NetworkClient` through `Movies`) warn and have no effect when `Sandbox` is `false`. Using `AppleEvents` inside the sandbox warns that you must also list target apps via `com.apple.security.scripting-targets` or `com.apple.security.temporary-exception.apple-events` in a custom `Signature.Entitlements` file. Usage descriptions cannot be blank, and are written before `InfoPlist` so `InfoPlist` can override them if needed.
+
+## Privacy manifest (`PrivacyManifest`)
+
+Apple's privacy manifest (`Contents/Resources/PrivacyInfo.xcprivacy`) declares whether an app tracks users, what data it collects, and why it calls certain system APIs ("required-reason APIs" such as `UserDefaults` or `ProcessInfo.systemUptime`).
+
+**You do not need to declare what SwiftDuet calls for you.** SwiftDuet ships privacy manifests for its own modules (covering `UserDefaults` for `Desktop.shared.userSettings` and system boot time for event timing), and `sd-cli bundle` automatically merges them into `Contents/Resources/PrivacyInfo.xcprivacy` on every build.
+
+Add `PrivacyManifest` only when *your own* code (or a third-party dependency) collects user data, tracks users, or calls additional required-reason APIs. You can either point to an existing Xcode-generated `PrivacyInfo.xcprivacy` file (`PrivacyManifest: Privacy/PrivacyInfo.xcprivacy`) or write it inline in YAML:
+
+<Code language="yaml" title="Distribute.yaml" code={privacyYaml} />
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `Tracking` | `bool` | `false` | Maps to `NSPrivacyTracking`. Merged with SwiftDuet's manifests using logical OR. |
+| `TrackingDomains` | `string[]` | `[]` | Maps to `NSPrivacyTrackingDomains`. Deduplicated union. |
+| `CollectedDataTypes` | `object[]` | `[]` | Each entry has `Type` (`string`, required), `Linked` (`bool`, default `false`), `Tracking` (`bool`, default `false`), and `Purposes` (`string[]`, default `[]`). |
+| `AccessedAPITypes` | `object` | `{}` | Maps API categories to non-empty lists of Apple reason codes (such as `C617.1`). Accepted category names: `FileTimestamp`, `SystemBootTime`, `DiskSpace`, `ActiveKeyboards`, `UserDefaults` (or their full `NSPrivacyAccessedAPICategory*` names). |
+
+## Code signing (`Signature`)
+
+Without `Signature`, macOS's linker signs the executable ad hoc, which is enough to run on the Mac that built it. To distribute to other Macs or apply `Capabilities`, add `Signature`. `sd-cli bundle` signs libraries in `Contents/Frameworks` first, then signs the `.app` bundle with `codesign` (applying entitlements only to the executable), and verifies the result with `codesign --verify --strict`.
+
+To list the valid signing certificates installed in your keychain:
+
+<Code language="shell" title="Terminal" code="security find-identity -v -p codesigning" />
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `Identity` | `string` | **Required** | `"-"` for ad-hoc signing (no certificate), or a certificate name / 40-hex-digit SHA-1 hash from your keychain (verified pre-build via `security find-identity`). |
+| `Entitlements` | `string` | `nil` | Path to a custom `.entitlements` plist merged key-by-key on top of the entitlements generated by `Capabilities`. |
+| `ProvisioningProfile` | `string` | `nil` | Path to a `.provisionprofile` file downloaded from Apple Developer, embedded as `Contents/embedded.provisionprofile`. Forbidden with `Identity: "-"`. |
+| `HardenedRuntime` | `bool` | `true` (cert), `false` (ad-hoc) | Passes `--options runtime` to `codesign`. Required for notarization. |
+| `Timestamp` | `bool` | `true` (cert), `false` (ad-hoc) | Requests a secure Apple timestamp so signatures remain valid after the certificate expires. Cannot be `true` with `Identity: "-"`. |
+
+### When do you need a `ProvisioningProfile`?
+
+A provisioning profile is required for **every Mac App Store submission** (`Distribution: AppStore`), and for **Developer ID** apps only if you use restricted entitlements that need Apple's approval (such as iCloud, push notifications, associated domains, or keychain access groups).
+
+Before compiling, `sd-cli bundle` decodes the profile with `security cms -D` and checks that it targets macOS, matches your `Distribution` channel, has not expired, covers your `AppID` (exact or wildcard), includes your `Identity` certificate, and permits every non-`com.apple.security.*` entitlement. It also adds `com.apple.application-identifier` and `com.apple.developer.team-identifier` to the entitlements automatically unless your `Entitlements` file overrides them.
+
+## Notarizing for direct download (`Notarization`)
+
+Apple's Gatekeeper blocks macOS apps downloaded from the internet unless they are both signed with a `Developer ID Application` certificate and **notarized** by Apple.
+
+With `Notarization`, `sd-cli bundle` zips the signed `.app` with `ditto`, submits it via `xcrun notarytool`, waits for Apple's approval, and staples the ticket with `xcrun stapler` (so Gatekeeper can verify the app offline). If `DiskImage` is also set, it signs, notarizes, and staples the `.dmg` as well. Notarization requires a certificate signature with `HardenedRuntime: true` and `Timestamp: true`.
+
+Credentials never go in `Distribute.yaml`. Choose one of two authentication methods (verified pre-build via `notarytool history`):
+
+1. **On your own Mac (`KeychainProfile`)** — Store credentials in your macOS keychain once:
+   <Code language="shell" title="One-time setup" code="xcrun notarytool store-credentials ExampleNotary --apple-id you@example.com --team-id ABCDE12345" />
+   Then reference `KeychainProfile: ExampleNotary` in `Distribute.yaml`.
+2. **In CI (`APIKey`)** — Write your App Store Connect `.p8` key from a CI secret before bundling (never commit `.p8` files) and set `APIKey`, `APIKeyID`, and `APIIssuer`:
+   <Code language="yaml" title="Distribute.yaml (CI profile)" code={notaryCiYaml} />
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `KeychainProfile` | `string` | — | Profile name created with `xcrun notarytool store-credentials`. Cannot be combined with `APIKey`, `APIKeyID`, or `APIIssuer`. |
+| `Keychain` | `string` | System default | Path to a specific keychain file holding `KeychainProfile`. |
+| `APIKey` | `string` | — | Path to an App Store Connect `.p8` key file. |
+| `APIKeyID` | `string` | — | Required when using `APIKey`. |
+| `APIIssuer` | `string` | `nil` | Team issuer UUID (omit for individual App Store Connect API keys). |
+| `Timeout` | `string` | Wait until finished | Maximum wait duration in seconds, or suffixed with `s`, `m`, or `h` (for example, `30m`). If exceeded, `sd-cli bundle` exits and prints the submission ID so you can check it later. |
+| `Staple` | `bool` | `true` | Staples the notarization ticket into the `.app` and `.dmg`. |
+
+If Apple rejects a submission, `sd-cli bundle` fetches the notary log and prints each issue along with the offending file path.
+
+## Packaging containers: `.dmg`, `.pkg`, and `.zip`
+
+### Disk images (`DiskImage`)
+
+For direct downloads (`DeveloperID` or `Internal`), `DiskImage` packages the finished `.app` alongside a drag-and-drop `/Applications` symlink inside a compressed, read-only APFS (`ULFO`) disk image built with `diskutil image create from`. If `Signature` uses a certificate, the `.dmg` is signed; if `Notarization` is enabled, the `.dmg` is notarized and stapled too.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `FileName` | `string` | **Required** | Output `.dmg` filename (supports macros like `#GitTag`; warns if not ending in `.dmg`). |
+| `VolumeName` | `string` | Profile `Name` | Mounted volume name shown in Finder. |
+| `ApplicationsLink` | `bool` | `true` | Adds a symlink to `/Applications` in the volume root. |
+| `Copy` | `string[]` | `[]` | Extra files or directories to copy into the volume root (relative to the first YAML file). A file is copied under its own name; a directory's contents go directly into the root. Case-insensitive collisions with the `.app`, `Applications`, or each other fail pre-build. |
+
+<Code language="yaml" title="Distribute.yaml" code={dmgYaml} />
+
+#### Designing a custom Finder window layout (`.DS_Store`)
+
+Finder stores a disk image's window size, icon positions, and background image in a hidden `.DS_Store` file at the volume root (with the background image typically placed in a hidden `.background/` folder). `Copy` includes hidden files, and whenever `Copy` contains a `.DS_Store`, `sd-cli bundle` creates a temporary writable sparse bundle (`UDSB`), mounts it hidden, copies `.DS_Store` into it, ejects it, and converts it to a compressed `ULFO` image (note that mounting requires running `swift run sd-cli bundle` outside the SwiftPM command plugin sandbox).
+
+To capture a `.DS_Store` that matches your `VolumeName` and `<Name>.app`:
+1. Build the `.dmg` once with `Copy` including `.background/Background.png` (and any extra files), without `.DS_Store`.
+2. Convert it to a writable sparse bundle and open it: `diskutil image create from --format UDSB Sketchpad.dmg Layout.sparsebundle && open Layout.sparsebundle`.
+3. Arrange the icons in Finder, open **View → Show View Options** (⌘J) to set icon sizes and pick `.background/Background.png` (use ⇧⌘G to navigate into hidden folders).
+4. Close the Finder window so macOS flushes `.DS_Store`, copy `/Volumes/<VolumeName>/.DS_Store` into your `Distribution/DiskImage/` folder, and eject the volume.
+
+### Mac App Store installer packages (`InstallerPackage`)
+
+App Store Connect accepts macOS apps wrapped in a signed `.pkg` that installs into `/Applications`. `InstallerPackage` builds one using `productbuild --component`:
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `FileName` | `string` | **Required** | Output `.pkg` filename (warns if not ending in `.pkg`). |
+| `Identity` | `string` | Unsigned (**required** for `AppStore`) | Installer certificate (`3rd Party Mac Developer Installer`, `Mac Installer Distribution`, or 40-hex SHA-1 hash), verified pre-build via `security find-identity`. |
+
+Validate and upload the finished `.pkg` using Apple's Transporter app or `xcrun altool`:
+
+<Code language="shell" title="Terminal" code={`xcrun altool --validate-app -f Distributables/Sketchpad.pkg -t macos
+xcrun altool --upload-package Distributables/Sketchpad.pkg -t macos`} />
+
+### Zip archives (`ZipArchive`)
+
+`ZipArchive` is always the last step: it zips the `.dmg` if `DiskImage` is set, the `.pkg` if `InstallerPackage` is set, or the `.app` bundle itself otherwise. Only the `.zip` is written to the output directory (existing files in the output directory, such as `.gitignore`, are untouched and never enter the zip; replacing an existing zip requires `--force`).
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `FileName` | `string` | **Required** | Single filename (no `/`, `.`, or `..`; macros expand; warns if not ending in `.zip`). |
+| `Level` | `integer` (`0`–`9`) | `9` | Zlib compression level (`9` is smallest). |
+
+`sd-cli bundle` packs macOS zips with `ditto --norsrc --noextattr --noacl --noqtn` so no resource forks, extended attributes, ACLs, quarantine flags, or `__MACOSX` `._` clutter travel with the archive. Code signatures and stapled notarization tickets are ordinary files inside the bundle and remain intact. There is no `RootDirectory` key on macOS because `.app` is already a directory.
+
+<Code language="yaml" title="Distribute.yaml" code={zipYaml} />
+
+## Complete release examples
+
+<Code language="yaml" title="Direct download: Developer ID + Notarization + DMG" code={devIdYaml} />
+
+<Code language="yaml" title="Mac App Store: Sandbox + Provisioning Profile + PKG" code={appStoreYaml} />
+
+## Pre-signing compliance check and required tools
+
+Right before signing, `sd-cli bundle` runs a built-in compliance check on the assembled `.app` bundle (you can skip it with `--apple-compliance-check false`, which prints a warning):
+
+1. **Required-reason APIs:** Inspects imported symbols (`nm -u -j`) and Objective-C selectors (`otool`) across the executable and `Contents/Frameworks` and warns if any Apple required-reason API category is used without being declared in `PrivacyInfo.xcprivacy`, telling you the exact `PrivacyManifest.AccessedAPITypes.<Category>` key to add.
+2. **Usage descriptions:** Verifies that every user-prompted entitlement (from `Capabilities` or `Signature.Entitlements`) has its matching `NS*UsageDescription` in `Info.plist`. Fails the build for `DeveloperID` and `AppStore`; warns for `Internal`.
+3. **Property list validation:** Runs `plutil -lint` on `Info.plist`, `PrivacyInfo.xcprivacy`, and entitlements. Fails the build for `DeveloperID` and `AppStore`; warns for `Internal`.
+
+### Required macOS tools
+
+Checked automatically before compiling (only the tools needed by your profile are required):
+
+| Tool | Needed for |
+|---|---|
+| `sips`, `iconutil`, `actool` | Generating `.icns` from `Icon` or compiling `.icon` via `AppIcon`. |
+| `codesign`, `security` | `Signature`, `ProvisioningProfile` validation, and signed `InstallerPackage`. |
+| `nm`, `otool`, `plutil` | Pre-signing Apple compliance check (included with macOS / Xcode Command Line Tools). |
+| `ditto` | `ZipArchive`, `Notarization`, and `DiskImage`. |
+| `xcrun notarytool`, `xcrun stapler` | `Notarization` (and `Staple: true`). |
+| `diskutil` (with `image` subcommand) | `DiskImage`. |
+| `productbuild` | `InstallerPackage`. |

@@ -1,0 +1,39 @@
+---
+// The CLI Tools reference pages, down the left of each page. On a narrow screen, it folds into a disclosure.
+import { cliGroups } from "../cli"
+
+interface Props {
+  current: string
+}
+const { current } = Astro.props
+---
+<details class="lessons-nav" open>
+  <summary class="lessons-nav__summary">CLI Tools</summary>
+  <nav class="sd-docsnav" aria-label="CLI Tools">
+    {cliGroups.map(group => (
+      <div class="sd-docsnav__section">
+        <h2 class="sd-docsnav__heading">{group.name}</h2>
+        <ul class="sd-docsnav__list">
+          {group.pages.map(page => (
+            <li>
+              <a class="sd-docsnav__link" href={page.href} aria-current={page.slug === current ? "page" : undefined}>
+                <span class="sd-docsnav__label">{page.navTitle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+</details>
+<script is:inline>
+  (() => {
+    const nav = document.querySelector(".lessons-nav")
+    const isWide = matchMedia("(min-width: 881px)")
+    const fold = () => { nav.open = isWide.matches }
+    isWide.addEventListener("change", fold)
+    fold()
+    const link = nav.querySelector("[aria-current]")
+    if (link && link.offsetTop > nav.clientHeight - 48) nav.scrollTop = link.offsetTop - nav.clientHeight / 2
+  })()
+</script>

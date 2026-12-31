@@ -1,0 +1,135 @@
+---
+title: Packing and inspecting asset cassettes
+description: Pack web assets into compressed `.cassette` archives, inspect or extract them, and embed them directly in your executable.
+---
+
+export const cassettePackageSwift = `.target(
+    name: "FrontendCassette",
+    dependencies: [
+        .product(name: "Cassette", package: "SwiftDuet"),
+    ]
+),
+.executableTarget(
+    name: "MyApp",
+    dependencies: [
+        .product(name: "SwiftDuet", package: "SwiftDuet"),
+        .product(name: "Cassette", package: "SwiftDuet"),
+        "FrontendCassette",
+    ]
+)`
+
+export const cassetteWindowSwift = `import Cassette
+import SwiftDuet
+
+// Serves index.html and all assets from the embedded "Main" cassette
+let page = CassettePage(embedded: "Main")
+
+// Or load a .cassette file from disk at runtime
+let cassette = try Cassette(contentsOf: fileURL)
+let diskPage = CassettePage(cassette)`
+
+A **cassette** (`.cassette`) is a compressed, CRC-32-verified archive of your web frontend assets (HTML, CSS, JavaScript, fonts, images). You can load a `.cassette` file from disk or embed it directly inside your compiled executable so your web UI ships as part of your binary with no loose files to tamper with or misplace.
+
+`sd-cli cassette` provides three subcommands: `pack`, `list`, and `unpack`. All errors print `sd-cli: error: <message>` to `stderr` and exit with status `1`. All three subcommands also accept `--color <auto|always|never>`, `-q`/`--quiet` (suppresses progress lines), and `--json` (machine-readable JSON on `stdout`).
+
+## `sd-cli cassette pack`
+
+Packs every file in a directory (and its subdirectories) into a `.cassette` archive.
+
+<Code language="shell" title="Usage" code="swift run sd-cli cassette pack <directory> [-o <path.cassette>] [--c-source] [--name <name>] [--mime <ext>=<type>]... [-f] [--color auto|always|never] [-q|--quiet] [--json]" />
+
+| Argument / Flag | Default | Description |
+|---|---|---|
+| `<directory>` | Required | Directory of web assets to pack. Walks subdirectories recursively and follows symlinks (symlink cycles fail with an error). Any file or directory starting with `.` (such as `.DS_Store`) is skipped. |
+| `-o`, `--output <path>` | `<directory>.cassette` beside `<directory>` | Destination path for the `.cassette` file. |
+| `--c-source` | `false` | Also generates `<output>.c` beside the cassette (for example, `Main.cassette.c` for `Main.cassette`) using C23 `#embed` to register the cassette at startup. Left untouched if its contents haven't changed. |
+| `--name <name>` | Cassette filename without `.cassette` | Registration name embedded in the generated C source (passed to `CassettePage(embedded:)` or `Cassette.embedded(_:)`). |
+| `--mime <ext>=<type>` | Built-in extension table | Overrides the MIME type for a file extension, such as `--mime md=text/markdown`. Repeatable; a leading dot on the extension is optional. |
+| `-f`, `--force` | `false` | Forces rewriting the cassette even when the existing archive already matches the source directory. |
+| `--color <mode>`, `-q`/`--quiet`, `--json` | `auto` / `false` | Shared output flags. `--json` prints `{ ok, cassette, written, fileCount, cSource?, cSourceWritten? }`. |
+
+### MIME type inference
+
+Each file's MIME type is resolved in this order:
+1. Any matching `--mime <ext>=<type>` override
+2. SwiftDuet's built-in extension table (the same table used by `LocalPage`)
+3. `application/octet-stream`
+
+Unlike `LocalPage`, `cassette pack` never queries the host operating system's MIME database, so identical input directories always produce identical archives across macOS, Windows, and Linux. When serving text assets via `CassettePage`, SwiftDuet automatically appends `; charset=utf-8` if no parameters are present.
+
+### Compression and skipping rules
+
+Files are compressed in parallel using LZ4 at its highest compression level (12) with an optional shared dictionary of up to 64 KiB (kept only when the dictionary reduces the total archive size).
+
+A file is stored uncompressed (`stored`) if any of the following apply:
+- It is empty (`0` bytes)
+- It is larger than **16 MiB**
+- LZ4 compression does not make it smaller
+- Its MIME type is already compressed: any `audio/*` or `video/*`, `image/png`, `image/apng`, `image/jpeg`, `image/gif`, `image/webp`, `image/avif`, `image/heic`, `image/heif`, `image/jxl`, `image/jp2`, `font/woff`, `font/woff2`, `application/zip`, `application/gzip`, `application/zstd`, `application/x-7z-compressed`, `application/x-bzip2`, `application/x-xz`, or `application/vnd.rar`
+
+### Incremental repacking and safety
+
+Without `--force`, `pack` compares the source directory against an existing cassette and skips rewriting if nothing changed. It checks in fast-fail order:
+1. Added files
+2. Removed files
+3. Changed file length
+4. Changed MIME type
+5. Changed CRC-32 checksum (the only step that reads file contents)
+
+New archives are written to a temporary file beside the destination and atomically moved into place, so a failure never corrupts an existing cassette. `pack` fails with an error if two filenames differ only in Unicode normalization (paths are normalized to NFC), if a path contains `\` or NUL, if a symlink cycle exists, or if a file changes while being read.
+
+## `sd-cli cassette list`
+
+Inspects the contents of a `.cassette` file.
+
+<Code language="shell" title="Usage" code="swift run sd-cli cassette list <path.cassette> [-l|--long] [--color auto|always|never] [-q|--quiet] [--json]" />
+
+- Without `-l` or `--json`, prints one raw, unprefixed entry path per line for easy piping.
+- With `-l` (`--long`), prints each entry's uncompressed length, stored size, CRC-32 checksum, storage method (`stored` or `lz4`), MIME type, and path, followed by a summary line reporting total bytes, stored bytes, and shared dictionary size.
+- With `--json`, prints a JSON object containing `ok`, `cassette`, `dictionarySize`, `totalSize`, `storedSize`, and `entries`.
+
+## `sd-cli cassette unpack`
+
+Extracts all files from a `.cassette` archive into a directory while verifying every entry's path and CRC-32 checksum.
+
+<Code language="shell" title="Usage" code="swift run sd-cli cassette unpack <path.cassette> [-o <directory>] [-f|--force] [--color auto|always|never] [-q|--quiet] [--json]" />
+
+| Argument / Flag | Default | Description |
+|---|---|---|
+| `<cassette>` | Required | Path to the `.cassette` file. |
+| `-o`, `--output <dir>` | Cassette filename without `.cassette`, beside the file | Destination directory. |
+| `-f`, `--force` | `false` | Overwrite existing files. Without `-f`, if *any* target file already exists, extraction aborts without writing anything. |
+| `--color <mode>`, `-q`/`--quiet`, `--json` | `auto` / `false` | Shared output flags. `--json` prints `{ ok, cassette, output }`. |
+
+## Embedding a cassette in your executable
+
+To compile a cassette directly into your SwiftDuet app:
+
+1. **Create a SwiftPM C target** (for example, `Sources/FrontendCassette/`) containing:
+   - An `include/FrontendCassette.h` file (it can be empty; SwiftPM requires an `include/` directory for C targets).
+   - A `.gitignore` ignoring `*.cassette` and `*.cassette.c`.
+2. **Wire the target in `Package.swift`:**
+
+<Code language="swift" title="Package.swift" code={cassettePackageSwift} />
+
+3. **Pack the frontend with `--c-source`:**
+
+<Code language="shell" title="Terminal" code="swift run sd-cli cassette pack Sources/Frontend -o Sources/FrontendCassette/Main.cassette --c-source" />
+
+The generated `Main.cassette.c` uses C23 `#embed "Main.cassette"` (supported by Clang 19+, bundled with Swift 6.4) and registers the cassette automatically before `main` runs. Clang tracks `Main.cassette` as a build dependency, so repacking triggers a rebuild automatically.
+
+4. **Serve it from Swift:**
+
+<Code language="swift" title="Window setup" code={cassetteWindowSwift} />
+
+<Callout title="Cassette Packing API">
+If your app needs to create cassettes programmatically at runtime, depend on the separate `CassettePacking` product (which provides `Cassette.pack(_:to:mimeTypes:force:)`) so apps that only read cassettes do not link the LZ4 compressor.
+</Callout>
+
+## SwiftPM command plugin
+
+If your web assets live inside the C target directory (and are listed in `exclude:` in `Package.swift`), you can pack them with the `SwiftDuetCommand` plugin:
+
+<Code language="shell" title="Terminal" code="swift package --allow-writing-to-package-directory sd-cli cassette [pack] [--target <name>]... [--mime <ext>=<type>]... [-f]" />
+
+The plugin runs `pack --c-source` for every top-level directory (other than `include`) inside each C target that depends on `Cassette`. On the very first run, pass `--target <name>` because SwiftPM omits C targets that do not yet contain a `.c` source file.
